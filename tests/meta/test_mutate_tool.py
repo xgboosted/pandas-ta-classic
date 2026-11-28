@@ -1,0 +1,73 @@
+"""tools/mutate.py changes code, not the text around it (annotations, messages, asserts)."""
+
+import importlib.util
+import sys
+from pathlib import Path
+
+import pytest
+
+_PATH = Path(__file__).resolve().parents[2] / "tools" / "mutate.py"
+_SPEC = importlib.util.spec_from_file_location("mutate", _PATH)
+mutate = importlib.util.module_from_spec(_SPEC)
+sys.modules.setdefault("mutate", mutate)  # dataclasses look the module up
+_SPEC.loader.exec_module(mutate)
+
+SOURCE = '''\
+from typing import Annotated
+
+
+def f(x: int | None, n: Annotated[int, Bound(gt=0)] = 3, flag: bool = False) -> int | float:
+    """Docstring 1 < 2."""
+    logger.warning(f"x={x + 1}")
+    assert n > 0
+    if x is None or not flag:
+        raise ValueError("needs 2 > 1")
+    y: float = x * 2.5
+    y += 1
+    return y if y <= 10 and n != 1 else -y
+'''
+
+
+@pytest.fixture(scope="module")
+def mutants():
+    return mutate.generate(SOURCE)
+
+
+def test_every_mutant_changes_one_spot_and_parses(mutants):
+    for m in mutants:
+        mutated = m.apply(SOURCE)
+        assert mutated != SOURCE
+        assert SOURCE[: m.offset] == mutated[: m.offset]
+        compile(mutated, "<mutant>", "exec")
+
+
+def test_the_expected_mutants(mutants):
+    found = {(m.line, m.old, m.new) for m in mutants}
+    assert found == {
+        (4, "0", "1"),  # the declared bound
+        (4, "3", "4"),  # the default
+        (4, "False", "True"),
+        (8, "or", "and"),
+        (8, "not ", ""),
+        (10, "*", "/"),
+        (10, "2.5", "5.0"),
+        (11, "+=", "-="),
+        (11, "1", "2"),
+        (12, "<=", "<"),
+        (12, "10", "11"),
+        (12, "and", "or"),
+        (12, "!=", "=="),
+        (12, "1", "2"),
+    }
+
+
+def test_annotations_messages_and_asserts_are_left_alone(mutants):
+    # int | None (line 4), the f-string and logging (6), the assert (7), the
+    # exception text (9) and the variable annotation (10) carry no mutant.
+    assert {m.line for m in mutants} == {4, 8, 10, 11, 12}
+    assert not [m for m in mutants if m.line == 4 and m.old == "|"]
+
+
+def test_apply_refuses_a_changed_file(mutants):
+    with pytest.raises(ValueError, match="the file changed"):
+        mutants[0].apply("#" + SOURCE)
