@@ -1,5 +1,5 @@
 # Connors Relative Strength Index (CRSI)
-from typing import Any
+from typing import Annotated, Any
 
 import numpy as np
 from pandas import Series
@@ -9,7 +9,7 @@ from pandas_ta_classic.momentum.roc import roc
 from pandas_ta_classic.momentum.rsi import rsi
 from pandas_ta_classic.statistics.percentrank import percentrank
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
-from pandas_ta_classic.utils._core import _bool_param, _pos_int, _positive_inputs, nan_on_short_input
+from pandas_ta_classic.utils._core import Bound, Flag, _positive_inputs, nan_on_short_input
 from pandas_ta_classic.utils._njit import njit
 
 
@@ -41,27 +41,23 @@ def _streak(close: np.ndarray) -> np.ndarray:
 @_positive_inputs("close")
 def crsi(
     close: Series,
-    length: int | None = None,
-    streak: int | None = None,
-    rank: int | None = None,
-    talib: bool | None = None,
+    length: Annotated[int, Bound(gt=1)] = 3,
+    streak: Annotated[int, Bound(gt=1)] = 2,
+    rank: Annotated[int, Bound(gt=1)] = 100,
+    talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series | None:
     """Indicator: Connors Relative Strength Index (CRSI)"""
     # Validate Arguments
-    length = _pos_int(length, 3, "length", gt=1)
-    streak = _pos_int(streak, 2, "streak", gt=1)
-    rank = _pos_int(rank, 100, "rank", gt=1)
     close = verify_series(close, max(length, streak, rank) + 1)
     offset = get_offset(offset)
-    mode_talib = _bool_param(talib, False, "talib")
 
     if close is None:
         return None
 
     # Calculate Result
-    if Imports["talib"] and mode_talib:
+    if Imports["talib"] and talib:
         from talib import CRSI
 
         crsi = CRSI(close, length, streak, rank)

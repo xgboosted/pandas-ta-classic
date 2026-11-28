@@ -1,5 +1,5 @@
 # Rogers-Satchell Volatility (ROGERSSATCHELL)
-from typing import Any
+from typing import Annotated, Any
 
 import numpy as np
 from pandas import Series
@@ -7,7 +7,7 @@ from pandas import Series
 from pandas_ta_classic import Imports
 from pandas_ta_classic.overlap.sma import sma
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
-from pandas_ta_classic.utils._core import _bool_param, _name_tokens, _pos_float, _pos_int, _positive_inputs, nan_on_short_input
+from pandas_ta_classic.utils._core import Bound, Flag, _name_tokens, _positive_inputs, nan_on_short_input
 
 
 @nan_on_short_input
@@ -17,28 +17,25 @@ def rogerssatchell(
     high: Series,
     low: Series,
     close: Series,
-    length: int | None = None,
-    annualization: float | None = None,
-    talib: bool | None = None,
+    length: Annotated[int, Bound(gt=0)] = 10,
+    annualization: Annotated[float, Bound(gt=0)] = 252,
+    talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series | None:
     """Indicator: Rogers-Satchell Volatility (ROGERSSATCHELL)"""
     # Validate Arguments
-    length = _pos_int(length, 10, "length")
-    annualization = _pos_float(annualization, 252, "annualization")
     open_ = verify_series(open_, length)
     high = verify_series(high, length)
     low = verify_series(low, length)
     close = verify_series(close, length)
     offset = get_offset(offset)
-    mode_talib = _bool_param(talib, False, "talib")
 
     if open_ is None or high is None or low is None or close is None:
         return None
 
     # Calculate Result
-    if Imports["talib"] and mode_talib:
+    if Imports["talib"] and talib:
         from talib import ROGERSSATCHELL
 
         rs = ROGERSSATCHELL(open_, high, low, close, length, float(annualization))

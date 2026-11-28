@@ -1,34 +1,32 @@
 # Relative Volume (RVOL)
-from typing import Any
+from typing import Annotated, Any
 
 from pandas import Series
 
 from pandas_ta_classic import Imports
 from pandas_ta_classic.overlap.sma import sma
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
-from pandas_ta_classic.utils._core import _bool_param, _pos_int, nan_on_short_input
+from pandas_ta_classic.utils._core import Bound, Flag, nan_on_short_input
 
 
 @nan_on_short_input
 def rvol(
     volume: Series,
-    length: int | None = None,
-    talib: bool | None = None,
+    length: Annotated[int, Bound(gt=0)] = 20,
+    talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series | None:
     """Indicator: Relative Volume (RVOL)"""
     # Validate Arguments
-    length = _pos_int(length, 20, "length")
     volume = verify_series(volume, length + 1)
     offset = get_offset(offset)
-    mode_talib = _bool_param(talib, False, "talib")
 
     if volume is None:
         return None
 
     # Calculate Result
-    if Imports["talib"] and mode_talib:
+    if Imports["talib"] and talib:
         from talib import RVOL
 
         rvol = RVOL(volume, length)
