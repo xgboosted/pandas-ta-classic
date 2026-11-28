@@ -120,7 +120,8 @@ class TestSignalUtilities:
         raw = self.utils.crossover(self.crosseddf["a"], self.crosseddf["b"], asint=False)
         assert raw.dtype == bool
 
-        assert self.utils.crossover(None, self.crosseddf["b"]) is None
+        with pytest.raises(ValueError, match=r"^crossover\(\) requires 'series_a', got None$"):
+            self.utils.crossover(None, self.crosseddf["b"])
 
     def test_cross_value_rejects_a_non_number(self):
         # It used to reach zero() and fail as "bad operand type for abs()",

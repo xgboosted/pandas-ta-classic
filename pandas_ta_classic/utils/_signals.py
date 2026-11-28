@@ -23,13 +23,9 @@ def _above_below(
     asint: bool = True,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     series_a = verify_series(series_a)
     series_b = verify_series(series_b)
-
-    if series_a is None or series_b is None:
-        return None
-
     offset = get_offset(offset)
 
     series_a = _zero_small(series_a)
@@ -58,6 +54,8 @@ def above(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series:
+    _require_input(series_a, "above", "series_a")
+    _require_input(series_b, "above", "series_b")
     return _above_below(series_a, series_b, above=True, asint=asint, offset=offset, **kwargs)
 
 
@@ -67,11 +65,11 @@ def above_value(
     asint: bool = True,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
+    _require_input(series_a, "above_value", "series_a")
+    _require_input(value, "above_value", "value")
     _require_number(value, "value")
     series_a = verify_series(series_a)
-    if series_a is None:
-        return None
     series_b = Series(value, index=series_a.index, name=f"{value}".replace(".", "_"))
 
     return _above_below(series_a, series_b, above=True, asint=asint, offset=offset, **kwargs)
@@ -84,6 +82,8 @@ def below(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series:
+    _require_input(series_a, "below", "series_a")
+    _require_input(series_b, "below", "series_b")
     return _above_below(series_a, series_b, above=False, asint=asint, offset=offset, **kwargs)
 
 
@@ -93,11 +93,11 @@ def below_value(
     asint: bool = True,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
+    _require_input(series_a, "below_value", "series_a")
+    _require_input(value, "below_value", "value")
     _require_number(value, "value")
     series_a = verify_series(series_a)
-    if series_a is None:
-        return None
     series_b = Series(value, index=series_a.index, name=f"{value}".replace(".", "_"))
     return _above_below(series_a, series_b, above=False, asint=asint, offset=offset, **kwargs)
 
@@ -109,14 +109,14 @@ def cross_value(
     asint: bool = True,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     # Like above_value/below_value: a non-number used to reach zero() and fail
     # as "bad operand type for abs()", naming neither the function nor the
     # argument.
+    _require_input(series_a, "cross_value", "series_a")
+    _require_input(value, "cross_value", "value")
     _require_number(value, "value")
     series_a = verify_series(series_a)
-    if series_a is None:
-        return None
     series_b = Series(value, index=series_a.index, name=f"{value}".replace(".", "_"))
 
     return cross(series_a, series_b, above, asint, offset, **kwargs)
@@ -129,13 +129,11 @@ def cross(
     asint: bool = True,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
+    _require_input(series_a, "cross", "series_a")
+    _require_input(series_b, "cross", "series_b")
     series_a = verify_series(series_a)
     series_b = verify_series(series_b)
-
-    if series_a is None or series_b is None:
-        return None
-
     offset = get_offset(offset)
 
     series_a = _zero_small(series_a)
@@ -368,15 +366,15 @@ def crossover(
     asint: bool = True,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Crossover: series_a crosses above series_b (tulipy: CROSSOVER).
 
     Returns 1 on bars where series_a crosses from below to above series_b,
     0 otherwise.  Equivalent to cross(series_a, series_b, above=True).
     """
+    _require_input(series_a, "crossover", "series_a")
+    _require_input(series_b, "crossover", "series_b")
     result = cross(series_a, series_b, above=True, asint=asint, offset=offset)
-    if result is None:
-        return None
     result.name = f"{series_a.name}_XA_{series_b.name}"
     result.category = "utility"
     return result
@@ -387,17 +385,16 @@ def lag(
     period: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Lag / Shift (tulipy: LAG).
 
     Returns close shifted back by *period* bars.  Equivalent to
     close.shift(period).
     """
     period = _pos_int(period, 1, "period")
+    _require_input(close, "lag", "close")
     close = verify_series(close)
     offset = get_offset(offset)
-    if close is None:
-        return None
 
     result = close.shift(period)
 

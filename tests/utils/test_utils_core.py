@@ -502,6 +502,15 @@ class TestRequiredUtilityInputs:
             "total_time": {"df": df},
             "unsigned_differences": {"series": s},
             "weights": {"w": np.ones(5)},
+            # the comparison helpers returned None for a None series (rule 1)
+            "above": {"series_a": s, "series_b": s},
+            "above_value": {"series_a": s, "value": 1.0},
+            "below": {"series_a": s, "series_b": s},
+            "below_value": {"series_a": s, "value": 1.0},
+            "cross": {"series_a": s, "series_b": s},
+            "cross_value": {"series_a": s, "value": 1.0},
+            "crossover": {"series_a": s, "series_b": s},
+            "lag": {"close": s},
         }
         exempt = {
             # No required input at all.
@@ -515,8 +524,7 @@ class TestRequiredUtilityInputs:
             # Series.apply runs it once per element (adx, dm, psar, cross); a guard there costs every bar.
             "zero",
             # None in, None out: an indicator's missing optional input flows through.
-            "apply_fill", "apply_offset", "verify_series", "above", "above_value", "below", "below_value",
-            "cross", "cross_value", "crossover", "lag",
+            "apply_fill", "apply_offset", "verify_series",
         }  # fmt: skip
         public = {name for name in ta.utils.__all__ if inspect.isfunction(getattr(ta.utils, name))}
         assert public - exempt == set(valid_calls), "add the new utility to valid_calls or to exempt, with the reason"
