@@ -102,6 +102,14 @@ xfails in ``KNOWN_DIFFERENCES``. ``VARIANTS`` adds the other paths TA-Lib
 expresses too (``apo``/``ppo`` with ``mamode="ema"``, ``stochrsi``'s default
 ``k=3``, ``sarext``'s options).
 
+``test_talib_candle_tapes.py`` compares every candle pattern with the bars
+TA-Lib's own ``test_candlestick.c`` builds for it: bars on which the pattern
+fires and, for each of its conditions, bars on which only that condition is
+false, so a threshold or bar offset that market data never puts to the test
+is checked. The bars and TA-Lib's output are frozen in
+``tests/fixtures/talib_candle_tapes.json`` (``generate_talib_candle_tapes.py``
+says how to rebuild them from a TA-Lib release), so TA-Lib is not needed.
+
 For indicators neither library covers, ``test_reference_ports.py`` compares
 against independent ports of the cited definitions (see *Reference ports*
 below). ``test_talib_parameters.py`` checks that ``talib=True`` honours every
@@ -113,7 +121,8 @@ both paths publish each column's first value on the same bar, with TA-Lib's
 by-design exceptions listed with their reason.
 
 **Files:** ``test_oracle_registry.py``, ``test_oracle_tulipy.py``,
-``test_reference_ports.py``, ``test_talib_parameters.py``.
+``test_talib_candle_tapes.py``, ``test_reference_ports.py``,
+``test_talib_parameters.py``.
 
 **Run:** ``python -m pytest tests/oracle/test_oracle_registry.py -v``
 
