@@ -179,7 +179,7 @@ _F = get_sample_data().iloc[:300]
         (lambda: ta.cdl_doji(_F.open, _F.high, _F.low, _F.close, factor=-1), r"cdl_doji\(\) factor must be a number >= 0, got -1"),
         (lambda: ta.increasing(_F.close, percent=-5), r"increasing\(\) percent must be a number >= 0"),
         (lambda: ta.decreasing(_F.close, percent="5"), r"decreasing\(\) percent must be a number"),
-        (lambda: ta.ssf(_F.close, poles=4), r"ssf\(\) poles must be 2 or 3, got 4"),
+        (lambda: ta.ssf(_F.close, poles=4), r"ssf\(\) poles must be an integer >= 2 and < 4, got 4"),
         (lambda: ta.mcgd(_F.close, c=1.5), r"mcgd\(\) c must be a number > 0 and <= 1, got 1.5"),
         (lambda: ta.mcgd(_F.close, c=0), r"mcgd\(\) c must be a number > 0"),
         (lambda: ta.lrsi(_F.close, gamma=1), r"lrsi\(\) gamma must be a number > 0 and < 1, got 1"),

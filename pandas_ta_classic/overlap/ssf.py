@@ -28,14 +28,12 @@ def _ssf3_loop(c_arr, ssf_arr, m, c1, c2, c3, c4):
 def ssf(
     close: Series,
     length: Annotated[int, Bound(gt=0)] = 10,
-    poles: Annotated[int, Bound(gt=0)] = 2,
+    poles: Annotated[int, Bound(ge=2, lt=4)] = 2,  # 2 or 3
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series | None:
     """Indicator: Ehlers' Super Smoother Filter (SSF)"""
     # Validate Arguments
-    if poles not in (2, 3):
-        raise ValueError(f"ssf() poles must be 2 or 3, got {poles!r}")
     close = verify_series(close, length)
     offset = get_offset(offset)
 
