@@ -71,3 +71,27 @@ def test_annotations_messages_and_asserts_are_left_alone(mutants):
 def test_apply_refuses_a_changed_file(mutants):
     with pytest.raises(ValueError, match="the file changed"):
         mutants[0].apply("#" + SOURCE)
+
+
+def test_a_setup_context_stands_for_every_test_it_serves():
+    # setup_class runs in the setup phase of the class's first test; the class's other tests
+    # read its results without executing a package line, so they have no context of their own.
+    contexts = {
+        1: "tests/a.py::TestSnap::test_x|setup",
+        2: "tests/a.py::TestSnap::test_x|run",
+        3: "tests/a.py::test_f[1]|setup",
+        4: "tests/b.py::test_g|run",
+    }
+    collected = [
+        "tests/a.py::TestSnap::test_x",
+        "tests/a.py::TestSnap::test_y",
+        "tests/a.py::test_f[1]",
+        "tests/a.py::test_f[2]",
+        "tests/b.py::test_g",
+    ]
+    assert mutate.context_tests(contexts, collected) == {
+        1: {"tests/a.py::TestSnap::test_x", "tests/a.py::TestSnap::test_y"},
+        2: {"tests/a.py::TestSnap::test_x"},
+        3: {"tests/a.py::test_f[1]", "tests/a.py::test_f[2]"},
+        4: {"tests/b.py::test_g"},
+    }

@@ -5,9 +5,12 @@ does three things:
 
 1. **Coverage map.** The whole suite runs once under coverage with one context
    per test (``--cov-context=test``, ``NUMBA_DISABLE_JIT=1`` so the ``@njit``
-   kernels are measured), which records the tests that execute each line. The
-   map is reused while it is newer than every file under ``pandas_ta_classic/``
-   and ``tests/``.
+   kernels are measured), which records the tests that execute each line. A
+   line run in a setup phase (``setup_class``, a class- or module-scoped
+   fixture) counts for every test of that class, or every parametrisation of
+   that function, since the tests after the first read its results without a
+   context of their own. The map is reused while it is newer than every file
+   under ``pandas_ta_classic/`` and ``tests/``.
 2. **Mutants.** Every target file gets first-order mutants from its AST: a
    comparison flipped (``<`` to ``<=``, ``==`` to ``!=``), an arithmetic
    operator swapped, ``and``/``or`` swapped, ``not`` dropped, ``True``/``False``
@@ -226,12 +229,48 @@ def build_coverage(db: Path, workers: int) -> None:
         raise SystemExit(f"the suite fails without any mutant (exit {proc.returncode}); fix that first")
 
 
-def covering_tests(db: Path) -> dict[str, dict[int, set[str]]]:
+def collect_tests(path: Path) -> None:
+    """Write every test node id to ``path`` (``pytest --collect-only -q``)."""
+    env = {**os.environ, "NUMBA_DISABLE_JIT": "1", "PYTHONPATH": str(ROOT)}
+    proc = subprocess.run(
+        [sys.executable, "-m", "pytest", "tests/", "--collect-only", "-q", "-p", "no:cacheprovider"],
+        check=False, cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )  # fmt: skip
+    if proc.returncode != 0:
+        raise SystemExit(f"collecting the tests failed (exit {proc.returncode}):\n{proc.stdout[-2000:]}{proc.stderr[-2000:]}")
+    path.write_text("\n".join(line for line in proc.stdout.splitlines() if "::" in line) + "\n", encoding="utf-8")
+
+
+def _test_group(node: str) -> str:
+    """The tests one setup serves: the class of a method, every parametrisation of a function."""
+    parts = node.split("::")
+    return "::".join(parts[:2]) if len(parts) > 2 else node.split("[", 1)[0]
+
+
+def context_tests(contexts: dict[int, str], collected: list[str]) -> dict[int, set[str]]:
+    """{context id: the tests a line recorded in that context can fail}.
+
+    A ``run`` context is its own test. A ``setup`` or ``teardown`` context stands for every test
+    of its group: ``setup_class`` and wider fixtures run in the setup phase of the first test that
+    needs them, and the tests after it read the results without executing a package line, so they
+    have no context of their own.
+    """
+    groups: dict[str, set[str]] = {}
+    for node in collected:
+        groups.setdefault(_test_group(node), set()).add(node)
+    out = {}
+    for i, context in contexts.items():
+        node, _, phase = context.rpartition("|")
+        out[i] = {node} if phase == "run" else groups.get(_test_group(node), set()) | {node}
+    return out
+
+
+def covering_tests(db: Path, collected: list[str]) -> dict[str, dict[int, set[str]]]:
     """{file relative to the repository: {line: test node ids}}."""
     from coverage.numbits import numbits_to_nums
 
     con = sqlite3.connect(db)
-    contexts = {i: c.rsplit("|", 1)[0] for i, c in con.execute("select id, context from context") if c}
+    contexts = context_tests({i: c for i, c in con.execute("select id, context from context") if c}, collected)
     files = {}
     for i, path in con.execute("select id, path from file"):
         try:
@@ -243,7 +282,7 @@ def covering_tests(db: Path) -> dict[str, dict[int, set[str]]]:
         if context_id in contexts and file_id in files:
             per_file = lines.setdefault(files[file_id], {})
             for n in numbits_to_nums(bits):
-                per_file.setdefault(n, set()).add(contexts[context_id])
+                per_file.setdefault(n, set()).update(contexts[context_id])
     con.close()
     return lines
 
@@ -349,9 +388,13 @@ def run(targets: list[Path], workdir: Path, workers: int, timeout: float, result
     _GIT_DIR = _git_dir()
     workdir.mkdir(parents=True, exist_ok=True)
     db = workdir / "coverage.sqlite"
-    if not db.exists() or db.stat().st_mtime < _newest_source():
+    collected = workdir / "tests.txt"
+    stale = not db.exists() or db.stat().st_mtime < _newest_source()
+    if stale:
         build_coverage(db, workers)
-    coverage = covering_tests(db)
+    if stale or not collected.exists():
+        collect_tests(collected)
+    coverage = covering_tests(db, collected.read_text(encoding="utf-8").splitlines())
 
     done = set()
     if results.exists():
