@@ -1,6 +1,7 @@
 """tools/mutate.py changes code, not the text around it (annotations, messages, asserts)."""
 
 import importlib.util
+import io
 import subprocess
 import sys
 from pathlib import Path
@@ -118,3 +119,110 @@ def test_a_setup_context_stands_for_every_test_it_serves():
         3: {"tests/a.py::test_f[1]", "tests/a.py::test_f[2]"},
         4: {"tests/b.py::test_g"},
     }
+
+
+class _Project:
+    """A repository of one module and one test, with everything slow replaced."""
+
+    def __init__(self, root: Path, workdir: Path, monkeypatch):
+        self.root, self.workdir, self.results = root, workdir, workdir / "results.jsonl"
+        self.maps, self.ran, self.answer = 0, [], (0, "")
+        (root / "pandas_ta_classic").mkdir(parents=True)
+        (root / "tests").mkdir()
+        self.module = root / "pandas_ta_classic" / "m.py"
+        self.module.write_text("x = 1 < 2\n", encoding="utf-8")
+        (root / "tests" / "test_m.py").write_text("", encoding="utf-8")
+        monkeypatch.setattr(mutate, "ROOT", root)
+        monkeypatch.setattr(mutate, "_git_dir", lambda: "")
+        monkeypatch.setattr(mutate, "collect_tests", lambda path: path.write_text("", encoding="utf-8"))
+        monkeypatch.setattr(mutate, "build_coverage", self._build)
+        monkeypatch.setattr(mutate, "covering_tests", lambda db, collected: {"pandas_ta_classic/m.py": {1: {"tests/test_m.py::test"}}})
+        monkeypatch.setattr(mutate, "make_copy", lambda dst, workdir: self._copy(dst))
+        monkeypatch.setattr(mutate, "_pytest", self._pytest)
+
+    def _build(self, db, workers):
+        self.maps += 1
+        db.write_text("", encoding="utf-8")
+
+    def _copy(self, dst):
+        (dst / "pandas_ta_classic").mkdir(parents=True, exist_ok=True)
+        (dst / "pandas_ta_classic" / "m.py").write_bytes(self.module.read_bytes())
+
+    def _pytest(self, copy, tests, deadline):
+        self.ran.append((copy / "pandas_ta_classic" / "m.py").read_text(encoding="utf-8").strip())
+        return self.answer
+
+    def run(self) -> int:
+        """Run the mutants and return how many ran."""
+        before = len(self.ran)
+        mutate.run([self.module], self.workdir, 1, 60, self.results)
+        return len(self.ran) - before
+
+
+@pytest.fixture
+def project(tmp_path, monkeypatch):
+    return _Project(tmp_path / "repo", tmp_path / "work", monkeypatch)
+
+
+def test_the_map_holds_for_one_state_of_one_repository(project, tmp_path, monkeypatch):
+    project.run()
+    project.run()
+    assert project.maps == 1
+    (project.root / "tests" / "test_m.py").unlink()  # a deleted test leaves no newer file behind
+    project.run()
+    assert project.maps == 2
+    other = _Project(tmp_path / "other", project.workdir, monkeypatch)  # a second worktree
+    other.run()
+    assert other.maps == 1
+
+
+def test_a_survivor_runs_again_after_the_tests_change_and_a_killed_mutant_does_not(project):
+    assert project.run() == 3
+    assert project.run() == 0
+    (project.root / "tests" / "test_m.py").write_text("# a new test", encoding="utf-8")
+    project.answer = (1, "FAILED tests/test_m.py::test")
+    assert project.run() == 3
+    (project.root / "tests" / "test_m.py").write_text("# another one", encoding="utf-8")
+    assert project.run() == 0
+
+
+def test_ctrl_c_records_nothing_and_stops(project):
+    """pytest exits with 2 for Ctrl-C, as it does for a mutant that breaks collection."""
+    project.answer = (2, "!!!!!!!! KeyboardInterrupt !!!!!!!!")
+    assert project.run() == 1
+    assert not project.results.exists()
+    project.answer = (2, "!!!!!!!! Interrupted: 1 error during collection !!!!!!!!")
+    assert project.run() == 3
+    assert '"status": "killed"' in project.results.read_text(encoding="utf-8")
+
+
+def test_a_run_resumes_after_an_unfinished_line(project, capsys):
+    project.run()
+    whole = project.results.read_bytes()
+    project.results.write_bytes(whole[:-20])
+    assert project.run() == 1
+    assert len(project.results.read_text(encoding="utf-8").splitlines()) == 3
+
+
+def test_the_report_counts_each_mutant_once_and_only_for_the_source_as_it_is(project, capsys):
+    project.run()
+    (project.root / "tests" / "test_m.py").write_text("# a new test", encoding="utf-8")
+    project.answer = (1, "FAILED tests/test_m.py::test")
+    project.run()
+    capsys.readouterr()
+    mutate.report(project.results)
+    assert capsys.readouterr().out.splitlines()[0] == "killed 3"
+    project.module.write_text("x = 3 > 2\n", encoding="utf-8")
+    mutate.report(project.results)
+    assert "killed" not in capsys.readouterr().out
+
+
+def test_the_report_prints_any_source_on_any_console(project, monkeypatch):
+    project.module.write_text("x = 1 < 2  # a → b\n", encoding="utf-8")
+    project.run()
+    console = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+    monkeypatch.setattr(sys, "stdout", console)
+    monkeypatch.setattr(sys, "argv", ["mutate.py", "--report", "--results", str(project.results)])
+    mutate.main()
+    console.flush()
+    assert b"a \u2192 b" in console.buffer.getvalue()
