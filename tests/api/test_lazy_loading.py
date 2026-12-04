@@ -434,7 +434,12 @@ class TestZipImport:
 
         The user cache directory is read-only here: numba put the cache of a
         function imported from a zip there, ignoring NUMBA_CACHE_DIR, and the
-        first JIT call raised PermissionError."""
+        first JIT call raised PermissionError.
+
+        Two runs: every pattern with the JIT off, then one pattern with it on.
+        Code from a zip has no on-disk cache, so compiling every kernel took
+        most of the test's time; one compiled call reaches the cache
+        decision, which ``njit`` makes the same way for every function."""
         import json
         import subprocess
         import sys
@@ -453,31 +458,39 @@ class TestZipImport:
                 for path in package_dir.rglob("*"):
                     if path.is_file() and "__pycache__" not in path.parts:
                         zf.write(path, path.relative_to(package_dir.parent).as_posix())
-            script = (
-                "import json\n"
-                "import pandas_ta_classic as ta\n"
-                "from pandas_ta_classic.candles.cdl_pattern import _NATIVE_PATTERNS\n"
-                "from tests.config import get_sample_data\n"
-                "df = get_sample_data().iloc[:300]\n"
-                "patterns = ta.cdl_pattern(df.open, df.high, df.low, df.close, name='all')\n"
-                "print(json.dumps([ta.__file__, list(ta.Category.items()), sorted(_NATIVE_PATTERNS), patterns.shape[1]]))\n"
-            )
             # The archive comes first on PYTHONPATH, the checkout second for
             # tests.config. cwd is the temp dir: with -c, sys.path[0] is the cwd,
             # and the checkout there would shadow the archive.
             repo_root = Path(__file__).resolve().parents[2]
-            result = subprocess.run(
-                [sys.executable, "-c", script],
-                capture_output=True,
-                text=True,
-                cwd=tmp,
-                env={**os.environ, "PYTHONPATH": os.pathsep.join([str(archive), str(repo_root)]), "XDG_CACHE_HOME": str(read_only_cache)},
-                timeout=300,
-                check=False,  # the return code is asserted below, with stderr as context
-            )
-        assert result.returncode == 0, result.stderr
-        loaded_from, categories, patterns, columns = json.loads(result.stdout)
-        assert loaded_from.startswith(str(archive)), loaded_from  # not the checkout or an editable install
-        assert categories == [[k, v] for k, v in Category.items()]
-        assert patterns == sorted(_NATIVE_PATTERNS)
-        assert columns == 62
+            env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(archive), str(repo_root)]), "XDG_CACHE_HOME": str(read_only_cache)}
+
+            def run_from_zip(name: str, disable_jit: str) -> list:
+                script = (
+                    "import json\n"
+                    "import pandas_ta_classic as ta\n"
+                    "from pandas_ta_classic.candles.cdl_pattern import _NATIVE_PATTERNS\n"
+                    "from tests.config import get_sample_data\n"
+                    "df = get_sample_data().iloc[:300]\n"
+                    f"patterns = ta.cdl_pattern(df.open, df.high, df.low, df.close, name={name!r})\n"
+                    "print(json.dumps([ta.__file__, list(ta.Category.items()), sorted(_NATIVE_PATTERNS), patterns.shape[1]]))\n"
+                )
+                result = subprocess.run(
+                    [sys.executable, "-c", script],
+                    capture_output=True,
+                    text=True,
+                    cwd=tmp,
+                    env={**env, "NUMBA_DISABLE_JIT": disable_jit},
+                    timeout=300,
+                    check=False,  # the return code is asserted below, with stderr as context
+                )
+                assert result.returncode == 0, result.stderr
+                return json.loads(result.stdout)
+
+            every_pattern = run_from_zip("all", disable_jit="1")
+            compiled = run_from_zip("2crows", disable_jit="0")  # an @njit kernel
+        for loaded_from, categories, patterns, _ in (every_pattern, compiled):
+            assert loaded_from.startswith(str(archive)), loaded_from  # not the checkout or an editable install
+            assert categories == [[k, v] for k, v in Category.items()]
+            assert patterns == sorted(_NATIVE_PATTERNS)
+        assert every_pattern[3] == 62
+        assert compiled[3] == 1
