@@ -37,7 +37,7 @@ def imi(
         losses = (-body).clip(lower=0).rolling(length).sum()
         total = gains + losses
         # A window of bodiless bars has no momentum either way: TA-Lib's IMI reads 50.
-        imi = (100 * gains / total.where(total != 0)).mask(total == 0, 50.0)
+        imi = (100 * (gains / total.where(total != 0))).mask(total == 0, 50.0)
 
     # Offset
     imi = apply_offset(imi, offset)
