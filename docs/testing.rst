@@ -345,7 +345,7 @@ Custom / Plugin Tests
 
 **Why:** Verify the custom indicator registration system.
 
-**Files:** ``test_custom.py`` — ``ta.custom.bind()``, ``import_dir()``,
+**Files:** ``test_custom.py`` — ``custom.bind()``, ``import_dir()``,
 module loading, and custom indicator discovery. Both refuse a name the
 package already has, so a custom indicator never replaces a built-in one.
 ``import_dir()`` is all or
