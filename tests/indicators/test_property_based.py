@@ -407,6 +407,13 @@ class TestAPriceThatStandsStill:
         moving = ta.variance(close, length, ddof=ddof).iloc[length - 1 : 9 + length - 1]
         assert (moving > 0).all()
 
+    @pytest.mark.parametrize("values", [[1.7e308, -1.7e308], [1.7e308, 1.7e308]], ids=["swing", "flat"])
+    def test_is_found_without_a_warning_at_the_largest_floats(self, values):
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            result = ta.variance(pd.Series(values * 4), 3).iloc[2:]
+        assert (result == (np.inf if values[0] != values[1] else 0.0)).all()
+
     @given(cents=st.integers(min_value=1, max_value=100_000))
     @settings(max_examples=50, deadline=None)
     def test_is_no_squeeze_release(self, cents):
