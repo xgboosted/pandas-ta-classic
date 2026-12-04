@@ -474,6 +474,11 @@ class TestTalib08Momentum:
         assert (result.dropna() == 50.0).all()
         assert int(result.isna().sum()) == 13
 
+    def test_imi_never_leaves_0_to_100(self):
+        d = self.data
+        for length in (2, 3, 5):
+            assert pandas_ta.imi(d.open, d.close, length).dropna().between(0, 100).all()
+
     def test_imi_is_100_when_every_body_is_white(self):
         open_ = pd.Series(np.arange(30.0))
         result = pandas_ta.imi(open_, open_ + 1.0, 14)
