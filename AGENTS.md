@@ -418,10 +418,10 @@ python -m build
 │   ├── config.py
 │   ├── assertions.py
 │   ├── strategies.py                 # Hypothesis strategies shared by the property tests
-│   ├── fixtures/                     # expected_values.json, regression_snapshots.json, tulipy_oracle.json, exact_reference.py, reference_ports.py
+│   ├── fixtures/                     # expected_values.json, regression_snapshots.json, tulipy_oracle.json, talib_candle_tapes.json, exact_reference.py, reference_ports.py
 │   ├── indicators/                   # test_<category>.py: what each indicator computes; edge cases, properties, numba parity
 │   ├── contracts/                    # registry-wide contracts; __init__.py is their shared harness
-│   ├── oracle/                       # TA-Lib, frozen tulipy output, reference ports
+│   ├── oracle/                       # TA-Lib, frozen tulipy output, TA-Lib's candle tapes, reference ports
 │   ├── snapshots/                    # frozen outputs of the package itself (snapshots, golden values)
 │   ├── api/                          # df.ta accessor, strategies, custom indicators, lazy loading
 │   ├── utils/                        # pandas_ta_classic.utils helpers
