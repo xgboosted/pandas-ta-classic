@@ -81,27 +81,34 @@ class TestRegressionSnapshots:
                 assert col in result.columns, f"Column {col!r} missing from {fixture_key!r}"
                 series = result[col]
 
+                # Every checkpoint is checked and every mismatch reported, in one
+                # assert per column: a subtest per checkpoint (over ten thousand)
+                # cost far more time than the comparisons themselves.
+                wrong = []
                 for idx_str, expected_val in checkpoints.items():
                     idx = int(idx_str)
-                    with subtests.test(idx=idx):
-                        if idx >= len(series):
-                            # The generator stores null for out-of-range
-                            # positions.  A few indicators return a series
-                            # shorter than the input (vp aggregates into 10
-                            # bins, tos_stdevall into 30), so every checkpoint
-                            # falls past the end.  Requiring null here turns
-                            # the mismatch into a length-regression check.
-                            assert expected_val is None, f"{fixture_key!r}[{col!r}] at idx={idx}: result has only " f"{len(series)} rows but snapshot holds {expected_val}"
-                        elif expected_val is None:
-                            # Snapshot was NaN — actual must also be NaN
-                            actual = series.iloc[idx]
-                            assert pd.isna(actual), f"{fixture_key!r}[{col!r}] at idx={idx}: " f"snapshot was NaN but got {actual}"
-                        else:
-                            actual_raw = series.iloc[idx]
-                            assert not pd.isna(actual_raw), f"{fixture_key!r}[{col!r}] at idx={idx}: " f"got NaN but snapshot has value {expected_val}"
-                            actual = float(actual_raw)
-                            assert not (math.isnan(actual) or math.isinf(actual)), f"{fixture_key!r}[{col!r}] at idx={idx}: value is NaN/Inf"
-                            assert _approx_equal(actual, expected_val), f"{fixture_key!r}[{col!r}] at idx={idx}: " f"actual={actual:.8f} != snapshot={expected_val:.8f}"
+                    if idx >= len(series):
+                        # The generator stores null for out-of-range
+                        # positions.  A few indicators return a series
+                        # shorter than the input (vp aggregates into 10
+                        # bins, tos_stdevall into 30), so every checkpoint
+                        # falls past the end.  Requiring null here turns
+                        # the mismatch into a length-regression check.
+                        if expected_val is not None:
+                            wrong.append(f"idx={idx}: result has only {len(series)} rows but snapshot holds {expected_val}")
+                        continue
+                    actual_raw = series.iloc[idx]
+                    if expected_val is None:
+                        # Snapshot was NaN — actual must also be NaN
+                        if not pd.isna(actual_raw):
+                            wrong.append(f"idx={idx}: snapshot was NaN but got {actual_raw}")
+                    elif pd.isna(actual_raw):
+                        wrong.append(f"idx={idx}: got NaN but snapshot has value {expected_val}")
+                    elif math.isinf(actual := float(actual_raw)):
+                        wrong.append(f"idx={idx}: value is Inf")
+                    elif not _approx_equal(actual, expected_val):
+                        wrong.append(f"idx={idx}: actual={actual:.8f} != snapshot={expected_val:.8f}")
+                assert not wrong, f"{fixture_key!r}[{col!r}] at {len(wrong)} of {len(checkpoints)} checkpoints: " + "; ".join(wrong)
 
 
 # ---------------------------------------------------------------------------
