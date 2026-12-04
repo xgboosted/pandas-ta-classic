@@ -88,9 +88,14 @@ class Mutant:
         return source[: self.offset] + self.new + source[self.offset + len(self.old) :]
 
 
+def _lines(text: str) -> list[str]:
+    """The lines as Python counts them: str.splitlines() also splits at a form feed or U+2028."""
+    return list(io.StringIO(text, newline=""))
+
+
 def _line_starts(text: str) -> list[int]:
     starts = [0]
-    for line in text.splitlines(keepends=True):
+    for line in _lines(text):
         starts.append(starts[-1] + len(line))
     return starts
 
@@ -158,15 +163,18 @@ def _find_token(source: str, start: int, end: int, text: str) -> int | None:
 def generate(source: str) -> list[Mutant]:
     """Every first-order mutant of *source* that still parses."""
     tree = ast.parse(source)
-    starts = _line_starts(source)
+    lines, starts = _lines(source), _line_starts(source)
     skip = _untouched(tree)
     found: list[Mutant] = []
 
+    def position(line: int, column: int) -> int:  # ast counts a column in UTF-8 bytes
+        return starts[line - 1] + len(lines[line - 1].encode()[:column].decode())
+
     def begin(node: ast.AST) -> int:
-        return starts[node.lineno - 1] + node.col_offset
+        return position(node.lineno, node.col_offset)
 
     def finish(node: ast.AST) -> int:
-        return starts[node.end_lineno - 1] + node.end_col_offset
+        return position(node.end_lineno, node.end_col_offset)
 
     def add(offset: int | None, old: str, new: str, kind: str) -> None:
         if offset is not None:
@@ -220,13 +228,15 @@ def _newest_source() -> float:
 
 def build_coverage(db: Path, workers: int) -> None:
     print(f"coverage map: running the suite once ({db})", flush=True)
-    env = {**os.environ, "COVERAGE_FILE": str(db), "NUMBA_DISABLE_JIT": "1", "OPENBLAS_NUM_THREADS": "1", "PYTHONPATH": str(ROOT)}
+    partial = db.with_name(f"partial-{db.name}")  # db exists only once a whole run has passed
+    env = {**os.environ, "COVERAGE_FILE": str(partial), "NUMBA_DISABLE_JIT": "1", "OPENBLAS_NUM_THREADS": "1", "PYTHONPATH": str(ROOT)}
     cmd = [sys.executable, "-m", "pytest", "tests/", "-q", "-p", "no:cacheprovider", f"--cov={PACKAGE}", "--cov-context=test", "--cov-report="]
     if workers > 1:
         cmd += ["-n", str(workers)]
     proc = subprocess.run(cmd, check=False, cwd=ROOT, env=env)
     if proc.returncode != 0:
         raise SystemExit(f"the suite fails without any mutant (exit {proc.returncode}); fix that first")
+    partial.replace(db)
 
 
 def collect_tests(path: Path) -> None:
@@ -390,10 +400,10 @@ def run(targets: list[Path], workdir: Path, workers: int, timeout: float, result
     db = workdir / "coverage.sqlite"
     collected = workdir / "tests.txt"
     stale = not db.exists() or db.stat().st_mtime < _newest_source()
-    if stale:
-        build_coverage(db, workers)
     if stale or not collected.exists():
         collect_tests(collected)
+    if stale:  # last: a map that exists has the test list that belongs to it
+        build_coverage(db, workers)
     coverage = covering_tests(db, collected.read_text(encoding="utf-8").splitlines())
 
     done = set()
