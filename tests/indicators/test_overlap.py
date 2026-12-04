@@ -438,3 +438,15 @@ def test_every_ma_declares_its_length():
         with pytest.raises(ValueError):
             pandas_ta.ma(name, close, length=edge)
         pandas_ta.ma(name, close, length=edge + 1)
+
+
+@pytest.mark.parametrize("name", ["alma", "cg", "fwma", "pwma", "sinwma"])
+def test_a_weighted_window_does_not_depend_on_how_many_follow(name):
+    """The value of a bar is the same however much input follows it. ``windows @ weights`` went
+    through BLAS, whose kernel and summation order depend on the number of windows: pwma(length=10)
+    on exactly 10 bars differed from the long input's bar 9 in the last bits."""
+    close = get_sample_data()["close"].iloc[:120].astype(float)
+    func = getattr(pandas_ta, name)
+    full = func(close)
+    for bars in range(1, len(close)):
+        pd.testing.assert_series_equal(func(close.iloc[:bars]), full.iloc[:bars], check_exact=True, obj=f"{name} on {bars} bars")

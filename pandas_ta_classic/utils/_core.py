@@ -913,6 +913,10 @@ def verify_series(series: Series, min_length: float | None = None) -> Series | N
 def _sliding_weighted_ma(close: Series, length: int, weights: Any) -> Series:
     """Vectorised weighted MA via sliding_window_view.
 
+    The products are summed by ``einsum``, not ``windows @ weights``: BLAS picks its kernel, and with it the
+    summation order, by the number of windows, so a bar's value changed in the last bits with the length of
+    the input after it.
+
     Args:
         close: The input series.
         length: Window length (must equal ``len(weights)``).
@@ -926,7 +930,7 @@ def _sliding_weighted_ma(close: Series, length: int, weights: Any) -> Series:
     result = np.full(len(arr), np.nan)
     if length <= arr.shape[0]:
         windows = np.lib.stride_tricks.sliding_window_view(arr, length)
-        result[length - 1 :] = windows @ weights
+        result[length - 1 :] = np.einsum("ij,j->i", windows, weights)
     return Series(result, index=close.index)
 
 
