@@ -89,10 +89,10 @@ crsi.__doc__ = """Connors Relative Strength Index (CRSI)
 Larry Connors' composite of three oscillators: a short RSI of the close, an
 RSI of the up/down streak length and the percent rank of the one-bar change.
 
-TA-Lib starts its two RSIs at the CRSI lookback, so with a short rank its
-first values depend on that start: at rank=2 about 30 bars after the warm-up
-differ by up to 6.7 points, at the default rank=100 by 3e-14. The native
-result is the mean of the three parts computed over the whole series.
+TA-Lib starts its two RSIs at the CRSI lookback, so its first values depend
+on that start: with a short rank (at rank=2 about 30 bars after the warm-up
+differ by up to 6.7 points) and, less, with a long streak. At the defaults
+the difference is 3e-14. The native result is the mean of the three parts computed over the whole series.
 
 Sources:
     https://www.tradingview.com/support/solutions/43000502017-connors-rsi-crsi/
