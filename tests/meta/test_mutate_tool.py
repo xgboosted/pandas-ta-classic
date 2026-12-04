@@ -1,6 +1,7 @@
 """tools/mutate.py changes code, not the text around it (annotations, messages, asserts)."""
 
 import importlib.util
+import subprocess
 import sys
 from pathlib import Path
 
@@ -71,6 +72,28 @@ def test_annotations_messages_and_asserts_are_left_alone(mutants):
 def test_apply_refuses_a_changed_file(mutants):
     with pytest.raises(ValueError, match="the file changed"):
         mutants[0].apply("#" + SOURCE)
+
+
+@pytest.mark.parametrize("text", ["\u00e9", "\U0001f600", "\x0c", "\u2028"], ids=["accent", "emoji", "form-feed", "line-separator"])
+def test_a_mutant_hits_its_number_after_any_character(text):
+    # ast counts columns in UTF-8 bytes, and only a newline ends a line of source
+    source = f'x = "{text}" if 10 < 20 else 30\ny = 40\n'
+    found = {(m.line, m.old, m.new) for m in mutate.generate(source)}
+    assert found == {(1, "10", "11"), (1, "<", "<="), (1, "20", "21"), (1, "30", "31"), (2, "40", "41")}
+
+
+def test_a_failed_coverage_run_leaves_no_map(tmp_path, monkeypatch):
+    """The next run takes an existing map as valid and would call every mutant killed by the failing test."""
+
+    def failing_suite(cmd, env, **_):
+        Path(env["COVERAGE_FILE"]).write_text("half a map", encoding="utf-8")
+        return subprocess.CompletedProcess(cmd, 1)
+
+    monkeypatch.setattr(mutate.subprocess, "run", failing_suite)
+    db = tmp_path / "coverage.sqlite"
+    with pytest.raises(SystemExit, match="fails without any mutant"):
+        mutate.build_coverage(db, 1)
+    assert not db.exists()
 
 
 def test_a_setup_context_stands_for_every_test_it_serves():
