@@ -38,6 +38,11 @@ def _numpy_rolling_variance(values, length, ddof, min_periods):
             w = values[: pos + 1]
             with np.errstate(invalid="ignore", divide="ignore", over="ignore"):
                 result_arr[pos] = w.var(ddof=ddof) if len(w) > ddof else np.nan
+    # The mean of equal values can round to a neighbour of them, and the variance is then that residue:
+    # a window that never moves has a variance of exactly 0. (NaN * 0 keeps a warm-up bar NaN.)
+    with np.errstate(invalid="ignore"):
+        moves = np.cumsum(np.diff(values, prepend=values[:1]) != 0)
+    result_arr[moves == moves[np.maximum(np.arange(n) - length + 1, 0)]] *= 0.0
     return result_arr
 
 
