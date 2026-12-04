@@ -191,9 +191,42 @@ def test_ctrl_c_records_nothing_and_stops(project):
     project.answer = (2, "!!!!!!!! KeyboardInterrupt !!!!!!!!")
     assert project.run() == 1
     assert not project.results.exists()
-    project.answer = (2, "!!!!!!!! Interrupted: 1 error during collection !!!!!!!!")
+    project.answer = (2, "ERROR tests/test_m.py - NameError\n!!!!!!!! Interrupted: 1 error during collection !!!!!!!!")
     assert project.run() == 3
     assert '"status": "killed"' in project.results.read_text(encoding="utf-8")
+
+
+def test_ctrl_c_while_pytest_starts_records_nothing(project):
+    """Python exits with 1 then, as pytest does for a failing test."""
+    project.answer = (1, "Traceback (most recent call last):\nKeyboardInterrupt")
+    assert project.run() == 1
+    assert not project.results.exists()
+
+
+@pytest.mark.parametrize("code", [1, 2])
+def test_only_a_named_test_kills_a_mutant(project, code):
+    """pytest can exit with 1 or 2 without running a test, as when its directory is gone. Such a mutant runs again."""
+    project.answer = (code, "FileNotFoundError: [Errno 2] No such file or directory")
+    assert project.run() == 3
+    assert '"status": "killed"' not in project.results.read_text(encoding="utf-8")
+    project.answer = (1, "FAILED tests/test_m.py::test")
+    assert project.run() == 3
+
+
+def test_a_second_run_in_the_same_workdir_is_refused(project, monkeypatch):
+    """It would replace the copies, the map and the results under the first run."""
+    copy, refused = mutate.make_copy, []
+
+    def start_a_second_run(dst, workdir):
+        monkeypatch.setattr(mutate, "make_copy", copy)
+        with pytest.raises(SystemExit, match="--workdir") as error:
+            project.run()
+        refused.append(error)
+        copy(dst, workdir)
+
+    monkeypatch.setattr(mutate, "make_copy", start_a_second_run)
+    assert project.run() == 3
+    assert refused
 
 
 def test_a_run_resumes_after_an_unfinished_line(project, capsys):
