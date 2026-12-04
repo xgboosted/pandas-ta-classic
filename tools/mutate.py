@@ -9,8 +9,8 @@ does three things:
    line run in a setup phase (``setup_class``, a class- or module-scoped
    fixture) counts for every test of that class, or every parametrisation of
    that function, since the tests after the first read its results without a
-   context of their own. The map is reused while it is newer than every file
-   under ``pandas_ta_classic/`` and ``tests/``.
+   context of their own. The map is reused until a file under
+   ``pandas_ta_classic/`` or ``tests/`` changes.
 2. **Mutants.** Every target file gets first-order mutants from its AST: a
    comparison flipped (``<`` to ``<=``, ``==`` to ``!=``), an arithmetic
    operator swapped, ``and``/``or`` swapped, ``not`` dropped, ``True``/``False``
@@ -28,6 +28,8 @@ Statuses: ``killed`` (a test failed, or collection broke), ``survived`` (every
 covering test passed), ``timeout``, ``not_covered`` (no test executes the
 line), ``error`` (pytest itself failed; the output is kept). Results are
 appended to a JSON-lines file, so an interrupted run resumes where it stopped.
+A killed mutant is done until its file changes, any other runs again after a
+change to the package or the tests.
 A survivor is either a gap in the tests or an equivalent mutant (one that
 cannot change any result, such as ``x[x < 0] = 0`` to ``x[x <= 0] = 0``):
 read each one before writing a test for it.
@@ -222,8 +224,13 @@ def generate(source: str) -> list[Mutant]:
 # --- coverage map ---------------------------------------------------------------
 
 
-def _newest_source() -> float:
-    return max(p.stat().st_mtime for d in (PACKAGE, "tests") for p in (ROOT / d).rglob("*.py"))
+def _state() -> str:
+    """Hash of this repository's path and of every file of the package and the tests."""
+    digest = hashlib.sha256(str(ROOT).encode())
+    for path in sorted(p for d in (PACKAGE, "tests") for p in (ROOT / d).rglob("*") if p.is_file() and "__pycache__" not in p.parts):
+        digest.update(path.relative_to(ROOT).as_posix().encode())
+        digest.update(path.read_bytes())
+    return digest.hexdigest()[:16]
 
 
 def build_coverage(db: Path, workers: int) -> None:
@@ -385,12 +392,27 @@ def run_mutant(copy: Path, rel: str, mutant: Mutant, tests: list[str], timeout: 
     finally:
         with open(target, "w", encoding="utf-8", newline="") as f:
             f.write(original)
-    if code in (1, 2) or (code == 4 and "found no collectors" in output):
+    if code not in (0, 1) and "KeyboardInterrupt" in output:
+        status = "interrupted"  # Ctrl-C reaches the tests too; pytest exits with 2, as for a mutant that breaks collection
+    elif code in (1, 2) or (code == 4 and "found no collectors" in output):
         status = "killed"  # a failing test, or a mutant that breaks collection (an import error)
     else:
         status = {0: "survived", "timeout": "timeout", 5: "not_covered"}.get(code, "error")
     killer = next((line for line in output.splitlines() if line.startswith(("FAILED", "ERROR"))), "") if status == "killed" else ""
     return {"status": status, "seconds": round(time.monotonic() - started, 1), "killer": killer[:300], "output": output if status == "error" else ""}
+
+
+def _source(path: Path) -> tuple[str, str]:
+    """(text, hash) of a source file; a result counts only for the source it was measured on."""
+    with open(path, encoding="utf-8", newline="") as f:
+        source = f.read()
+    return source, hashlib.sha256(source.encode()).hexdigest()[:16]
+
+
+def _read_results(results: Path) -> list[dict]:
+    """The results so far, without the line a killed run left unfinished."""
+    text = results.read_text(encoding="utf-8")
+    return [json.loads(line) for line in text[: text.rfind("\n") + 1].splitlines()]
 
 
 def run(targets: list[Path], workdir: Path, workers: int, timeout: float, results: Path) -> None:
@@ -399,25 +421,24 @@ def run(targets: list[Path], workdir: Path, workers: int, timeout: float, result
     workdir.mkdir(parents=True, exist_ok=True)
     db = workdir / "coverage.sqlite"
     collected = workdir / "tests.txt"
-    stale = not db.exists() or db.stat().st_mtime < _newest_source()
-    if stale or not collected.exists():
+    state, built = _state(), workdir / "state.txt"
+    if not built.exists() or built.read_text(encoding="utf-8") != state:
+        built.unlink(missing_ok=True)
         collect_tests(collected)
-    if stale:  # last: a map that exists has the test list that belongs to it
         build_coverage(db, workers)
+        built.write_text(state, encoding="utf-8")  # last: the map and the test list are whole
     coverage = covering_tests(db, collected.read_text(encoding="utf-8").splitlines())
 
     done = set()
     if results.exists():
-        with open(results, encoding="utf-8") as f:
-            done = {(r["file"], r["sha"], r["offset"], r["new"]) for r in map(json.loads, f)}
+        with open(results, "r+b") as f:
+            f.truncate(f.read().rfind(b"\n") + 1)  # the next result starts on its own line
+        done = {(r["file"], r["sha"], r["offset"], r["new"]) for r in _read_results(results) if r["status"] == "killed" or r["state"] == state}
 
     jobs: queue.Queue = queue.Queue()
     for path in targets:
         rel = path.relative_to(ROOT).as_posix()
-        with open(path, encoding="utf-8", newline="") as f:
-            source = f.read()
-        # A result counts only for the source it was measured on: an edited file is run again.
-        sha = hashlib.sha256(source.encode()).hexdigest()[:16]
+        source, sha = _source(path)
         lines, functions = coverage.get(rel, {}), _functions(source)
         for mutant in generate(source):
             if (rel, sha, mutant.offset, mutant.new) not in done:
@@ -431,16 +452,19 @@ def run(targets: list[Path], workdir: Path, workers: int, timeout: float, result
     for copy in copies:
         make_copy(copy, workdir)
 
-    lock, count = threading.Lock(), [0]
+    lock, count, stop = threading.Lock(), [0], threading.Event()
 
     def work(copy: Path) -> None:
-        while True:
+        while not stop.is_set():
             try:
                 rel, sha, mutant, tests = jobs.get_nowait()
             except queue.Empty:
                 return
             outcome = run_mutant(copy, rel, mutant, tests, timeout) if tests else {"status": "not_covered", "seconds": 0, "killer": "", "output": ""}
-            record = {"file": rel, "sha": sha, **asdict(mutant), "tests": len(tests), **outcome}
+            if outcome["status"] == "interrupted":
+                stop.set()
+                return
+            record = {"file": rel, "sha": sha, "state": state, **asdict(mutant), "tests": len(tests), **outcome}
             with lock:
                 with open(results, "a", encoding="utf-8") as f:
                     f.write(json.dumps(record) + "\n")
@@ -454,8 +478,12 @@ def run(targets: list[Path], workdir: Path, workers: int, timeout: float, result
     threads = [threading.Thread(target=work, args=(copy,)) for copy in copies]
     for t in threads:
         t.start()
-    for t in threads:
-        t.join()
+    try:
+        for t in threads:
+            t.join()
+    except KeyboardInterrupt:
+        stop.set()
+        raise
 
 
 # --- report -----------------------------------------------------------------------
@@ -464,8 +492,10 @@ def run(targets: list[Path], workdir: Path, workers: int, timeout: float, result
 def report(results: Path) -> None:
     if not results.exists():
         raise SystemExit(f"no results at {results}")
-    with open(results, encoding="utf-8") as f:
-        records = [json.loads(line) for line in f]
+    # A mutant's last result counts, and only for the source as it is now.
+    sources = {file: _source(ROOT / file) for file in {r["file"] for r in _read_results(results)} if (ROOT / file).exists()}
+    latest = {(r["file"], r["offset"], r["new"]): r for r in _read_results(results) if r["sha"] == sources.get(r["file"], ("", ""))[1]}
+    records = list(latest.values())
     counts: dict[str, int] = {}
     for r in records:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
@@ -473,16 +503,13 @@ def report(results: Path) -> None:
     print(", ".join(f"{k} {v}" for k, v in sorted(counts.items())))
     if tested:
         print(f"score: {counts.get('killed', 0) / tested:.1%} of the {tested} covered mutants killed")
-    sources: dict[str, list[str]] = {}
     for status in ("survived", "not_covered", "timeout", "error"):
         rows = sorted((r for r in records if r["status"] == status), key=lambda r: (r["file"], r["offset"]))
         if not rows:
             continue
         print(f"\n== {status} ({len(rows)})")
         for r in rows:
-            if r["file"] not in sources:
-                sources[r["file"]] = (ROOT / r["file"]).read_text(encoding="utf-8").splitlines()
-            text = sources[r["file"]][r["line"] - 1].strip()
+            text = _lines(sources[r["file"]][0])[r["line"] - 1].strip()
             print(f"{r['file']}:{r['line']}  {r['old']!r} -> {r['new']!r}  | {text[:110]}")
 
 
@@ -515,6 +542,7 @@ def main() -> None:
     args = parser.parse_args()
     if args.workers < 1 or args.timeout <= 0:
         parser.error("--workers must be >= 1 and --timeout > 0")
+    sys.stdout.reconfigure(errors="backslashreplace")  # a survivor's source line may hold what the console cannot print
     results = args.results or args.workdir / "results.jsonl"
     if not args.report:
         run(_targets(args.targets), args.workdir.resolve(), args.workers, args.timeout, results)
