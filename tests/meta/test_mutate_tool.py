@@ -196,9 +196,14 @@ def test_ctrl_c_records_nothing_and_stops(project):
     assert '"status": "killed"' in project.results.read_text(encoding="utf-8")
 
 
-def test_ctrl_c_while_pytest_starts_records_nothing(project):
-    """Python exits with 1 then, as pytest does for a failing test."""
-    project.answer = (1, "Traceback (most recent call last):\nKeyboardInterrupt")
+@pytest.mark.parametrize(
+    "answer",
+    [(1, "Traceback (most recent call last):\nKeyboardInterrupt"), (3221225786, ""), (-2, "")],
+    ids=["traceback", "windows", "posix"],
+)
+def test_ctrl_c_while_pytest_starts_records_nothing(project, answer):
+    """Python then exits with 1, as pytest does for a failing test, or the system ends it without a word."""
+    project.answer = answer
     assert project.run() == 1
     assert not project.results.exists()
 

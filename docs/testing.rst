@@ -499,7 +499,8 @@ part of CI.
 Results are appended to ``results.jsonl`` in the work directory (``--workdir``,
 default ``pandas-ta-mutation`` in the system temp directory), so an interrupted
 run resumes. A file edited since its mutants ran is run again, and so is every
-mutant no test killed once the package or the tests change.
+mutant no test killed once the package or the tests change. One run at a time
+uses a work directory.
 
 
 Running All Tests

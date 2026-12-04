@@ -24,12 +24,13 @@ does three things:
    constant) has no test context; it gets the tests that cover the body of its
    function, or the file's tests.
 
-Statuses: ``killed`` (a test failed, or collection broke), ``survived`` (every
-covering test passed), ``timeout``, ``not_covered`` (no test executes the
-line), ``error`` (pytest itself failed; the output is kept). Results are
-appended to a JSON-lines file, so an interrupted run resumes where it stopped.
-A killed mutant is done until its file changes, any other runs again after a
-change to the package or the tests.
+Statuses: ``killed`` (pytest names a test that failed or could not be
+collected), ``survived`` (every covering test passed), ``timeout``,
+``not_covered`` (no test executes the line), ``error`` (pytest itself failed;
+the output is kept). Results are appended to a JSON-lines file, so an
+interrupted run resumes where it stopped. A killed mutant is done until its file
+changes, an ``error`` runs again every time, any other after a change to the
+package or the tests. One run at a time uses a work directory.
 A survivor is either a gap in the tests or an equivalent mutant (one that
 cannot change any result, such as ``x[x < 0] = 0`` to ``x[x <= 0] = 0``):
 read each one before writing a test for it.
@@ -48,6 +49,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import contextlib
 import hashlib
 import io
 import json
@@ -73,6 +75,7 @@ _CMP = {ast.Lt: ("<", "<="), ast.LtE: ("<=", "<"), ast.Gt: (">", ">="), ast.GtE:
 _BIN = {ast.Add: ("+", "-"), ast.Sub: ("-", "+"), ast.Mult: ("*", "/"), ast.Div: ("/", "*"), ast.FloorDiv: ("//", "/"), ast.Mod: ("%", "*"),
         ast.Pow: ("**", "*"), ast.BitAnd: ("&", "|"), ast.BitOr: ("|", "&")}  # fmt: skip
 _BOOL = {ast.And: ("and", "or"), ast.Or: ("or", "and")}
+_CTRL_C = (-2, 0xC000013A)  # exit codes of a process that Ctrl-C ended: SIGINT, and Windows' STATUS_CONTROL_C_EXIT
 _MESSAGE_CALLS = {"debug", "info", "warning", "error", "exception", "warn", "print"}
 
 
@@ -373,7 +376,7 @@ def _pytest(copy: Path, tests: list[str], deadline: float) -> tuple[int | str, s
                               timeout=max(1.0, deadline - time.monotonic()))  # fmt: skip
     except subprocess.TimeoutExpired:
         return "timeout", ""
-    return proc.returncode, proc.stdout[-1500:] + proc.stderr[-1500:]
+    return proc.returncode, proc.stdout + proc.stderr
 
 
 def run_mutant(copy: Path, rel: str, mutant: Mutant, tests: list[str], timeout: float) -> dict:
@@ -392,14 +395,17 @@ def run_mutant(copy: Path, rel: str, mutant: Mutant, tests: list[str], timeout: 
     finally:
         with open(target, "w", encoding="utf-8", newline="") as f:
             f.write(original)
-    if code not in (0, 1) and "KeyboardInterrupt" in output:
-        status = "interrupted"  # Ctrl-C reaches the tests too; pytest exits with 2, as for a mutant that breaks collection
-    elif code in (1, 2) or (code == 4 and "found no collectors" in output):
-        status = "killed"  # a failing test, or a mutant that breaks collection (an import error)
+    # The exit code alone kills nothing: Python exits with 1 when it cannot start, and pytest with 2 for Ctrl-C.
+    killer = next((line for line in output.splitlines() if line.startswith(("FAILED ", "ERROR "))), "") if code in (1, 2) else ""
+    if code == 4 and "found no collectors" in output:
+        killer = "found no collectors"  # the mutant breaks the import of a test module
+    if killer:
+        status = "killed"
+    elif code in _CTRL_C or (code != 0 and "KeyboardInterrupt" in output):
+        status = "interrupted"  # Ctrl-C reaches the tests too
     else:
         status = {0: "survived", "timeout": "timeout", 5: "not_covered"}.get(code, "error")
-    killer = next((line for line in output.splitlines() if line.startswith(("FAILED", "ERROR"))), "") if status == "killed" else ""
-    return {"status": status, "seconds": round(time.monotonic() - started, 1), "killer": killer[:300], "output": output if status == "error" else ""}
+    return {"status": status, "seconds": round(time.monotonic() - started, 1), "killer": killer[:300], "output": output[-3000:] if status == "error" else ""}
 
 
 def _source(path: Path) -> tuple[str, str]:
@@ -416,9 +422,20 @@ def _read_results(results: Path) -> list[dict]:
 
 
 def run(targets: list[Path], workdir: Path, workers: int, timeout: float, results: Path) -> None:
+    workdir.mkdir(parents=True, exist_ok=True)
+    # A second run would replace the copies and the map under the first one. The system drops
+    # the database lock with the process, so a killed run leaves none behind.
+    with contextlib.closing(sqlite3.connect(workdir / "lock.sqlite", timeout=0, isolation_level=None)) as lock:
+        try:
+            lock.execute("begin exclusive")
+        except sqlite3.OperationalError as error:
+            raise SystemExit(f"another run uses {workdir} ({error}); pass another --workdir") from error
+        _run(targets, workdir, workers, timeout, results)
+
+
+def _run(targets: list[Path], workdir: Path, workers: int, timeout: float, results: Path) -> None:
     global _GIT_DIR
     _GIT_DIR = _git_dir()
-    workdir.mkdir(parents=True, exist_ok=True)
     db = workdir / "coverage.sqlite"
     collected = workdir / "tests.txt"
     state, built = _state(), workdir / "state.txt"
@@ -433,7 +450,8 @@ def run(targets: list[Path], workdir: Path, workers: int, timeout: float, result
     if results.exists():
         with open(results, "r+b") as f:
             f.truncate(f.read().rfind(b"\n") + 1)  # the next result starts on its own line
-        done = {(r["file"], r["sha"], r["offset"], r["new"]) for r in _read_results(results) if r["status"] == "killed" or r["state"] == state}
+        done = {(r["file"], r["sha"], r["offset"], r["new"]) for r in _read_results(results)
+                if r["status"] == "killed" or (r["status"] != "error" and r["state"] == state)}  # fmt: skip
 
     jobs: queue.Queue = queue.Queue()
     for path in targets:
@@ -463,6 +481,7 @@ def run(targets: list[Path], workdir: Path, workers: int, timeout: float, result
             outcome = run_mutant(copy, rel, mutant, tests, timeout) if tests else {"status": "not_covered", "seconds": 0, "killer": "", "output": ""}
             if outcome["status"] == "interrupted":
                 stop.set()
+            if stop.is_set():  # Ctrl-C may have cut this run short as well
                 return
             record = {"file": rel, "sha": sha, "state": state, **asdict(mutant), "tests": len(tests), **outcome}
             with lock:
