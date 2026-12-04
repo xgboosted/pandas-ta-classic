@@ -392,6 +392,38 @@ class TestMathematicalInvariants:
 # ======================================================================
 
 
+class TestAPriceThatStandsStill:
+    """The mean of equal floats can round to a neighbour of them, so a flat window has to be read as flat."""
+
+    flat = staticmethod(lambda cents, n: pd.Series(cents / 100, index=range(n)))
+
+    @given(cents=st.integers(min_value=1, max_value=100_000), length=st.integers(min_value=2, max_value=60), ddof=st.sampled_from([0, 1]))
+    @settings(max_examples=100, deadline=None)
+    def test_has_no_variance(self, cents, length, ddof):
+        close = self.flat(cents, 80)
+        close.iloc[:10] += np.arange(10)  # a moving start: only windows inside the flat run are degenerate
+        for result in (ta.variance(close, length, ddof=ddof), ta.stdev(close, length, ddof=ddof)):
+            assert (result.iloc[9 + length :] == 0.0).all()
+        moving = ta.variance(close, length, ddof=ddof).iloc[length - 1 : 9 + length - 1]
+        assert (moving > 0).all()
+
+    @pytest.mark.parametrize("values", [[1.7e308, -1.7e308], [1.7e308, 1.7e308]], ids=["swing", "flat"])
+    def test_is_found_without_a_warning_at_the_largest_floats(self, values):
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            result = ta.variance(pd.Series(values * 4), 3).iloc[2:]
+        assert (result == (np.inf if values[0] != values[1] else 0.0)).all()
+
+    @given(cents=st.integers(min_value=1, max_value=100_000))
+    @settings(max_examples=50, deadline=None)
+    def test_is_no_squeeze_release(self, cents):
+        """Both channels have no width: neither a squeeze nor, as a residue in one of them read, a release."""
+        close = self.flat(cents, 60)
+        for result, prefix in ((ta.squeeze(close, close, close), "SQZ"), (ta.squeeze_pro(close, close, close), "SQZPRO")):
+            last = result.iloc[-1]
+            assert (last[f"{prefix}_OFF"], last[f"{prefix}_NO"]) == (0.0, 1.0)
+
+
 class TestNanPropagation:
     """All-NaN input must produce all-NaN output, not crash."""
 
