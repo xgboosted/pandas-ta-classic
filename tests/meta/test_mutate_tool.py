@@ -225,4 +225,4 @@ def test_the_report_prints_any_source_on_any_console(project, monkeypatch):
     monkeypatch.setattr(sys, "argv", ["mutate.py", "--report", "--results", str(project.results)])
     mutate.main()
     console.flush()
-    assert b"a \u2192 b" in console.buffer.getvalue()
+    assert rb"a \u2192 b" in console.buffer.getvalue()
