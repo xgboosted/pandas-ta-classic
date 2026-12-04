@@ -115,14 +115,18 @@ def supertrend(
 
     # A bar whose input is missing has no value; the state carries across it.
     df.iloc[(high.isna() | low.isna() | close.isna()).to_numpy()] = np.nan
-    df.name = f"SUPERT{_props}"
-    df.category = "overlap"
 
     # Offset
     df = apply_offset(df, offset)
 
     # Handle fills
-    return apply_fill(df, **kwargs)
+    df = apply_fill(df, **kwargs)
+
+    # Name and Categorize it
+    df.name = f"SUPERT{_props}"
+    df.category = "overlap"
+
+    return df
 
 
 supertrend.__doc__ = """Supertrend (supertrend)
