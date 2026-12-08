@@ -12,14 +12,15 @@ from pandas_ta_classic.volatility.atr import atr
 
 
 @njit(cache=True)
-def _pmax_trend_arrays(close_arr, pmax_up_arr, pmax_down_arr):
+def _pmax_trend_arrays(ma_arr, pmax_up_arr, pmax_down_arr):
     """Compute PMAX trend direction and band arrays.
 
-    Iterates over ``close_arr`` updating the adaptive upper / lower ATR bands
+    Iterates over ``ma_arr`` updating the adaptive upper / lower ATR bands
     and determining the per-bar trend direction (1 = uptrend, -1 = downtrend).
+    The moving average, not the close, ratchets the bands and crosses them.
 
     Args:
-        close_arr (np.ndarray): 1-D float close-price array.
+        ma_arr (np.ndarray): 1-D float moving-average array.
         pmax_up_arr (np.ndarray): Initial upper ATR band values (modified in
             place).
         pmax_down_arr (np.ndarray): Initial lower ATR band values (modified in
@@ -28,18 +29,18 @@ def _pmax_trend_arrays(close_arr, pmax_up_arr, pmax_down_arr):
     Returns:
         np.ndarray: PMAX values for each bar (``NaN`` for the first element).
     """
-    n = len(close_arr)
+    n = len(ma_arr)
     trend_arr = np.ones(n, dtype=np.int64)
     pmax_result = np.empty(n)
     pmax_result[0] = np.nan
     for i in range(1, n):
-        if close_arr[i - 1] > pmax_up_arr[i - 1]:
+        if ma_arr[i] > pmax_up_arr[i - 1]:
             pmax_up_arr[i] = max(pmax_up_arr[i], pmax_up_arr[i - 1])
-        if close_arr[i - 1] < pmax_down_arr[i - 1]:
+        if ma_arr[i] < pmax_down_arr[i - 1]:
             pmax_down_arr[i] = min(pmax_down_arr[i], pmax_down_arr[i - 1])
-        if close_arr[i] > pmax_down_arr[i - 1]:
+        if ma_arr[i] > pmax_down_arr[i - 1]:
             trend_arr[i] = 1
-        elif close_arr[i] < pmax_up_arr[i - 1]:
+        elif ma_arr[i] < pmax_up_arr[i - 1]:
             trend_arr[i] = -1
         else:
             trend_arr[i] = trend_arr[i - 1]
@@ -84,7 +85,7 @@ def pmax(
     pmax_down = ma_value + (multiplier * atr_value)
 
     pmax_arr = _pmax_trend_arrays(
-        close.to_numpy(),
+        ma_value.to_numpy(dtype=float),
         pmax_up.to_numpy(copy=True),
         pmax_down.to_numpy(copy=True),
     )
@@ -124,8 +125,11 @@ Calculation:
     PMAX_UP = MA - (multiplier * ATR)
     PMAX_DOWN = MA + (multiplier * ATR)
 
-    If close > PMAX_DOWN[1]: trend = 1 (uptrend)
-    If close < PMAX_UP[1]: trend = -1 (downtrend)
+    If MA > PMAX_UP[1]: PMAX_UP = max(PMAX_UP, PMAX_UP[1])
+    If MA < PMAX_DOWN[1]: PMAX_DOWN = min(PMAX_DOWN, PMAX_DOWN[1])
+
+    If MA > PMAX_DOWN[1]: trend = 1 (uptrend)
+    If MA < PMAX_UP[1]: trend = -1 (downtrend)
 
     PMAX = PMAX_UP if trend == 1 else PMAX_DOWN
 

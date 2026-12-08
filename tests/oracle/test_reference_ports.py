@@ -116,6 +116,12 @@ def test_supertrend_direction(spy):
     _close(got, ref.supertrend_direction(*(spy[c].to_numpy(float) for c in ("high", "low", "close"))), 0)
 
 
+def test_pmax(spy):
+    # The stops used to ratchet and flip on the close, as supertrend's do; PMax moves them by its moving average.
+    got = ta.pmax(spy.high, spy.low, spy.close)
+    _close(got, ref.pmax(*(spy[c].to_numpy(float) for c in ("high", "low", "close"))), 1e-9)
+
+
 def test_cpr_daily_levels(spy):
     got = ta.cpr(spy.open, spy.high, spy.low, spy.close)
     levels = ref.cpr_daily(*(spy[c].to_numpy(float) for c in ("high", "low", "close")))

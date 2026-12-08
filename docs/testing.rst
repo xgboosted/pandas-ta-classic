@@ -663,10 +663,10 @@ papers), written without any package code.  ``tests/oracle/test_reference_ports.
 compares the package with them over the full SPY series, after the warm-up.
 They cover ``kst``, ``smi``, ``stc``, ``qqe``, ``squeeze_pro``,
 ``ttm_trend``, ``cksp``, ``vidya``, ``ichimoku``, ``squeeze``, ``supertrend``
-(direction), daily ``cpr``, ``vwap``, ``maxindex``, ``minindex``,
-``minmaxindex``, ``vfi`` and ``ebsw``.  Six of these were wrong against
+(direction), ``pmax``, daily ``cpr``, ``vwap``, ``maxindex``, ``minindex``,
+``minmaxindex``, ``vfi`` and ``ebsw``.  Seven of these were wrong against
 their sources when first ported (``kst``, ``stc``, ``cksp``, ``ttm_trend``,
-``vfi``, ``ebsw``).
+``vfi``, ``ebsw``, ``pmax``).
 
 ``cti`` is checked against its definition in exact arithmetic instead: the
 Pearson correlation of each window with its bar numbers, computed in
@@ -678,7 +678,7 @@ Still regression-only, with no independent check of their values:
 ``aberration``, ``amat``, ``aobv``, ``brar``, ``cdl_inside``, ``cdl_z``,
 ``ce``, ``decay``, ``dsp``, ``hilo``, ``hwc``, ``hwma``,
 ``inertia``, ``jma``, ``kdj``, ``long_run``, ``lrsi``, ``mcgd``, ``mmar``,
-``pmax``, ``psl``, ``rainbow``, ``rsx``, ``rvgi``, ``rvi_vol``,
+``psl``, ``rainbow``, ``rsx``, ``rvgi``, ``rvi_vol``,
 ``short_run``, ``ssf``, ``td_seq``, ``thermo``, ``tos_stdevall``, ``trixh``,
 ``tsignals``, ``vp``, ``vwmacd``, ``xsignals``, ``zlma``.
 Add a port to ``reference_ports.py`` to move one off this list.

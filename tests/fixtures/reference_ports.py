@@ -221,6 +221,26 @@ def supertrend_direction(h, l, c, n=7, f=3.0):
     return d
 
 
+def pmax(h, l, c, n=10, f=3.0):
+    """PMax (KivancOzbilgic, TradingView sU9molfV): ATR stops around an EMA of close, which the EMA, not the close,
+    ratchets and crosses; ATR as TA-Lib (Wilder, seeded after bar 0)."""
+    mavg = ema(c, n)
+    atr = rma(true_range(h, l, c), n)
+    out = np.full(len(c), np.nan)
+    long_prev = short_prev = np.nan
+    d = 1
+    for i in range(len(c)):
+        long_stop, short_stop = mavg[i] - f * atr[i], mavg[i] + f * atr[i]
+        lsp = long_stop if np.isnan(long_prev) else long_prev  # nz(longStop[1], longStop)
+        ssp = short_stop if np.isnan(short_prev) else short_prev
+        long_stop = max(long_stop, lsp) if mavg[i] > lsp else long_stop
+        short_stop = min(short_stop, ssp) if mavg[i] < ssp else short_stop
+        d = 1 if d == -1 and mavg[i] > ssp else -1 if d == 1 and mavg[i] < lsp else d
+        out[i] = long_stop if d == 1 else short_stop
+        long_prev, short_prev = long_stop, short_stop
+    return out
+
+
 def cpr_daily(h, l, c):
     """Classic daily CPR from the previous bar: pivot, BC, TC and the first two R/S levels."""
     ph, pl, pc = (np.r_[np.nan, x[:-1]] for x in (h, l, c))
