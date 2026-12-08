@@ -5,6 +5,7 @@ from fractions import Fraction
 import numpy as np
 import pandas as pd
 import pytest
+from hypothesis import given, settings, strategies as st
 from pandas import DataFrame, Series
 
 import pandas_ta_classic as pandas_ta
@@ -483,6 +484,91 @@ class TestTalib08Momentum:
         open_ = pd.Series(np.arange(30.0))
         result = pandas_ta.imi(open_, open_ + 1.0, 14)
         assert (result.dropna() == 100.0).all()
+
+
+class TestTalib08MomentumGroup2:
+    """asi, si, dosc, pso, stoch_mi and wavetrend follow TA-Lib 0.8; the oracle compares the values."""
+
+    @classmethod
+    def setup_class(cls):
+        cls.data = get_sample_data()
+
+    def test_asi_is_the_running_sum_of_si(self):
+        d = self.data
+        si = pandas_ta.si(d.open, d.high, d.low, d.close)
+        asi = pandas_ta.asi(d.open, d.high, d.low, d.close)
+        np.testing.assert_allclose(asi.iloc[1:], si.iloc[1:].cumsum(), rtol=1e-12)
+        assert np.isnan(asi.iloc[0])
+
+    def test_si_scales_inversely_with_the_limit_move(self):
+        d = self.data
+        base = pandas_ta.si(d.open, d.high, d.low, d.close)
+        doubled = pandas_ta.si(d.open, d.high, d.low, d.close, limit=6.0)
+        np.testing.assert_allclose(doubled, base / 2, rtol=1e-12, equal_nan=True)
+        assert doubled.name == "SI_limit6"
+
+    @pytest.mark.parametrize("name", ["si", "asi"])
+    def test_the_limit_move_starts_where_talib_starts_it(self, name):
+        d = self.data
+        func = getattr(pandas_ta, name)
+        with pytest.raises(ValueError, match=rf"^{name}\(\) limit "):
+            func(d.open, d.high, d.low, d.close, limit=1e-9)
+        func(d.open, d.high, d.low, d.close, limit=1e-8)
+
+    def test_si_reads_zero_on_bars_that_never_move(self):
+        flat = pd.Series(100.0, index=range(10))
+        assert (pandas_ta.si(flat, flat, flat, flat).dropna() == 0.0).all()
+
+    def test_dosc_is_the_smoothed_rsi_less_its_sma(self):
+        c = self.data.close
+        smoothed = pandas_ta.ema(pandas_ta.ema(pandas_ta.rsi(c, 14), 5), 3)
+        # TA-Lib's running-sum SMA rounds otherwise than a rolling mean, which is absolute on values near 0.
+        np.testing.assert_allclose(pandas_ta.dosc(c), smoothed - smoothed.rolling(9).mean(), rtol=1e-12, atol=2e-12, equal_nan=True)
+
+    def test_pso_stays_in_minus_one_to_one(self):
+        d = self.data
+        valid = pandas_ta.pso(d.high, d.low, d.close).dropna()
+        assert not valid.empty
+        assert valid.between(-1, 1).all()
+
+    def test_pso_reads_zero_where_the_window_never_had_a_range(self):
+        flat = pd.Series(100.0, index=range(40))
+        assert (pandas_ta.pso(flat, flat, flat).dropna() == 0.0).all()
+
+    def test_stoch_mi_reads_zero_where_the_window_never_had_a_range(self):
+        flat = pd.Series(100.0, index=range(80))
+        result = pandas_ta.stoch_mi(flat, flat, flat)
+        assert list(result.columns) == ["STOCHMI_13_2_25_9", "STOCHMIs_13_2_25_9"]
+        assert (result.dropna() == 0.0).all().all()
+
+    def test_stoch_mi_rejects_fast_above_slow(self):
+        d = self.data
+        with pytest.raises(ValueError, match=r"^stoch_mi\(\) needs fast <= slow"):
+            pandas_ta.stoch_mi(d.high, d.low, d.close, fast=30, slow=25)
+
+    def test_wavetrend_signal_is_the_sma_of_wt(self):
+        d = self.data
+        result = pandas_ta.wavetrend(d.high, d.low, d.close)
+        assert list(result.columns) == ["WT_10_21_4", "WTs_10_21_4"]
+        # TA-Lib's running-sum SMA rounds otherwise than a rolling mean, which is absolute on values near 0.
+        np.testing.assert_allclose(result["WTs_10_21_4"], result["WT_10_21_4"].rolling(4).mean(), rtol=1e-12, atol=2e-12, equal_nan=True)
+
+    @given(cents=st.integers(min_value=1, max_value=100_000), channel=st.integers(min_value=2, max_value=30))
+    @settings(max_examples=50, deadline=None)
+    def test_wavetrend_reads_zero_on_a_price_that_never_moves(self, cents, channel):
+        """The EMA of a flat price can settle a few ulps beside it; that residue is no distance."""
+        flat = pd.Series(cents / 100, index=range(4 * channel + 40))
+        result = pandas_ta.wavetrend(flat, flat, flat, channel=channel).dropna()
+        assert not result.empty
+        assert (result == 0.0).all().all()
+
+    @given(cents=st.integers(min_value=5_000, max_value=20_000))
+    @settings(max_examples=50, deadline=None)
+    def test_wavetrend_returns_to_zero_when_the_price_stops(self, cents):
+        moving = self.data.close.iloc[:100].to_numpy()
+        halted = pd.Series(np.concatenate([moving, np.full(600, cents / 100)]))
+        result = pandas_ta.wavetrend(halted, halted, halted)
+        assert result.iloc[-1].abs().max() < 1e-9
 
 
 def _exact_cti(window) -> float:

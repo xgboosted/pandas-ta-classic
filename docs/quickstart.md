@@ -418,7 +418,7 @@ if len(df) >= 20:
 
 **Cause:** A gap *inside* the series, rather than too little data. `df.resample('D')` on a
 feed that only trades on weekdays inserts a NaN row for every weekend, and many indicators
-cannot see past those rows. On a 300-row daily frame with weekend gaps, more than 80 of 232 indicators
+cannot see past those rows. On a 300-row daily frame with weekend gaps, more than 80 of 240 indicators
 return all-NaN — among them `sma`, `stoch`, `linreg`, `willr` and `stdev` — while
 `ema`, `rma`, `atr` and `macd` still produce values.
 
@@ -469,7 +469,7 @@ Now that you've got the basics, explore more:
 
 1. **[Full Documentation](https://xgboosted.github.io/pandas-ta-classic/)** - Complete API reference
 2. **[Tutorials](https://xgboosted.github.io/pandas-ta-classic/tutorials.html)** - Step-by-step guides for common tasks
-3. **[Indicator Reference](https://xgboosted.github.io/pandas-ta-classic/indicators.html)** - 232 indicators plus 62 CDL patterns (292 unique total)
+3. **[Indicator Reference](https://xgboosted.github.io/pandas-ta-classic/indicators.html)** - 240 indicators plus 62 CDL patterns (300 unique total)
 4. **[Strategy Guide](https://xgboosted.github.io/pandas-ta-classic/strategies.html)** - Advanced strategy system
 5. **[Examples](https://github.com/xgboosted/pandas-ta-classic/tree/main/examples)** - Jupyter notebooks with real examples
 
