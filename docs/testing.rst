@@ -479,6 +479,39 @@ only in the code a PR touches.
 **Run:** ``python -m pytest tests/contracts/test_no_fallbacks.py tests/meta/test_changelog.py -v``
 
 
+Mutation Testing
+----------------
+
+**Why:** Coverage says a line ran, not that a test would notice if it were
+wrong. ``tools/mutate.py`` changes one operator or constant at a time (``<`` to
+``<=``, ``+`` to ``-``, ``and`` to ``or``, ``14`` to ``15``, ``True`` to
+``False``) and runs the tests that cover that line. A mutant no test fails on
+(a *survivor*) is a gap in the tests, or an equivalent mutant that cannot change
+any result (``x[x < 0] = 0`` to ``x[x <= 0] = 0``); read each one before writing
+a test for it.
+
+The first run builds a coverage map with one context per test (the whole suite
+once, with ``NUMBA_DISABLE_JIT=1``); later runs reuse it until a file under
+``pandas_ta_classic/`` or ``tests/`` changes. The whole package is about 8,500
+mutants and takes hours, so run it on the files a change touches. It is not
+part of CI.
+
+**Run:**
+
+.. code-block:: bash
+
+   pip install -e ".[test,mutation]"
+   python tools/mutate.py pandas_ta_classic/momentum/rsi.py   # one module
+   python tools/mutate.py pandas_ta_classic/candles            # a category
+   python tools/mutate.py --report                             # survivors of the last run
+
+Results are appended to ``results.jsonl`` in the work directory (``--workdir``,
+default ``pandas-ta-mutation`` in the system temp directory), so an interrupted
+run resumes. A file edited since its mutants ran is run again, and so is every
+mutant no test killed once the package or the tests change. One run at a time
+uses a work directory.
+
+
 Running All Tests
 -----------------
 
