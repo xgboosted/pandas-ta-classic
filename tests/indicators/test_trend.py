@@ -155,7 +155,7 @@ class TestTrend:
 
 
 class TestEdecayFormula:
-    """edecay uses multiplicative exp decay: result[i] = max(close[i], prev * exp(-1/n))."""
+    """edecay is Tulip's edecay: result[i] = max(close[i], prev * (1 - 1/n))."""
 
     def test_edecay_decays_after_spike(self):
         """After a spike, edecay must decay exponentially, not stay flat."""
@@ -171,11 +171,9 @@ class TestEdecayFormula:
         assert (post_spike < 200.0).all(), "edecay must decay below spike peak"
 
     def test_edecay_decay_rate_matches_formula(self):
-        """Decay rate must match exp(-1/length) when close is below decay path."""
-        import math
-
+        """Decay rate must match 1 - 1/length when close is below decay path."""
         length = 5
-        factor = math.exp(-1.0 / length)
+        factor = 1 - 1 / length
         # Spike then flat low floor — ensures decay path dominates
         close_vals = [10.0] * 5 + [1000.0] + [10.0] * 20
         close = pd.Series(close_vals)
@@ -188,7 +186,17 @@ class TestEdecayFormula:
         assert result.iloc[i] > 10.0, f"Precondition failed: result[{i}]={result.iloc[i]:.4f} must be > 10.0 " "(decay path not yet floored at close)"
         assert result.iloc[j] > 10.0, f"Precondition failed: result[{j}]={result.iloc[j]:.4f} must be > 10.0 " "(decay path not yet floored at close)"
         ratio = result.iloc[j] / result.iloc[i]
-        assert round(abs(ratio - factor), 6) == 0, f"edecay ratio {ratio:.6f} must equal exp(-1/{length})={factor:.6f}"
+        assert round(abs(ratio - factor), 6) == 0, f"edecay ratio {ratio:.6f} must equal 1 - 1/{length}={factor:.6f}"
+
+    def test_edecay_matches_tulip(self):
+        """Tulip's edecay.c scales the previous value by 1 - 1/period; it used to be exp(-1/period).
+
+        The frozen tulipy comparison cannot see the factor: SPY_D never falls by the 20%
+        in one bar that it takes for edecay(length=5) to leave the close.
+        """
+        close = pd.Series([10.0] * 5 + [1000.0] + [10.0] * 20)
+        expected = [10.0] * 5 + [1000.0 * 0.8**k for k in range(21)]
+        np.testing.assert_allclose(pandas_ta.edecay(close, length=5).to_numpy(), expected, rtol=1e-12)
 
     def test_edecay_never_below_close(self):
         """edecay result must always be >= close (floored at close)."""

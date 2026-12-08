@@ -1,7 +1,6 @@
 # Exponential Decay (EDECAY)
 from typing import Annotated, Any
 
-import numpy as np
 from pandas import Series
 
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
@@ -18,7 +17,7 @@ def edecay(
     """Indicator: Exponential Decay (EDECAY)
 
     Multiplicative exponential decay that floors at the current close.
-    Formula: result[i] = max(close[i], result[i-1] * exp(-1/length))
+    Formula: result[i] = max(close[i], result[i-1] * (1 - 1/length))
     tulipy name: EDECAY.
     """
     close = verify_series(close, length)
@@ -27,7 +26,7 @@ def edecay(
     if close is None:
         return None
 
-    factor = np.exp(-1.0 / length)
+    factor = 1.0 - 1.0 / length
     arr = close.to_numpy(float)
     result = arr.copy()
     for i in range(1, len(arr)):
@@ -48,7 +47,7 @@ edecay.__doc__ = """Exponential Decay (EDECAY)
 
 At each bar the value decays multiplicatively from the previous bar,
 floored at the current close price.
-Formula: result[i] = max(close[i], result[i-1] * exp(-1/length))
+Formula: result[i] = max(close[i], result[i-1] * (1 - 1/length))
 tulipy name: EDECAY.
 
 Args:
