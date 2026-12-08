@@ -42,7 +42,7 @@ def dx(
 
     # Calculate Result
     # TA-Lib cannot express a non-default drift, mamode, scalar; run natively instead of ignoring it
-    if Imports["talib"] and talib and scalar == 100 and mamode == "rma" and drift == 1:
+    if Imports["talib"] and talib and scalar == 100 and mamode == "rma" and drift == 1 and length > 1:
         from talib import DX as TADX
 
         dx_ = TADX(high, low, close, length)

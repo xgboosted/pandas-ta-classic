@@ -29,7 +29,7 @@ def midprice(
         return None
 
     # Calculate Result
-    if Imports["talib"] and talib:
+    if Imports["talib"] and talib and length > 1:
         from talib import MIDPRICE
 
         midprice = MIDPRICE(high, low, length)

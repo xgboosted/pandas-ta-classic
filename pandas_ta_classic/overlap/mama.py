@@ -255,7 +255,6 @@ def mama(
 ) -> DataFrame | None:
     """Indicator: MESA Adaptive Moving Average (MAMA)"""
     # Validate Arguments
-    # Same range TA-Lib enforces (TA_BAD_PARAM otherwise), so both paths accept the same values
     close = verify_series(close)
     offset = get_offset(offset)
 
@@ -263,7 +262,8 @@ def mama(
         return None
 
     # Calculate Result
-    if Imports["talib"] and talib:
+    # TA-Lib takes limits from 0.01 to 0.99; outside them the call computes natively.
+    if Imports["talib"] and talib and 0.01 <= fastlimit <= 0.99 and 0.01 <= slowlimit <= 0.99:
         from talib import MAMA
 
         mama_s, fama_s = MAMA(close, fastlimit, slowlimit)

@@ -20,7 +20,7 @@ def rolling_sum(
     offset = get_offset(offset)
     if close is None:
         return None
-    if Imports["talib"] and talib:
+    if Imports["talib"] and talib and length > 1:
         from talib import SUM
 
         result = SUM(close, length)
