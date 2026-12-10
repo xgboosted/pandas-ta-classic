@@ -241,6 +241,16 @@ def pmax(h, l, c, n=10, f=3.0):
     return out
 
 
+def decay(c, n=5):
+    """Tulip's linear decay (indicators/decay.c): each bar steps 1/n down from the previous result unless the input
+    is higher; floored at 0, as on tulipindicators.org/decay."""
+    out = np.empty(len(c))
+    out[0] = max(c[0], 0.0)
+    for i in range(1, len(c)):
+        out[i] = max(c[i], out[i - 1] - 1.0 / n, 0.0)
+    return out
+
+
 def cpr_daily(h, l, c):
     """Classic daily CPR from the previous bar: pivot, BC, TC and the first two R/S levels."""
     ph, pl, pc = (np.r_[np.nan, x[:-1]] for x in (h, l, c))

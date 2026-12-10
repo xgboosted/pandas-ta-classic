@@ -8,6 +8,18 @@ from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify
 from pandas_ta_classic.utils._core import Bound, OneOf, nan_on_short_input, skip_leading_nan
 
 
+def _linear_decay(values: np.ndarray, step: float) -> np.ndarray:
+    """Tulip's decay: each bar steps down from the previous result, floored at the input and 0."""
+    result = np.full(values.size, np.nan)
+    last = np.nan
+    for i, value in enumerate(values):
+        if np.isnan(value):
+            continue
+        last = max(value, 0.0) if np.isnan(last) else max(value, last - step, 0.0)
+        result[i] = last
+    return result
+
+
 @nan_on_short_input
 @skip_leading_nan("close")
 def decay(
@@ -31,11 +43,11 @@ def decay(
     if mode in ("exp", "exponential") or kind in ("exp", "exponential"):
         _mode = "EXP"
         diff = close.shift(1) - np.exp(-length)
+        diff.iloc[0] = close.iloc[0]
+        tdf = DataFrame({"close": close, "diff": diff, "0": 0})
+        ld = tdf.max(axis=1)
     else:  # "linear"
-        diff = close.shift(1) - (1 / length)
-    diff.iloc[0] = close.iloc[0]
-    tdf = DataFrame({"close": close, "diff": diff, "0": 0})
-    ld = tdf.max(axis=1)
+        ld = Series(_linear_decay(close.to_numpy(dtype=float), 1 / length), index=close.index)
 
     # A bar whose input is missing has no value; the state carries across it.
     ld = ld.mask((close.isna()).to_numpy())
@@ -67,7 +79,7 @@ Calculation:
     if mode == "exponential" or mode == "exp":
         max(close, close[-1] - exp(-length), 0)
     else:
-        max(close, close[-1] - (1 / length), 0)
+        DECAY = max(close, DECAY[-1] - (1 / length), 0)
 
 Args:
     close (pd.Series): Series of 'close's
