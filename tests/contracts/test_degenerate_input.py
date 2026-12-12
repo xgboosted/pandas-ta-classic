@@ -321,6 +321,7 @@ _CONVENTION_CASES = [
     "true_range",
     "vfi",
     "vhf",
+    "wavetrend",
     "zscore",
 ]
 

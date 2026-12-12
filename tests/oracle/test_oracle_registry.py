@@ -468,6 +468,16 @@ ORACLE: dict[str, Case] = {
         lambda b: [ta.rogerssatchell(b.open, b.high, b.low, b.close, 10, 252)], lambda b: [T.ROGERSSATCHELL(b.open, b.high, b.low, b.close, 10, 252.0)]
     ),
     "rvol": Case(lambda b: [ta.rvol(b.volume, 20)], lambda b: [T.RVOL(b.volume, 20)]),
+    "asi": Case(lambda b: [ta.asi(b.open, b.high, b.low, b.close)], lambda b: [T.ASI(b.open, b.high, b.low, b.close, 3.0)]),
+    "si": Case(lambda b: [ta.si(b.open, b.high, b.low, b.close)], lambda b: [T.SI(b.open, b.high, b.low, b.close, 3.0)]),
+    "choptr": Case(lambda b: [ta.choptr(b.high, b.low, b.close, 14)], lambda b: [T.CHOPTR(b.high, b.low, b.close, 14)]),
+    "dosc": Case(lambda b: [ta.dosc(b.close, 14, 5, 3, 9)], lambda b: [T.DOSC(b.close, 14, 5, 3, 9)]),
+    "frama": Case(lambda b: [ta.frama(b.high, b.low, 16)], lambda b: [T.FRAMA(b.high, b.low, 16)]),
+    "pso": Case(lambda b: [ta.pso(b.high, b.low, b.close, 8, 5)], lambda b: [T.PSO(b.high, b.low, b.close, 8, 5)]),
+    "stoch_mi": Case(
+        lambda b: _cols(ta.stoch_mi(b.high, b.low, b.close, 13, 2, 25, 9), "STOCHMI_", "STOCHMIs_"), lambda b: list(T.SMI(b.high, b.low, b.close, 13, 2, 25, 9))
+    ),
+    "wavetrend": Case(lambda b: _cols(ta.wavetrend(b.high, b.low, b.close, 10, 21, 4), "WT_", "WTs_"), lambda b: list(T.WAVETREND(b.high, b.low, b.close, 10, 21, 4))),
 }
 
 # Elementwise math transforms map one to one onto a TA-Lib function of the same
@@ -745,6 +755,9 @@ WARMUP_DIFFERENCES = {
     "mcgd": "TALIB: MCGD withholds its first 13 bars; native seeds with the first close and publishes from bar 0, with the same values after",
     "fisher": "OPEN: FISHER starts on the first full window; native's loop starts one bar later (range(length, m)) although "
     "the window's position is known there, and the two agree from bar 74 on",
+    "asi": "TALIB: ASI reads 0 on bar 0; native has no previous close there and reads NaN",
+    "stoch_mi": "TALIB: TA-Lib starts the SMI line where its signal starts, 8 bars after native starts it",
+    "wavetrend": "TALIB: TA-Lib starts WT where its signal starts, 3 bars after native starts it",
 }
 # Integer output with no NaN at all: both sides read 0 through the lookback, so a
 # NaN mask cannot show its start. test_native_matches_talib compares those zeros by value.
@@ -939,6 +952,18 @@ _PERIODS_FROM_TWO = {
     ("crsi", "rank"): (lambda b, n: ta.crsi(b.close, rank=n), lambda b, n: talib.CRSI(b.close, 3, 2, n)),
     ("imi", "length"): (lambda b, n: ta.imi(b.open, b.close, length=n), lambda b, n: talib.IMI(b.open, b.close, n)),
     ("percentrank", "length"): (lambda b, n: ta.percentrank(b.close, length=n), lambda b, n: talib.PERCENTRANK(b.close, n)),
+    ("dosc", "length"): (lambda b, n: ta.dosc(b.close, length=n), lambda b, n: talib.DOSC(b.close, n, 5, 3, 9)),
+    ("dosc", "first"): (lambda b, n: ta.dosc(b.close, first=n), lambda b, n: talib.DOSC(b.close, 14, n, 3, 9)),
+    ("dosc", "second"): (lambda b, n: ta.dosc(b.close, second=n), lambda b, n: talib.DOSC(b.close, 14, 5, n, 9)),
+    ("dosc", "signal"): (lambda b, n: ta.dosc(b.close, signal=n), lambda b, n: talib.DOSC(b.close, 14, 5, 3, n)),
+    ("stoch_mi", "length"): (lambda b, n: ta.stoch_mi(b.high, b.low, b.close, length=n), lambda b, n: talib.SMI(b.high, b.low, b.close, n, 2, 25, 9)),
+    ("stoch_mi", "fast"): (lambda b, n: ta.stoch_mi(b.high, b.low, b.close, fast=n), lambda b, n: talib.SMI(b.high, b.low, b.close, 13, n, 25, 9)),
+    ("stoch_mi", "slow"): (lambda b, n: ta.stoch_mi(b.high, b.low, b.close, slow=n), lambda b, n: talib.SMI(b.high, b.low, b.close, 13, 2, n, 9)),
+    ("stoch_mi", "signal"): (lambda b, n: ta.stoch_mi(b.high, b.low, b.close, signal=n), lambda b, n: talib.SMI(b.high, b.low, b.close, 13, 2, 25, n)),
+    ("wavetrend", "channel"): (
+        lambda b, n: ta.wavetrend(b.high, b.low, b.close, channel=n),
+        lambda b, n: talib.WAVETREND(b.high, b.low, b.close, n, 21, 4),
+    ),
 }
 
 
@@ -953,6 +978,57 @@ def test_a_period_of_one_is_rejected_as_on_talib(key: tuple[str, str]) -> None:
         native(b, 1)
     native(b, 2)
     oracle(b, 2)
+
+
+# ---------------------------------------------------------------------------
+# Ports that compute in TA-Lib's operations, in TA-Lib's order: fma in the
+# recursions, C's libm, TA-Lib's seeds and running sums. Every bar both sides
+# fill is TA-Lib's bit pattern, at the ORACLE defaults on every frame and at
+# the parameters below on SPY.
+# ---------------------------------------------------------------------------
+
+# Each port's inputs, TA-Lib function and parameter sets, positional in the order both take them
+_BIT_EXACT: dict[str, tuple[tuple[str, ...], str, list[tuple[float, ...]]]] = {
+    "asi": (("open", "high", "low", "close"), "ASI", [(0.5,), (1.0,), (10.0,)]),
+    "si": (("open", "high", "low", "close"), "SI", [(0.5,), (1.0,), (10.0,)]),
+    "choptr": (("high", "low", "close"), "CHOPTR", [(2,), (3,), (5,), (30,)]),
+    "dosc": (("close",), "DOSC", [(2, 2, 2, 2), (5, 3, 7, 4), (30, 10, 2, 20)]),
+    "frama": (("high", "low"), "FRAMA", [(2,), (4,), (10,), (40,)]),
+    "pso": (("high", "low", "close"), "PSO", [(1, 1), (2, 2), (14, 3), (5, 10)]),
+    "stoch_mi": (("high", "low", "close"), "SMI", [(2, 2, 2, 2), (5, 3, 10, 4), (20, 2, 25, 30)]),
+    "wavetrend": (("high", "low", "close"), "WAVETREND", [(2, 1, 1), (5, 10, 2), (20, 30, 8)]),
+}
+
+
+def _bit_mismatch(native, oracle) -> str | None:
+    """The first bar, from the first both fill, where the two differ in NaN or in bit pattern (a NaN's payload is not compared)."""
+    n, o = np.asarray(native, dtype=float), np.asarray(oracle, dtype=float)
+    start = _first_common_valid(n, o)
+    if start is None:
+        return "no common valid bar"
+    n, o = n[start:], o[start:]
+    same = (np.isnan(n) & np.isnan(o)) | (n.view(np.int64) == o.view(np.int64))
+    if same.all():
+        return None
+    bar = int(np.flatnonzero(~same)[0])
+    return f"{int((~same).sum())} bars differ, first at bar {start + bar}: native {n[bar]!r}, TA-Lib {o[bar]!r}"
+
+
+@pytest.mark.parametrize("name", sorted(_BIT_EXACT))
+def test_ported_indicators_match_talib_bit_for_bit(name: str, frames) -> None:
+    found = []
+    for frame, b in frames.items():
+        native, oracle = ORACLE[name].native(b), ORACLE[name].oracle(b)
+        found += [f"{frame} column {i}: {d}" for i, (n, o) in enumerate(zip(native, oracle)) if (d := _bit_mismatch(n, o))]
+    inputs, func, settings = _BIT_EXACT[name]
+    b = frames["spy"]
+    for args in settings:
+        native = getattr(ta, name)(*(getattr(b, x) for x in inputs), *args)
+        oracle = getattr(talib, func)(*(getattr(b, x) for x in inputs), *args)
+        columns = [native[c] for c in native] if isinstance(native, pd.DataFrame) else [native]
+        oracle = list(oracle) if isinstance(oracle, tuple) else [oracle]
+        found += [f"spy {args} column {i}: {d}" for i, (n, o) in enumerate(zip(columns, oracle)) if (d := _bit_mismatch(n, o))]
+    assert not found, f"{name}: " + "; ".join(found)
 
 
 def test_vidya_converges_to_talib(frames) -> None:
