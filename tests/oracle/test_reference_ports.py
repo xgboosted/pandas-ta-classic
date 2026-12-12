@@ -122,6 +122,11 @@ def test_pmax(spy):
     _close(got, ref.pmax(*(spy[c].to_numpy(float) for c in ("high", "low", "close"))), 1e-9)
 
 
+def test_decay(spy):
+    # Each bar used to step down from the previous close; Tulip's decay steps down from its own previous value.
+    _close(ta.decay(spy.close), ref.decay(spy.close.to_numpy(float)), 1e-9)
+
+
 def test_cpr_daily_levels(spy):
     got = ta.cpr(spy.open, spy.high, spy.low, spy.close)
     levels = ref.cpr_daily(*(spy[c].to_numpy(float) for c in ("high", "low", "close")))

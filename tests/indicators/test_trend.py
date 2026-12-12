@@ -207,6 +207,32 @@ class TestEdecayFormula:
 
 
 # ---------------------------------------------------------------------------
+# decay steps down from its own previous value, as Tulip's decay
+# ---------------------------------------------------------------------------
+
+
+class TestDecayFormula:
+    """decay is Tulip's decay: result[i] = max(close[i], result[i-1] - 1/n, 0)."""
+
+    def test_decay_matches_tulip_example(self):
+        """The period-5 example table on tulipindicators.org/decay; it used to step from the previous close (82.95 on bar 6)."""
+        close = pd.Series([81.59, 81.06, 82.87, 83.00, 83.61, 83.15, 82.84, 83.99, 84.55, 84.36, 85.53, 86.54, 86.89, 87.77, 87.29])
+        expected = [81.59, 81.39, 82.87, 83.00, 83.61, 83.41, 83.21, 83.99, 84.55, 84.36, 85.53, 86.54, 86.89, 87.77, 87.57]
+        np.testing.assert_allclose(pandas_ta.decay(close, length=5).to_numpy(), expected, rtol=0, atol=1e-9)
+
+    def test_decay_carries_a_signal_for_length_bars(self):
+        """A one-bar signal fades by 1/length per bar; it used to drop to 0 on the second bar."""
+        signal = pd.Series([0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+        expected = [0.0, 0.0, 0.0, 1.0, 0.8, 0.6, 0.4, 0.2, 0.0, 0.0]
+        np.testing.assert_allclose(pandas_ta.decay(signal, length=5).to_numpy(), expected, rtol=0, atol=1e-12)
+
+    def test_decay_carries_across_a_missing_bar(self):
+        signal = pd.Series([1.0, np.nan, 0.0, 0.0, 0.0, 0.0, 0.0])
+        expected = [1.0, np.nan, 0.8, 0.6, 0.4, 0.2, 0.0]
+        np.testing.assert_allclose(pandas_ta.decay(signal, length=5).to_numpy(), expected, rtol=0, atol=1e-12)
+
+
+# ---------------------------------------------------------------------------
 # psar — an invalid optional close raises TypeError instead of crashing
 # ---------------------------------------------------------------------------
 

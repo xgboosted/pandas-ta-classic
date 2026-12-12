@@ -663,10 +663,10 @@ papers), written without any package code.  ``tests/oracle/test_reference_ports.
 compares the package with them over the full SPY series, after the warm-up.
 They cover ``kst``, ``smi``, ``stc``, ``qqe``, ``squeeze_pro``,
 ``ttm_trend``, ``cksp``, ``vidya``, ``ichimoku``, ``squeeze``, ``supertrend``
-(direction), ``pmax``, daily ``cpr``, ``vwap``, ``maxindex``, ``minindex``,
-``minmaxindex``, ``vfi`` and ``ebsw``.  Seven of these were wrong against
-their sources when first ported (``kst``, ``stc``, ``cksp``, ``ttm_trend``,
-``vfi``, ``ebsw``, ``pmax``).
+(direction), ``pmax``, ``decay``, daily ``cpr``, ``vwap``, ``maxindex``,
+``minindex``, ``minmaxindex``, ``vfi`` and ``ebsw``.  Eight of these were
+wrong against their sources when first ported (``kst``, ``stc``, ``cksp``,
+``ttm_trend``, ``vfi``, ``ebsw``, ``pmax``, ``decay``).
 
 ``cti`` is checked against its definition in exact arithmetic instead: the
 Pearson correlation of each window with its bar numbers, computed in
@@ -676,7 +676,7 @@ fractions, on 300 SPY closes and on the same closes shifted up by 1e4, to
 
 Still regression-only, with no independent check of their values:
 ``aberration``, ``amat``, ``aobv``, ``brar``, ``cdl_inside``, ``cdl_z``,
-``ce``, ``decay``, ``dsp``, ``hilo``, ``hwc``, ``hwma``,
+``ce``, ``dsp``, ``hilo``, ``hwc``, ``hwma``,
 ``inertia``, ``jma``, ``kdj``, ``long_run``, ``lrsi``, ``mcgd``, ``mmar``,
 ``psl``, ``rainbow``, ``rsx``, ``rvgi``, ``rvi_vol``,
 ``short_run``, ``ssf``, ``td_seq``, ``thermo``, ``tos_stdevall``, ``trixh``,
