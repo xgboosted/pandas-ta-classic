@@ -224,7 +224,7 @@ Not greppable, so check in review: **dead code** your change orphaned, and the *
 | `pypi-publish` | Builds wheel, twine check, publishes to PyPI (on release published only) |
 
 Triggers: `push` to main, `pull_request` to main, `release` published, `workflow_dispatch`.
-Additional workflows: `mirror.yml` syncs repository to Codeberg on every push except Dependabot's (those run without its token) + nightly; `changelog.yml` runs `towncrier check` on every PR that is not a draft (and again when one is marked ready for review) and fails one that adds no fragment to `changelog.d/`, unless it carries the `skip-changelog` label.
+Additional workflows: `mirror.yml` syncs repository to Codeberg on every push except Dependabot's (those run without its token) + nightly; `changelog.yml` runs `towncrier check` on each push to a non-draft PR, when one is marked ready for review, and on label changes — never on `opened`, before the fragment can exist — and fails one that adds no fragment to `changelog.d/`, unless it carries the `skip-changelog` label.
 
 **Note:** when several PRs land on `main` in quick succession, GitHub cancels a `documentation` job that is still waiting in the `pages` concurrency group, because a newer push queued its own. That is expected, not a failure: the run of the last push deploys the docs.
 

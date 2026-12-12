@@ -5,14 +5,15 @@ name: Changelog
 # `skip-changelog` label. It is its own workflow so that adding or removing the
 # label re-runs only this check, not the whole CI pipeline.
 #
-# A fragment is named after its PR number, so a PR opens without one. The PR
-# opens as a draft, gets its fragment or label, then is marked ready: the check
-# skips while the PR is a draft and runs on ready_for_review, so the first run
-# does not fail on a fragment that cannot exist yet.
+# A fragment is named after its PR number, so a PR opens without one. There is
+# no `opened` trigger: nothing can hold a fragment yet, so the check would only
+# fail a ready-opened PR that has not yet gained its fragment or label. It runs
+# on the events that follow the number: a push (the fragment commit),
+# `ready_for_review` (draft to ready), a label change, or a reopen.
 "on":
   pull_request:
     branches: [ main ]
-    types: [ opened, synchronize, reopened, labeled, unlabeled, ready_for_review ]
+    types: [ synchronize, reopened, labeled, unlabeled, ready_for_review ]
 
 permissions:
   contents: read
