@@ -46,8 +46,8 @@ def decreasing(
         decreasing.fillna(0, inplace=True)
         decreasing = decreasing.astype(bool)
     else:
-        decreasing = close_.diff(length) < 0
-        known = close_.diff(length).notna()
+        decreasing = close < close_.shift(length)
+        known = close.notna() & close_.shift(length).notna()
 
     if asint:
         # 1.0 / 0.0, and NaN until the compared bars exist: it read 0 there
@@ -78,7 +78,7 @@ Calculation:
     if strict:
         decreasing = all(i > j for i, j in zip(close[-length:], close[1:]))
     else:
-        decreasing = close.diff(length) < 0
+        decreasing = close < close.shift(length)  # close.shift(length) * (1 - percent / 100) with percent
 
     if asint:
         decreasing = decreasing.astype(float)  # NaN until the compared bars exist
@@ -87,7 +87,8 @@ Args:
     close (pd.Series): Series of 'close's
     length (int): It's period. Default: 1
     strict (bool): If True, checks if the series is continuously decreasing over the period. Default: False
-    percent (float): Percent as an integer. Default: None
+    percent (float): Percent as an integer: the close must fall by more than this
+        percent over the period (at each step with 'strict'). Default: None
     asint (bool): Return 1.0 / 0.0 (float64, NaN until the compared bars
         exist) instead of booleans (False there). Default: True
     drift (int): The difference period. Default: 1

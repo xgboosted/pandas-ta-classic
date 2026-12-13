@@ -75,6 +75,23 @@ class TestTrend:
         assert isinstance(result, DataFrame)
         assert "CPR_TC" in result.columns
 
+    def test_increasing_decreasing_percent(self):
+        # percent sets the move the close must make over the period, with or without strict
+        close = Series([100.0, 101.0, 107.0, 104.0, 106.0, 97.0])
+        for strict in (False, True):
+            inc = pandas_ta.increasing(close, percent=5, strict=strict)
+            dec = pandas_ta.decreasing(close, percent=5, strict=strict)
+            np.testing.assert_array_equal(inc.to_numpy(), [np.nan, 0, 1, 0, 0, 0])
+            np.testing.assert_array_equal(dec.to_numpy(), [np.nan, 0, 0, 0, 0, 1])
+        inc = pandas_ta.increasing(close, length=2, percent=5)
+        np.testing.assert_array_equal(inc.to_numpy(), [np.nan, np.nan, 1, 0, 0, 0])
+
+        prior = self.close.shift(5)
+        expected = (self.close > 1.02 * prior).astype(float).where(prior.notna())
+        pd.testing.assert_series_equal(pandas_ta.increasing(self.close, length=5, percent=2), expected, check_names=False)
+        expected = (self.close < 0.98 * prior).astype(float).where(prior.notna())
+        pd.testing.assert_series_equal(pandas_ta.decreasing(self.close, length=5, percent=2), expected, check_names=False)
+
     def test_long_run(self):
         with pytest.raises(ValueError, match="long_run\\(\\) requires 'fast' and 'slow' Series"):
             pandas_ta.long_run(None, self.open)
