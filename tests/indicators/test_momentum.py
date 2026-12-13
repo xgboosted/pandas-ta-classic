@@ -203,6 +203,19 @@ class TestMomentum:
         assert result.isna().iloc[0]
         assert not result.iloc[1:].isna().any()
 
+    def test_fisher_starts_on_the_first_full_window(self):
+        """The first window of length bars is full on bar length - 1, where TA-Lib's FISHER starts; fisher started a bar
+        later, so its recursion ran a bar behind until the seed washed out."""
+        hl2 = Series([10.0, 11.0, 12.0, 13.0, 14.0])
+        result = pandas_ta.fisher(hl2 + 1, hl2 - 1, length=3).iloc[:, 0]
+        # hl2 tops every window (position 0.5): v = 0.66 * 0.5 + 0.67 * v[-1], from v = 0 before bar 2.
+        expected, v, previous = [np.nan, np.nan], 0.0, 0.0
+        for _ in range(3):
+            v = 0.33 + 0.67 * v
+            previous = 0.5 * (np.log((1 + v) / (1 - v)) + previous)
+            expected.append(previous)
+        np.testing.assert_allclose(result.to_numpy(), expected, rtol=1e-12)
+
 
 # ---------------------------------------------------------------------------
 # QQE column count (was 3, now >= 6 including QQEb_l, QQEb_s, QQEd)

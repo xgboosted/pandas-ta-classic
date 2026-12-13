@@ -19,8 +19,9 @@ from pandas_ta_classic.utils._njit import njit
 def _fisher_loop(pos_arr, m, length):
     result = np.full(m, np.nan)
     v = 0.0
-    previous = 0.0  # the recursion's seed, as in the source; not a value of bar length - 1
-    for i in range(length, m):
+    previous = 0.0  # the recursion's seed, as in the source; not a value of any bar
+    # Bar length - 1 holds the first full window, where TA-Lib's FISHER starts too.
+    for i in range(length - 1, m):
         v = 0.66 * pos_arr[i] + 0.67 * v
         if v < -0.99:
             v = -0.999
@@ -115,13 +116,15 @@ Calculation:
     position = 0.0 where HLR <= 1e-12 * max(|HHL2|, |LHL2|) (a flat window)
 
     v = 0
+    previous = 0
     m = high.size
-    FISHER = [np.nan for _ in range(0, length - 1)] + [0]
-    for i in range(length, m):
+    FISHER = [np.nan for _ in range(0, length - 1)]
+    for i in range(length - 1, m):
         v = 0.66 * position[i] + 0.67 * v
         if v < -0.99: v = -0.999
         if v >  0.99: v =  0.999
-        FISHER.append(0.5 * (nplog((1 + v) / (1 - v)) + FISHER[i - 1]))
+        previous = 0.5 * (nplog((1 + v) / (1 - v)) + previous)
+        FISHER.append(previous)
 
     SIGNAL = FISHER.shift(signal)
 

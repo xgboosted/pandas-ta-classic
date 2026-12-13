@@ -1324,11 +1324,11 @@
   "fisher": {
     "FISHERT_9_1": {
       "last_value": 4.28001376,
-      "non_nan_count": 5232
+      "non_nan_count": 5233
     },
     "FISHERTs_9_1": {
       "last_value": 3.89537224,
-      "non_nan_count": 5231
+      "non_nan_count": 5232
     }
   },
   "inertia": {
