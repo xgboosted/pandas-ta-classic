@@ -406,12 +406,7 @@ ORACLE: dict[str, Case] = {
     "cvi": Case(lambda b: [ta.cvi(b.high, b.low, 10)], lambda b: [T.CVI(b.high, b.low, 10, 10)]),
     "er": Case(lambda b: [ta.er(b.close, 10)], lambda b: [T.ER(b.close, 10)]),
     "eri": Case(lambda b: _cols(ta.eri(b.high, b.low, b.close, 13), "BULLP_", "BEARP_"), lambda b: list(T.ERI(b.high, b.low, b.close, 13))),
-    # The two seed the first value differently; they agree from bar 74 on every frame
-    # but nan_prefix, whose 37 NaN bars come first (3.7e-11 apart at bar 109, within
-    # the default tolerance from 110); settle 150 leaves margin.
-    "fisher": Case(
-        lambda b: _cols(ta.fisher(b.high, b.low, 10, 1), "FISHERT_", "FISHERTs_"), lambda b: list(T.FISHER(b.high, b.low, 10)), settle=150
-    ),
+    "fisher": Case(lambda b: _cols(ta.fisher(b.high, b.low, 10, 1), "FISHERT_", "FISHERTs_"), lambda b: list(T.FISHER(b.high, b.low, 10))),
     # KDJ's matype 13 is the 1/n smoothing of the original KDJ.
     "kdj": Case(
         lambda b: _cols(ta.kdj(b.high, b.low, b.close, 9, 3), "K_", "D_", "J_"), lambda b: list(T.KDJ(b.high, b.low, b.close, 9, 3, 13, 3, 13))
@@ -753,8 +748,8 @@ WARMUP_DIFFERENCES = {
     "ichimoku": "TALIB: TA-Lib starts every ICHIMOKU line where span B starts (bar 51); native publishes tenkan and kijun as soon as each has a window",
     "supertrend": "TALIB: SUPERTREND reads trend 0 during its warm-up; native reads NaN until the first band exists",
     "mcgd": "TALIB: MCGD withholds its first 13 bars; native seeds with the first close and publishes from bar 0, with the same values after",
-    "fisher": "OPEN: FISHER starts on the first full window; native's loop starts one bar later (range(length, m)) although "
-    "the window's position is known there, and the two agree from bar 74 on",
+    "fisher": "TALIB: FISHER's trigger reads the recursion's seed, 0, on its first bar; native has no previous Fisher value there "
+    "and starts the signal a bar later. The Fisher line itself starts on TA-Lib's bar",
     "asi": "TALIB: ASI reads 0 on bar 0; native has no previous close there and reads NaN",
     "stoch_mi": "TALIB: TA-Lib starts the SMI line where its signal starts, 8 bars after native starts it",
     "wavetrend": "TALIB: TA-Lib starts WT where its signal starts, 3 bars after native starts it",
