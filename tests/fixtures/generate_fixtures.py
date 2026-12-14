@@ -290,7 +290,7 @@ def _indicators(df: pd.DataFrame) -> list[tuple[str, object]]:
     _pvt_ref = talib.PVT(cv, vv)
 
     # oracle: pure arithmetic (4-way comparison)
-    # PVR: 1=c↑v↑, 2=c↑v↓, 3=c↓v↑, 4=c↓v↓
+    # PVR (Macek; fmlabs PVrank): 1=c↑v↑, 2=c↑v↓, 3=c↓v↓, 4=c↓v↑
     _c_gt_prev = (cv > np.roll(cv, 1)).astype(float)
     _v_gt_prev = (vv > np.roll(vv, 1)).astype(float)
     _c_gt_prev[0] = np.nan
@@ -304,7 +304,7 @@ def _indicators(df: pd.DataFrame) -> list[tuple[str, object]]:
             np.where(
                 (_c_gt_prev == 1) & (_v_gt_prev == 0),
                 2.0,
-                np.where((_c_gt_prev == 0) & (_v_gt_prev == 1), 3.0, 4.0),
+                np.where((_c_gt_prev == 0) & (_v_gt_prev == 0), 3.0, 4.0),
             ),
         ),
     )

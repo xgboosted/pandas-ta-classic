@@ -127,6 +127,11 @@ def test_decay(spy):
     _close(ta.decay(spy.close), ref.decay(spy.close.to_numpy(float)), 1e-9)
 
 
+def test_pvr(spy):
+    # A falling close ranked 3 on rising volume and 4 on falling volume; Macek ranks them 4 and 3.
+    _close(ta.pvr(spy.close, spy.volume), ref.pvr(spy.close.to_numpy(float), spy.volume.to_numpy(float)), 0)
+
+
 def test_cpr_daily_levels(spy):
     got = ta.cpr(spy.open, spy.high, spy.low, spy.close)
     levels = ref.cpr_daily(*(spy[c].to_numpy(float) for c in ("high", "low", "close")))

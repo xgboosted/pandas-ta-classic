@@ -28,8 +28,8 @@ def pvr(close: Series, volume: Series, offset: int | None = None, **kwargs: Any)
     pvr_ = Series(np.nan, index=close.index)
     pvr_.loc[(close_diff >= 0) & (volume_diff >= 0)] = 1
     pvr_.loc[(close_diff >= 0) & (volume_diff < 0)] = 2
-    pvr_.loc[(close_diff < 0) & (volume_diff >= 0)] = 3
-    pvr_.loc[(close_diff < 0) & (volume_diff < 0)] = 4
+    pvr_.loc[(close_diff < 0) & (volume_diff < 0)] = 3
+    pvr_.loc[(close_diff < 0) & (volume_diff >= 0)] = 4
 
     # Offset
     pvr_ = apply_offset(pvr_, offset)
@@ -57,8 +57,8 @@ Sources:
 Calculation:
     return 1 if 'close change' >= 0 and 'volume change' >= 0
     return 2 if 'close change' >= 0 and 'volume change' < 0
-    return 3 if 'close change' < 0 and 'volume change' >= 0
-    return 4 if 'close change' < 0 and 'volume change' < 0
+    return 3 if 'close change' < 0 and 'volume change' < 0
+    return 4 if 'close change' < 0 and 'volume change' >= 0
 
 Args:
     close (pd.Series): Series of 'close's

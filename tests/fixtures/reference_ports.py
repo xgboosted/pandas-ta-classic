@@ -251,6 +251,16 @@ def decay(c, n=5):
     return out
 
 
+def pvr(c, v):
+    """Price Volume Rank (Macek, S&C June 1994; fmlabs PVrank): 1 close and volume up, 2 close up and volume down,
+    3 close and volume down, 4 close down and volume up. An unchanged close or volume counts as up."""
+    out = np.full(len(c), np.nan)
+    for i in range(1, len(c)):
+        up, more = c[i] >= c[i - 1], v[i] >= v[i - 1]
+        out[i] = (1 if more else 2) if up else (4 if more else 3)
+    return out
+
+
 def cpr_daily(h, l, c):
     """Classic daily CPR from the previous bar: pivot, BC, TC and the first two R/S levels."""
     ph, pl, pc = (np.r_[np.nan, x[:-1]] for x in (h, l, c))

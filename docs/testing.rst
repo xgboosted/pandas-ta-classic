@@ -663,10 +663,10 @@ papers), written without any package code.  ``tests/oracle/test_reference_ports.
 compares the package with them over the full SPY series, after the warm-up.
 They cover ``kst``, ``smi``, ``stc``, ``qqe``, ``squeeze_pro``,
 ``ttm_trend``, ``cksp``, ``vidya``, ``ichimoku``, ``squeeze``, ``supertrend``
-(direction), ``pmax``, ``decay``, daily ``cpr``, ``vwap``, ``maxindex``,
-``minindex``, ``minmaxindex``, ``vfi`` and ``ebsw``.  Eight of these were
-wrong against their sources when first ported (``kst``, ``stc``, ``cksp``,
-``ttm_trend``, ``vfi``, ``ebsw``, ``pmax``, ``decay``).
+(direction), ``pmax``, ``decay``, ``pvr``, daily ``cpr``, ``vwap``,
+``maxindex``, ``minindex``, ``minmaxindex``, ``vfi`` and ``ebsw``.  Nine of
+these were wrong against their sources when first ported (``kst``, ``stc``,
+``cksp``, ``ttm_trend``, ``vfi``, ``ebsw``, ``pmax``, ``decay``, ``pvr``).
 
 ``cti`` is checked against its definition in exact arithmetic instead: the
 Pearson correlation of each window with its bar numbers, computed in
