@@ -20,6 +20,8 @@ obviously correct.
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 
@@ -219,6 +221,22 @@ def supertrend_direction(h, l, c, n=7, f=3.0):
             d[i] = -1 if c[i] < lb[i] else 1
         st[i] = lb[i] if d[i] == 1 else ub[i]
     return d
+
+
+def gann_high_low(h, l, c, high_period=13, low_period=21):
+    """Gann High Low (KivancOzbilgic, TradingView XNQSLIYb): HLv keeps the side of the last close beyond the previous
+    bar's average of highs or lows, and the line is the current average of lows while long, of highs while short.
+    Returns the line and its side. Pine's nz() starts long on bar 1; here there is no side before the first breakout."""
+    # fsum: a close can equal an average exactly (SPY_D bar 432), where a rounding error would turn the side.
+    high_ma = rolling(h, high_period, lambda w: math.fsum(w) / high_period)
+    low_ma = rolling(l, low_period, lambda w: math.fsum(w) / low_period)
+    line, side = np.full(len(c), np.nan), np.zeros(len(c))
+    for i in range(1, len(c)):
+        hld = 1 if c[i] > high_ma[i - 1] else -1 if c[i] < low_ma[i - 1] else 0
+        side[i] = hld if hld != 0 else side[i - 1]
+        if side[i] != 0:
+            line[i] = high_ma[i] if side[i] == -1 else low_ma[i]
+    return line, side
 
 
 def pmax(h, l, c, n=10, f=3.0):

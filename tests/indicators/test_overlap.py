@@ -40,6 +40,17 @@ class TestOverlap:
     def teardown_method(self):
         pass
 
+    def test_hilo_follows_the_side_of_the_last_breakout(self):
+        """Bars 3, 4 and 6 break neither average of the bar before: the side holds and the line moves with its average."""
+        high = Series([11.0, 12, 15, 14, 14, 12, 13])
+        low = Series([9.0, 10, 13, 12, 12, 10, 11])
+        close = Series([10.0, 11, 14, 13, 13, 11, 12])
+        nan = math.nan
+        result = pandas_ta.hilo(high, low, close, high_length=2, low_length=2)
+        np.testing.assert_array_equal(result["HILO_2_2"], [nan, nan, 11.5, 12.5, 12, 13, 12.5])
+        np.testing.assert_array_equal(result["HILOl_2_2"], [nan, nan, 11.5, 12.5, 12, nan, nan])
+        np.testing.assert_array_equal(result["HILOs_2_2"], [nan, nan, nan, nan, nan, 13, 12.5])
+
     def test_ichimoku_append_span(self):
         kijun = 26
         result = pandas_ta.ichimoku(self.high, self.low, self.close, append_span=True)
