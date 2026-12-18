@@ -20,6 +20,8 @@ obviously correct.
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 
@@ -221,6 +223,22 @@ def supertrend_direction(h, l, c, n=7, f=3.0):
     return d
 
 
+def gann_high_low(h, l, c, high_period=13, low_period=21):
+    """Gann High Low (KivancOzbilgic, TradingView XNQSLIYb): HLv keeps the side of the last close beyond the previous
+    bar's average of highs or lows, and the line is the current average of lows while long, of highs while short.
+    Returns the line and its side. Pine's nz() starts long on bar 1; here there is no side before the first breakout."""
+    # fsum: a close can equal an average exactly (SPY_D bar 432), where a rounding error would turn the side.
+    high_ma = rolling(h, high_period, lambda w: math.fsum(w) / high_period)
+    low_ma = rolling(l, low_period, lambda w: math.fsum(w) / low_period)
+    line, side = np.full(len(c), np.nan), np.zeros(len(c))
+    for i in range(1, len(c)):
+        hld = 1 if c[i] > high_ma[i - 1] else -1 if c[i] < low_ma[i - 1] else 0
+        side[i] = hld if hld != 0 else side[i - 1]
+        if side[i] != 0:
+            line[i] = high_ma[i] if side[i] == -1 else low_ma[i]
+    return line, side
+
+
 def pmax(h, l, c, n=10, f=3.0):
     """PMax (KivancOzbilgic, TradingView sU9molfV): ATR stops around an EMA of close, which the EMA, not the close,
     ratchets and crosses; ATR as TA-Lib (Wilder, seeded after bar 0)."""
@@ -238,6 +256,26 @@ def pmax(h, l, c, n=10, f=3.0):
         d = 1 if d == -1 and mavg[i] > ssp else -1 if d == 1 and mavg[i] < lsp else d
         out[i] = long_stop if d == 1 else short_stop
         long_prev, short_prev = long_stop, short_stop
+    return out
+
+
+def decay(c, n=5):
+    """Tulip's linear decay (indicators/decay.c): each bar steps 1/n down from the previous result unless the input
+    is higher; floored at 0, as on tulipindicators.org/decay."""
+    out = np.empty(len(c))
+    out[0] = max(c[0], 0.0)
+    for i in range(1, len(c)):
+        out[i] = max(c[i], out[i - 1] - 1.0 / n, 0.0)
+    return out
+
+
+def pvr(c, v):
+    """Price Volume Rank (Macek, S&C June 1994; fmlabs PVrank): 1 close and volume up, 2 close up and volume down,
+    3 close and volume down, 4 close down and volume up. An unchanged close or volume counts as up."""
+    out = np.full(len(c), np.nan)
+    for i in range(1, len(c)):
+        up, more = c[i] >= c[i - 1], v[i] >= v[i - 1]
+        out[i] = (1 if more else 2) if up else (4 if more else 3)
     return out
 
 

@@ -617,8 +617,9 @@ _FAST_SLOW_SERIES = {"long_run", "short_run"}
 FAST_SLOW = [n for n in INDICATORS if {"fast", "slow"} <= set(inspect.signature(getattr(ta, n)).parameters) and n not in _FAST_SLOW_SERIES]
 
 
-def test_the_fast_slow_set_is_the_nineteen_of_374_and_ac():
-    assert len(FAST_SLOW) == 20, FAST_SLOW
+def test_the_fast_slow_set_is_the_nineteen_of_374_and_the_new_ones():
+    # the 19 of #374, then ac and stoch_mi
+    assert len(FAST_SLOW) == 21, FAST_SLOW
 
 
 @pytest.mark.parametrize("name", FAST_SLOW)

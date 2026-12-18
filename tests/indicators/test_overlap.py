@@ -40,6 +40,17 @@ class TestOverlap:
     def teardown_method(self):
         pass
 
+    def test_hilo_follows_the_side_of_the_last_breakout(self):
+        """Bars 3, 4 and 6 break neither average of the bar before: the side holds and the line moves with its average."""
+        high = Series([11.0, 12, 15, 14, 14, 12, 13])
+        low = Series([9.0, 10, 13, 12, 12, 10, 11])
+        close = Series([10.0, 11, 14, 13, 13, 11, 12])
+        nan = math.nan
+        result = pandas_ta.hilo(high, low, close, high_length=2, low_length=2)
+        np.testing.assert_array_equal(result["HILO_2_2"], [nan, nan, 11.5, 12.5, 12, 13, 12.5])
+        np.testing.assert_array_equal(result["HILOl_2_2"], [nan, nan, 11.5, 12.5, 12, nan, nan])
+        np.testing.assert_array_equal(result["HILOs_2_2"], [nan, nan, nan, nan, nan, 13, 12.5])
+
     def test_ichimoku_append_span(self):
         kijun = 26
         result = pandas_ta.ichimoku(self.high, self.low, self.close, append_span=True)
@@ -425,6 +436,26 @@ class TestWilderSeeding:
         tr = pandas_ta.true_range(h, low, c)
         assert tr.iloc[:21].isna().all()
         assert np.isfinite(tr.iloc[21])
+
+
+class TestFrama:
+    @classmethod
+    def setup_class(cls):
+        cls.data = get_sample_data()
+
+    def test_an_odd_length_raises(self):
+        d = self.data
+        with pytest.raises(ValueError, match=r"^frama\(\) length must be an even integer, got 15$"):
+            pandas_ta.frama(d.high, d.low, 15)
+
+    def test_follows_a_flat_price_exactly(self):
+        flat = pd.Series(100.0, index=range(40))
+        assert (pandas_ta.frama(flat, flat).dropna() == 100.0).all()
+
+    def test_first_value_comes_after_one_full_window(self):
+        d = self.data
+        result = pandas_ta.frama(d.high, d.low, 16)
+        assert int(result.isna().sum()) == 16
 
 
 def test_every_ma_declares_its_length():

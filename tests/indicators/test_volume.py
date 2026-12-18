@@ -44,9 +44,15 @@ class TestVolume:
         # sample indicator values from SPY
         # Bar 0 has no difference to rank; it read 1, a rising close, before.
         assert result.isna().iloc[0]
-        assert result.iloc[1] == 3
+        assert result.iloc[1] == 4
         assert result.iloc[4] == 2
-        assert result.iloc[6] == 4
+        assert result.iloc[6] == 3
+
+    def test_pvr_ranks_as_macek(self):
+        """Macek's ranks (fmlabs PVrank): 3 for a falling close on falling volume, 4 on rising volume; they were swapped."""
+        close = pd.Series([10.0, 11.0, 12.0, 11.5, 11.0])
+        volume = pd.Series([100.0, 150.0, 120.0, 90.0, 140.0])
+        np.testing.assert_array_equal(pandas_ta.pvr(close, volume).to_numpy(), [np.nan, 1.0, 2.0, 3.0, 4.0])
 
     def test_vp_fill(self):
         # vp's rows are price bins, so contracts/test_index_contract.py leaves it out

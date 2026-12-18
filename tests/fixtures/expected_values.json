@@ -1156,15 +1156,15 @@
   "hilo": {
     "HILO_13_21": {
       "last_value": 335.43832381,
-      "non_nan_count": 5218
+      "non_nan_count": 5221
     },
     "HILOl_13_21": {
       "last_value": 335.43832381,
-      "non_nan_count": 3638
+      "non_nan_count": 3333
     },
     "HILOs_13_21": {
-      "last_value": 314.41004762,
-      "non_nan_count": 2637
+      "last_value": 310.90615385,
+      "non_nan_count": 1888
     }
   },
   "hwma": {
@@ -1324,11 +1324,11 @@
   "fisher": {
     "FISHERT_9_1": {
       "last_value": 4.28001376,
-      "non_nan_count": 5232
+      "non_nan_count": 5233
     },
     "FISHERTs_9_1": {
       "last_value": 3.89537224,
-      "non_nan_count": 5231
+      "non_nan_count": 5232
     }
   },
   "inertia": {

@@ -322,6 +322,7 @@ disable_error_code = ["union-attr", "operator", "no-redef", "index", "attr-defin
 module = [
     "pandas.*",
     "numba",
+    "numba.*",
     "tulipy",
 ]
 ignore_missing_imports = true

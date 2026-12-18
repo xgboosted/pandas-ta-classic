@@ -13,26 +13,25 @@ from .ma import _ma_windows, ma
 
 @njit(cache=True)
 def _hilo_loop(close: np.ndarray, high_ma: np.ndarray, low_ma: np.ndarray):
-    """Stateful Gann HiLo switch: pick the low/high MA on breakouts, else hold.
+    """Stateful Gann HiLo switch: a breakout picks the side, and the line follows that side's MA.
 
-    Mirrors the original per-bar loop exactly; NaN comparisons resolve to
-    False just like pandas, so the warmup zone stays NaN.
+    Between breakouts the side holds while its MA moves on. NaN comparisons resolve to False just like
+    pandas, so nothing is published before the first breakout.
     """
     m = close.shape[0]
     hilo = np.full(m, np.nan)
     long = np.full(m, np.nan)
     short = np.full(m, np.nan)
+    side = 0
     for i in range(1, m):
         if close[i] > high_ma[i - 1]:
-            hilo[i] = low_ma[i]
-            long[i] = low_ma[i]
+            side = 1
         elif close[i] < low_ma[i - 1]:
-            hilo[i] = high_ma[i]
-            short[i] = high_ma[i]
-        else:
-            hilo[i] = hilo[i - 1]
-            long[i] = hilo[i - 1]
-            short[i] = hilo[i - 1]
+            side = -1
+        if side == 1:
+            hilo[i] = long[i] = low_ma[i]
+        elif side == -1:
+            hilo[i] = short[i] = high_ma[i]
     return hilo, long, short
 
 
@@ -125,15 +124,20 @@ Calculation:
         high_ma = SMA(high, high_length)
         low_ma = SMA(low, low_length)
 
-    # Similar to Supertrend MA selection
-    hilo = Series(np.nan, index=close.index)
+    # A close above the previous bar's high_ma turns the side long, one below the
+    # previous bar's low_ma short; between breakouts the side holds. The line
+    # follows the current low_ma while long and the current high_ma while short.
+    hilo, long, short = (Series(np.nan, index=close.index) for _ in range(3))
+    side = 0
     for i in range(1, m):
         if close.iloc[i] > high_ma.iloc[i - 1]:
-            hilo.iloc[i] = low_ma.iloc[i]
+            side = 1
         elif close.iloc[i] < low_ma.iloc[i - 1]:
-            hilo.iloc[i] = high_ma.iloc[i]
-        else:
-            hilo.iloc[i] = hilo.iloc[i - 1]
+            side = -1
+        if side == 1:
+            hilo.iloc[i] = long.iloc[i] = low_ma.iloc[i]
+        elif side == -1:
+            hilo.iloc[i] = short.iloc[i] = high_ma.iloc[i]
 
 Args:
     high (pd.Series): Series of 'high's
@@ -149,5 +153,5 @@ Kwargs:
     fill_method (value, optional): Type of fill method
 
 Returns:
-    pd.DataFrame: HILO (line), HILOl (long), HILOs (short) columns.
+    pd.DataFrame: HILO (line), HILOl (the line while long), HILOs (the line while short) columns.
 """

@@ -116,10 +116,29 @@ def test_supertrend_direction(spy):
     _close(got, ref.supertrend_direction(*(spy[c].to_numpy(float) for c in ("high", "low", "close"))), 0)
 
 
+def test_hilo(spy):
+    # Between breakouts the line froze on its last value, and that value filled both the long and the short column.
+    got = ta.hilo(spy.high, spy.low, spy.close)
+    line, side = ref.gann_high_low(*(spy[c].to_numpy(float) for c in ("high", "low", "close")))
+    _close(got["HILO_13_21"], line, 1e-9)
+    for column, held in (("HILOl_13_21", side == 1), ("HILOs_13_21", side == -1)):
+        np.testing.assert_allclose(got[column], np.where(held, line, np.nan), rtol=0, atol=1e-9)
+
+
 def test_pmax(spy):
     # The stops used to ratchet and flip on the close, as supertrend's do; PMax moves them by its moving average.
     got = ta.pmax(spy.high, spy.low, spy.close)
     _close(got, ref.pmax(*(spy[c].to_numpy(float) for c in ("high", "low", "close"))), 1e-9)
+
+
+def test_decay(spy):
+    # Each bar used to step down from the previous close; Tulip's decay steps down from its own previous value.
+    _close(ta.decay(spy.close), ref.decay(spy.close.to_numpy(float)), 1e-9)
+
+
+def test_pvr(spy):
+    # A falling close ranked 3 on rising volume and 4 on falling volume; Macek ranks them 4 and 3.
+    _close(ta.pvr(spy.close, spy.volume), ref.pvr(spy.close.to_numpy(float), spy.volume.to_numpy(float)), 0)
 
 
 def test_cpr_daily_levels(spy):

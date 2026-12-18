@@ -75,6 +75,23 @@ class TestTrend:
         assert isinstance(result, DataFrame)
         assert "CPR_TC" in result.columns
 
+    def test_increasing_decreasing_percent(self):
+        # percent sets the move the close must make over the period, with or without strict
+        close = Series([100.0, 101.0, 107.0, 104.0, 106.0, 97.0])
+        for strict in (False, True):
+            inc = pandas_ta.increasing(close, percent=5, strict=strict)
+            dec = pandas_ta.decreasing(close, percent=5, strict=strict)
+            np.testing.assert_array_equal(inc.to_numpy(), [np.nan, 0, 1, 0, 0, 0])
+            np.testing.assert_array_equal(dec.to_numpy(), [np.nan, 0, 0, 0, 0, 1])
+        inc = pandas_ta.increasing(close, length=2, percent=5)
+        np.testing.assert_array_equal(inc.to_numpy(), [np.nan, np.nan, 1, 0, 0, 0])
+
+        prior = self.close.shift(5)
+        expected = (self.close > 1.02 * prior).astype(float).where(prior.notna())
+        pd.testing.assert_series_equal(pandas_ta.increasing(self.close, length=5, percent=2), expected, check_names=False)
+        expected = (self.close < 0.98 * prior).astype(float).where(prior.notna())
+        pd.testing.assert_series_equal(pandas_ta.decreasing(self.close, length=5, percent=2), expected, check_names=False)
+
     def test_long_run(self):
         with pytest.raises(ValueError, match="long_run\\(\\) requires 'fast' and 'slow' Series"):
             pandas_ta.long_run(None, self.open)
@@ -207,6 +224,32 @@ class TestEdecayFormula:
 
 
 # ---------------------------------------------------------------------------
+# decay steps down from its own previous value, as Tulip's decay
+# ---------------------------------------------------------------------------
+
+
+class TestDecayFormula:
+    """decay is Tulip's decay: result[i] = max(close[i], result[i-1] - 1/n, 0)."""
+
+    def test_decay_matches_tulip_example(self):
+        """The period-5 example table on tulipindicators.org/decay; it used to step from the previous close (82.95 on bar 6)."""
+        close = pd.Series([81.59, 81.06, 82.87, 83.00, 83.61, 83.15, 82.84, 83.99, 84.55, 84.36, 85.53, 86.54, 86.89, 87.77, 87.29])
+        expected = [81.59, 81.39, 82.87, 83.00, 83.61, 83.41, 83.21, 83.99, 84.55, 84.36, 85.53, 86.54, 86.89, 87.77, 87.57]
+        np.testing.assert_allclose(pandas_ta.decay(close, length=5).to_numpy(), expected, rtol=0, atol=1e-9)
+
+    def test_decay_carries_a_signal_for_length_bars(self):
+        """A one-bar signal fades by 1/length per bar; it used to drop to 0 on the second bar."""
+        signal = pd.Series([0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+        expected = [0.0, 0.0, 0.0, 1.0, 0.8, 0.6, 0.4, 0.2, 0.0, 0.0]
+        np.testing.assert_allclose(pandas_ta.decay(signal, length=5).to_numpy(), expected, rtol=0, atol=1e-12)
+
+    def test_decay_carries_across_a_missing_bar(self):
+        signal = pd.Series([1.0, np.nan, 0.0, 0.0, 0.0, 0.0, 0.0])
+        expected = [1.0, np.nan, 0.8, 0.6, 0.4, 0.2, 0.0]
+        np.testing.assert_allclose(pandas_ta.decay(signal, length=5).to_numpy(), expected, rtol=0, atol=1e-12)
+
+
+# ---------------------------------------------------------------------------
 # psar — an invalid optional close raises TypeError instead of crashing
 # ---------------------------------------------------------------------------
 
@@ -309,3 +352,19 @@ def test_cpr_interval_is_rejected():
         pandas_ta.cpr(d.open, d.high, d.low, d.close, timeframe="weekly", interval="1d")
     with pytest.raises(TypeError, match="interval"):
         d.copy().ta.cpr(timeframe="weekly", interval="1d")
+
+
+class TestChoptr:
+    @classmethod
+    def setup_class(cls):
+        cls.data = get_sample_data()
+
+    def test_a_window_without_any_true_range_reads_100(self):
+        flat = pd.Series(100.0, index=range(30))
+        assert (pandas_ta.choptr(flat, flat, flat).dropna() == 100.0).all()
+
+    def test_stays_within_0_and_100(self):
+        d = self.data
+        valid = pandas_ta.choptr(d.high, d.low, d.close).dropna()
+        assert not valid.empty
+        assert valid.between(0, 100).all()

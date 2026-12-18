@@ -2,7 +2,7 @@
 
 ## Repository Context
 
-- **Project:** pandas-ta-classic — Community-maintained Python 3 technical analysis library with 232 indicators across 10 categories (Candles, Cycles, Momentum, Overlap, Performance, Statistics, Trend, Volatility, Volume, Math) plus 62 native candlestick patterns
+- **Project:** pandas-ta-classic — Community-maintained Python 3 technical analysis library with 240 indicators across 10 categories (Candles, Cycles, Momentum, Overlap, Performance, Statistics, Trend, Volatility, Volume, Math) plus 62 native candlestick patterns
 - **Main Language:** Python 3.11+ (rolling 5-version support: 3.11–3.15)
 - **Coding Style:** PEP 8; type hints on all function signatures; f-strings preferred; pandas extension via `@pd.api.extensions.register_dataframe_accessor("ta")`
 - **Architecture:** Modular — indicators organized by category subpackage (e.g., `pandas_ta_classic/momentum/rsi.py`); dynamic category discovery via `_meta.py`; all indicators exposed through `pandas_ta_classic` namespace
@@ -224,7 +224,7 @@ Not greppable, so check in review: **dead code** your change orphaned, and the *
 | `pypi-publish` | Builds wheel, twine check, publishes to PyPI (on release published only) |
 
 Triggers: `push` to main, `pull_request` to main, `release` published, `workflow_dispatch`.
-Additional workflows: `mirror.yml` syncs repository to Codeberg on every push except Dependabot's (those run without its token) + nightly; `changelog.yml` runs `towncrier check` on every PR that is not a draft (and again when one is marked ready for review) and fails one that adds no fragment to `changelog.d/`, unless it carries the `skip-changelog` label.
+Additional workflows: `mirror.yml` syncs repository to Codeberg on every push except Dependabot's (those run without its token) + nightly; `changelog.yml` runs `towncrier check` on each push to a non-draft PR, when one is marked ready for review, and on label changes — never on `opened`, before the fragment can exist — and fails one that adds no fragment to `changelog.d/`, unless it carries the `skip-changelog` label.
 
 **Note:** when several PRs land on `main` in quick succession, GitHub cancels a `documentation` job that is still waiting in the `pages` concurrency group, because a newer push queued its own. That is expected, not a failure: the run of the last push deploys the docs.
 
@@ -435,7 +435,7 @@ python -m build
 |---|---|
 | `CHANGELOG.md` | Detailed changelog with version history, added indicators, fixes, and deprecations |
 | `CONTRIBUTING.md` | Full contributor guide: dev setup, coding standards, PR process, indicator checklist |
-| `docs/indicators.rst` | Complete reference of all 232 indicators across 10 categories + 62 CDL patterns with parameters and return types |
+| `docs/indicators.rst` | Complete reference of all 240 indicators across 10 categories + 62 CDL patterns with parameters and return types |
 | `docs/indicator_support_matrix.rst` | Matrix mapping each indicator to its TA-Lib/tulipy counterpart where available |
 | `docs/strategies.rst` | Strategy system documentation: multiprocessing, named groups, `df.ta.strategy()` |
 | `docs/testing.rst` | Testing guide: pytest structure, oracle tests, regression snapshots, property-based tests |
