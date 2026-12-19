@@ -59,15 +59,9 @@ def mavp(
     # The explicit guard below is still reachable: the accessor wrapper fills
     # missing required arguments with None (_indicator_loader._make_ta_wrapper),
     # so without it df.ta.mavp() would quietly return the source DataFrame.
-    if periods is None:
-        raise ValueError("mavp() requires a 'periods' Series; it has no default.")
-
     close = verify_series(close, maxperiod)
     periods = verify_series(periods)
     offset = get_offset(offset)
-
-    if close is None or periods is None:
-        return None
 
     # Calculate Result
     if Imports["talib"] and talib:

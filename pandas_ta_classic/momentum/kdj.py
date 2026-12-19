@@ -15,9 +15,9 @@ from pandas_ta_classic.utils._core import Bound, nan_on_short_input
 
 @nan_on_short_input
 def kdj(
-    high: Series | None = None,
-    low: Series | None = None,
-    close: Series | None = None,
+    high: Series,
+    low: Series,
+    close: Series,
     length: Annotated[int, Bound(gt=0)] = 9,
     signal: Annotated[int, Bound(gt=0)] = 3,
     offset: int | None = None,
@@ -31,9 +31,6 @@ def kdj(
     close = verify_series(close, _length)
     offset = get_offset(offset)
 
-    if high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     highest_high = high.rolling(length).max()
     lowest_low = low.rolling(length).min()
@@ -45,11 +42,7 @@ def kdj(
     fastk = (100 * (close - lowest_low) / window_range).mask(window_range == 0, 0.0)
 
     k = rma(fastk, length=signal)
-    if k is None:
-        return None
     d = rma(k, length=signal)
-    if d is None:
-        return None
     j = 3 * k - 2 * d
 
     # Offset

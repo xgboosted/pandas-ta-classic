@@ -1,5 +1,4 @@
 # Volume Profile (VP)
-import warnings
 from typing import Annotated, Any
 
 import numpy as np
@@ -20,23 +19,17 @@ def vp(
     # Validate arguments
     # `lookahead=False` asks for output a bar could have produced in real time.
     # There is no such mode here -- the whole series is aggregated into bins --
-    # so decline instead of handing back forward-looking values under a keyword
+    # so refuse instead of handing back forward-looking values under a keyword
     # that promises the opposite.
     if not _bool_param(kwargs.get("lookahead"), True, "lookahead"):
-        warnings.warn(
+        raise ValueError(
             "vp() has no causal mode: the whole series is aggregated into price bins, so the result is a profile rather than a time series. "
-            "Returning None because lookahead=False was requested.",
-            UserWarning,
-            stacklevel=2,
+            "Drop lookahead=False."
         )
-        return None
 
     close = verify_series(close, width)
     volume = verify_series(volume, width)
     sort_close = kwargs.pop("sort_close")
-
-    if close is None or volume is None:
-        return None
 
     # Setup
     signed_price = signed_series(close)
@@ -120,9 +113,9 @@ Warning:
     Not causal, and not a time series. The whole input is aggregated into price
     bins, so every row of the result reflects the entire series including bars
     that had not happened yet at any given point. Use it for analysis, never as
-    a backtest signal. Passing lookahead=False emits a UserWarning and returns
-    None, so a pipeline that asks for backtest-safe output does not silently
-    receive this one.
+    a backtest signal. Passing lookahead=False raises ValueError, so a
+    pipeline that asks for backtest-safe output does not silently receive
+    this one.
 
 Sources:
     https://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:volume_by_price

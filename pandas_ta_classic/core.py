@@ -58,6 +58,10 @@ _UTC_ISO = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?\+00:00")
 # Accessor methods removed in 0.9.0; their messages live in utils._REMOVED_MESSAGES.
 _ACCESSOR_REMOVED = frozenset({"constants", "ticker"})
 
+# Indicators with no causal mode: lookahead=False raises in them, so a strategy-wide
+# lookahead=False leaves them out (with a warning) instead of failing the whole run.
+_NO_CAUSAL_MODE = frozenset({"tos_stdevall", "vp"})
+
 _EXCHANGE_REMOVED = (
     "df.ta.exchange was removed in 0.9.0: last_run is a UTC datetime now; convert it "
     "with df.ta.last_run.astimezone(zoneinfo.ZoneInfo('America/New_York')) or another time zone"
@@ -1145,6 +1149,9 @@ class AnalysisIndicators(PandasObject):
             accepted = None if _custom_kinds([kind]) else _accessor_keywords(self._indicator_function(kind), {**entry_kwargs, **kwargs})
             shared = {k: v for k, v in kwargs.items() if accepted is None or k in accepted}
             used.update(shared)
+            if kind in _NO_CAUSAL_MODE and "lookahead" in shared and not _bool_param(shared["lookahead"], True, "lookahead"):
+                warn(f"strategy(): {kind}() has no causal mode, so lookahead=False leaves it out.", UserWarning, stacklevel=2)
+                continue
             tasks.append((i, kind, params, {**entry_kwargs, **shared}))
         unused = sorted(set(kwargs) - used - _ACCESSOR_KEYWORDS)
         if unused:

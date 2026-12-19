@@ -8,7 +8,7 @@ from typing import Annotated, Any
 from pandas import DataFrame, Series
 
 from pandas_ta_classic.utils import get_offset, verify_series
-from pandas_ta_classic.utils._core import Bound, nan_on_short_input
+from pandas_ta_classic.utils._core import Bound, _ShortInput, nan_on_short_input
 
 from . import cdl_doji, cdl_inside
 
@@ -100,16 +100,20 @@ _NATIVE_PATTERNS = _discover_native_patterns()
 
 
 def _run_one_cdl_pattern(n, open_, high, low, close, pta_patterns, scalar, offset, result, **kwargs):
-    """Attempt to compute and store one candle pattern by name."""
+    """Compute and store one candle pattern by name; skip it when the input is too short for it."""
     col_name = f"CDL_{n.upper()}"
     if n in pta_patterns:
-        pattern_result = pta_patterns[n](open_, high, low, close, offset=offset, scalar=scalar, **kwargs)
-        if pattern_result is not None:
-            result[pattern_result.name] = pattern_result
+        try:
+            pattern_result = pta_patterns[n](open_, high, low, close, offset=offset, scalar=scalar, **kwargs)
+        except _ShortInput:
+            return
+        result[pattern_result.name] = pattern_result
     elif n in _NATIVE_PATTERNS:
-        pattern_result = _NATIVE_PATTERNS[n](open_, high, low, close, scalar=scalar, offset=offset, **kwargs)
-        if pattern_result is not None:
-            result[col_name] = pattern_result
+        try:
+            pattern_result = _NATIVE_PATTERNS[n](open_, high, low, close, scalar=scalar, offset=offset, **kwargs)
+        except _ShortInput:
+            return
+        result[col_name] = pattern_result
     else:
         # ALL_PATTERNS is hand-maintained, _NATIVE_PATTERNS is discovered from
         # candles/cdl_*.py, and cdl_pattern() rejects a name in neither. A name
@@ -135,9 +139,6 @@ def cdl_pattern(
     low = verify_series(low)
     close = verify_series(close)
 
-    if open_ is None or high is None or low is None or close is None:
-        return None
-
     offset = get_offset(offset)
 
     # Patterns with custom implementations (non-standard signatures)
@@ -150,6 +151,8 @@ def cdl_pattern(
         name = ALL_PATTERNS
     if type(name) is str:
         name = [name]
+    if not name:
+        raise ValueError("cdl_pattern() name selects no pattern; pass a pattern name, a list of them, or 'all'")
     # a misspelled name used to be logged and skipped, returning nothing
     unknown = [n for n in name if n not in ALL_PATTERNS]
     if unknown:
@@ -170,8 +173,8 @@ def cdl_pattern(
             **kwargs,
         )
 
-    if not result:
-        return None
+    if not result:  # every pattern needs more bars than there are
+        raise _ShortInput
 
     # Prepare DataFrame to return
     df = DataFrame(result)
