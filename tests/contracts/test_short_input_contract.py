@@ -454,6 +454,16 @@ def test_window_longer_than_first_probe_still_returns_all_nan(length: int) -> No
     assert result.isna().all()
 
 
+@pytest.mark.parametrize(("name", "length"), [("sma", 10**7), ("t3", 400_000)])
+def test_a_window_too_long_to_probe_raises(name: str, length: int) -> None:
+    """The all-NaN result's shape is learnt by running the indicator on synthetic rows, at most 2,000,000;
+    past that it returned None. The error names what failed: a chain of windows (t3) gives up below
+    a third of that limit, so the length alone does not explain it."""
+    close = _short_frame()["close"]
+    with pytest.raises(ValueError, match=rf"^{name}\(\) input is shorter than its window, and it does not run on 2,000,000 rows either"):
+        getattr(ta, name)(close, length=length)
+
+
 @pytest.mark.parametrize(("name", "column"), [("t3", "T3_200_0.7"), ("rainbow", "RAINBOW_1_length200")])
 def test_chain_of_windows_longer_than_the_probe_returns_all_nan(name: str, column: str) -> None:
     """t3's six EMAs need about six windows of rows, more than the 3 * length + 10 the shape-learning
