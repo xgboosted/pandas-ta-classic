@@ -1,5 +1,4 @@
 # Swiss Army Knife Two-Pole High-Pass Filter (SWAK_2PHP)
-import math
 from typing import Annotated, Any
 
 import numpy as np
@@ -9,13 +8,7 @@ from pandas_ta_classic import Imports
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
 from pandas_ta_classic.utils._core import Bound, Flag, nan_on_short_input, skip_leading_nan
 from pandas_ta_classic.utils._njit import fma, njit
-
-
-def _two_pole_alpha(length: int) -> float:
-    """The smoothing constant of Ehlers' two-pole filters (Gaussian, Butterworth, high-pass) for *length*."""
-    s = math.sin(math.pi / length)
-    b = 2.415 * (2.0 * s * s)
-    return -b + math.sqrt(fma(b, b, 2.0 * b))
+from pandas_ta_classic.utils._talib_stages import two_pole_alpha
 
 
 @njit(cache=True)
@@ -58,7 +51,7 @@ def swak_2php(
 
         hp = SWAK_2PHP(close, length)
     else:
-        alpha = _two_pole_alpha(length)
+        alpha = two_pole_alpha(length)
         om = 1.0 - alpha
         hp = Series(_swak_2php_loop(close.to_numpy(dtype=float), (1.0 - alpha / 2.0) * (1.0 - alpha / 2.0), 2.0 * om, -(om * om)), index=close.index)
 
@@ -78,8 +71,9 @@ swak_2php.__doc__ = """Swiss Army Knife Two-Pole High-Pass Filter (SWAK_2PHP)
 
 John Ehlers' two-pole high-pass filter from his "Swiss Army Knife" family: a
 sharper cut of the cycles longer than ``length`` bars than ``swak_hp``. Seeded
-as TA-Lib's SWAK_2PHP: the bars before the first repeat it, so bar 0 reads
-NaN and a constant reads 0 from bar 1 on.
+as TA-Lib's SWAK_2PHP: the inputs before the first bar repeat the first close
+and the filter's earlier values are 0. TA-Lib publishes that seed, 0.0, on
+bar 0; here bar 0 reads NaN, and a constant reads 0 from bar 1 on.
 
 Sources:
     Ehlers, J. F. (2006), "Swiss Army Knife Indicator", Technical Analysis

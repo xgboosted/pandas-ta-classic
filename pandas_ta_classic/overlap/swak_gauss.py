@@ -5,10 +5,10 @@ import numpy as np
 from pandas import Series
 
 from pandas_ta_classic import Imports
-from pandas_ta_classic.cycles.swak_2php import _two_pole_alpha
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
 from pandas_ta_classic.utils._core import Bound, Flag, nan_on_short_input, skip_leading_nan
 from pandas_ta_classic.utils._njit import fma, njit
+from pandas_ta_classic.utils._talib_stages import two_pole_alpha
 
 
 @njit(cache=True)
@@ -47,7 +47,7 @@ def swak_gauss(
 
         gauss = SWAK_GAUSS(close, length)
     else:
-        alpha = _two_pole_alpha(length)
+        alpha = two_pole_alpha(length)
         om = 1.0 - alpha
         gauss = Series(_swak_gauss_loop(close.to_numpy(dtype=float), alpha * alpha, 2.0 * om, -(om * om)), index=close.index)
 
@@ -67,8 +67,8 @@ swak_gauss.__doc__ = """Swiss Army Knife Gaussian Filter (SWAK_GAUSS)
 
 John Ehlers' two-pole Gaussian low-pass filter from his "Swiss Army Knife"
 family: two EMAs in cascade with the same constant. Seeded as TA-Lib's
-SWAK_GAUSS: the bars before the first repeat it, so it starts on the first
-close.
+SWAK_GAUSS: the values before the first bar repeat the first close, so it
+starts on the first close.
 
 Sources:
     Ehlers, J. F. (2006), "Swiss Army Knife Indicator", Technical Analysis

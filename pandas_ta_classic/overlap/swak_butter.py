@@ -5,10 +5,10 @@ import numpy as np
 from pandas import Series
 
 from pandas_ta_classic import Imports
-from pandas_ta_classic.cycles.swak_2php import _two_pole_alpha
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
 from pandas_ta_classic.utils._core import Bound, Flag, nan_on_short_input, skip_leading_nan
 from pandas_ta_classic.utils._njit import fma, njit
+from pandas_ta_classic.utils._talib_stages import two_pole_alpha
 
 
 @njit(cache=True)
@@ -49,7 +49,7 @@ def swak_butter(
 
         butter = SWAK_BUTTER(close, length)
     else:
-        alpha = _two_pole_alpha(length)
+        alpha = two_pole_alpha(length)
         om = 1.0 - alpha
         butter = Series(_swak_butter_loop(close.to_numpy(dtype=float), alpha * alpha / 4.0, 2.0 * om, -(om * om)), index=close.index)
 
@@ -69,8 +69,8 @@ swak_butter.__doc__ = """Swiss Army Knife Butterworth Filter (SWAK_BUTTER)
 
 John Ehlers' two-pole Butterworth low-pass filter from his "Swiss Army Knife"
 family: a smoother of the close with little lag for its smoothness. Seeded as
-TA-Lib's SWAK_BUTTER: the bars before the first repeat it, so it starts on the
-first close.
+TA-Lib's SWAK_BUTTER: the inputs and values before the first bar repeat the
+first close, so it starts on the first close.
 
 Sources:
     Ehlers, J. F. (2006), "Swiss Army Knife Indicator", Technical Analysis

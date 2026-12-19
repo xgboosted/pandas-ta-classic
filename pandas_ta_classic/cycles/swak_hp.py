@@ -31,6 +31,7 @@ def _swak_hp_loop(x: np.ndarray, c0: float, a1: float) -> np.ndarray:
 @skip_leading_nan("close", interior=True)
 def swak_hp(
     close: Series,
+    # TA-Lib's lower limit: at length 4, cos(pi / 4) = sin(pi / 4) zeroes the denominator of ALPHA.
     length: Annotated[int, Bound(gt=4)] = 20,
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
@@ -38,7 +39,6 @@ def swak_hp(
 ) -> Series | None:
     """Indicator: Swiss Army Knife High-Pass Filter (SWAK_HP)"""
     # Validate Arguments
-    # TA-Lib's lower limit: at length 4, cos(pi / 4) = sin(pi / 4) zeroes the denominator of ALPHA.
     close = verify_series(close)
     offset = get_offset(offset)
 
@@ -73,8 +73,9 @@ swak_hp.__doc__ = """Swiss Army Knife High-Pass Filter (SWAK_HP)
 
 John Ehlers' one-pole high-pass filter from his "Swiss Army Knife" family: it
 removes the cycles longer than ``length`` bars, the trend. Seeded as TA-Lib's
-SWAK_HP: the bar before the first repeats it, so bar 0 reads NaN and a
-constant reads 0 from bar 1 on.
+SWAK_HP: the input before the first bar repeats the first close and the
+filter's earlier value is 0. TA-Lib publishes that seed, 0.0, on bar 0;
+here bar 0 reads NaN, and a constant reads 0 from bar 1 on.
 
 Sources:
     Ehlers, J. F. (2006), "Swiss Army Knife Indicator", Technical Analysis

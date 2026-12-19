@@ -39,8 +39,7 @@ def swak_bp(
 ) -> Series | None:
     """Indicator: Swiss Army Knife Band-Pass Filter (SWAK_BP)"""
     # Validate Arguments
-    # TA-Lib's range: length from 5, delta from 0.05 (both declared) to 0.5 (Bound has no <=). It also keeps
-    # the pass band's half width 4 * pi * delta / length below a quarter turn, which needs delta < length / 8.
+    # TA-Lib's range: length from 5 and delta from 0.05 (both declared), delta up to 0.5 (Bound has no <=).
     if delta > 0.5:
         raise ValueError(f"swak_bp() delta must be <= 0.5, got {delta}")
     close = verify_series(close)
@@ -78,8 +77,9 @@ swak_bp.__doc__ = """Swiss Army Knife Band-Pass Filter (SWAK_BP)
 
 John Ehlers' band-pass filter from his "Swiss Army Knife" family: it keeps the
 cycles near ``length`` bars and removes the trend and the noise. Seeded as
-TA-Lib's SWAK_BP: the bars before the first repeat it, so bar 0 reads NaN and
-a constant reads 0 from bar 1 on.
+TA-Lib's SWAK_BP: the inputs before the first bar repeat the first close and
+the filter's earlier values are 0. TA-Lib publishes that seed, 0.0, on bar 0;
+here bar 0 reads NaN, and a constant reads 0 from bar 1 on.
 
 Sources:
     Ehlers, J. F. (2006), "Swiss Army Knife Indicator", Technical Analysis
