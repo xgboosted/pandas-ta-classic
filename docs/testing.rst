@@ -275,7 +275,9 @@ Edge-Case Tests
   (``Annotated[int, Bound(gt=1)] = 10``) are seen by every sweep that reads
   defaults and choices; each int parameter of each ``mamode`` indicator, set
   to the smallest value ``hma`` or ``linreg`` rejects, raises naming that
-  parameter; ``ta.defaults()`` reports the declaration. An option declared
+  parameter; ``ta.defaults()`` reports the declaration; each declared
+  ``Bound`` accepts the value just inside it and rejects the value just
+  outside it, so a body check stricter than the declaration fails. An option declared
   with ``Options(...)`` is validated and resolved before the body reads it,
   an explicit ``None`` for every declared parameter gives the default call's
   result, a ``default_from`` that cannot resolve or a declaration left as a
