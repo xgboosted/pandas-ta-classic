@@ -109,11 +109,8 @@ def _run_one_cdl_pattern(n, open_, high, low, close, pta_patterns, scalar, offse
             return
         result[pattern_result.name] = pattern_result
     else:  # every name in ALL_PATTERNS has a module (test_every_listed_pattern_has_an_implementation)
-        try:
-            pattern_result = _NATIVE_PATTERNS[n](open_, high, low, close, scalar=scalar, offset=offset, **kwargs)
-        except _ShortInput:
-            return
-        result[col_name] = pattern_result
+        # a native pattern needs no minimum length: on too few bars it reads 0
+        result[col_name] = _NATIVE_PATTERNS[n](open_, high, low, close, scalar=scalar, offset=offset, **kwargs)
 
 
 @nan_on_short_input

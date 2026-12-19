@@ -22,8 +22,8 @@ def aroon(
 ) -> DataFrame:
     """Indicator: Aroon & Aroon Oscillator"""
     # Validate Arguments
-    high = verify_series(high, length)
-    low = verify_series(low, length)
+    high = verify_series(high, length + 1)  # the window spans length + 1 bars
+    low = verify_series(low, length + 1)
     offset = get_offset(offset)
 
     # Calculate Result
