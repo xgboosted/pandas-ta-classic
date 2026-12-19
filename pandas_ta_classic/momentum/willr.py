@@ -31,7 +31,7 @@ def willr(
         return None
 
     # Calculate Result
-    if Imports["talib"] and talib and min_periods == length:
+    if Imports["talib"] and talib and min_periods == length and length > 1:
         from talib import WILLR
 
         willr = WILLR(high, low, close, length)

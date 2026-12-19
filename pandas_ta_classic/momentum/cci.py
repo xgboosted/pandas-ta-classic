@@ -33,7 +33,7 @@ def cci(
         return None
 
     # Calculate Result
-    if Imports["talib"] and talib and c == 0.015:
+    if Imports["talib"] and talib and c == 0.015 and length > 1:
         from talib import CCI
 
         cci = CCI(high, low, close, length)

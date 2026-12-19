@@ -31,7 +31,7 @@ def aroon(
 
     # Calculate Result
     # TA-Lib cannot express a non-default scalar; run natively instead of ignoring it
-    if Imports["talib"] and talib and scalar == 100:
+    if Imports["talib"] and talib and scalar == 100 and length > 1:
         from talib import AROON, AROONOSC
 
         aroon_down, aroon_up = AROON(high, low, length)
