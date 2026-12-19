@@ -207,6 +207,19 @@ class TestHilbertNanInput:
                 np.testing.assert_array_equal(with_prefix, without)
                 assert np.isfinite(with_prefix).any()
 
+    # A price near the float64 limit overflows the loop's products on purpose.
+    @pytest.mark.filterwarnings("ignore:overflow encountered:RuntimeWarning")
+    @pytest.mark.filterwarnings("ignore:invalid value encountered:RuntimeWarning")
+    def test_overflow_inside_the_loop_reads_nan(self, subtests):
+        """Finite input whose products overflow sends a NaN into the smoothed period, with numba or
+        without: the bar reads NaN. Dropping that NaN check made the plain-Python loop raise in
+        int(nan) and the JIT loop publish 90.0 (dcphase) and 1 (trendmode)."""
+        for name in self.HT_NAMES:
+            with subtests.test(indicator=name):
+                result = getattr(pandas_ta, name)(self.clean * 1e200)
+                result = result.to_frame() if isinstance(result, pd.Series) else result
+                assert result.iloc[-1].isna().all()
+
 
 # ---------------------------------------------------------------------------
 # ht_* lookback and ht_trendmode undefined bars

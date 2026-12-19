@@ -436,6 +436,15 @@ class TestWilderSeeding:
         assert np.isfinite(tr.iloc[21])
 
 
+def test_mcgd_restarts_at_the_price_after_a_step_that_lands_on_zero():
+    """A drop of more than about 1e16 times rounds the step to exactly 0.0; the next bar starts again at the
+    price instead of dividing by that zero (numba raised ZeroDivisionError, plain Python read 0.0 for good)."""
+    result = pandas_ta.mcgd(pd.Series([1.0, 1e-20, 1.0, 2.0, 3.0]), length=2)
+    assert result.iloc[1] == 0.0
+    assert result.iloc[2] == 1.0
+    assert np.isfinite(result.iloc[2:]).all()
+
+
 class TestFrama:
     @classmethod
     def setup_class(cls):
