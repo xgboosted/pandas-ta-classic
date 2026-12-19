@@ -26,7 +26,7 @@ def midpoint(
         return None
 
     # Calculate Result
-    if Imports["talib"] and talib:
+    if Imports["talib"] and talib and length > 1:
         from talib import MIDPOINT
 
         midpoint = MIDPOINT(close, length)

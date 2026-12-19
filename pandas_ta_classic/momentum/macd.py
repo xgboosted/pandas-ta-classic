@@ -83,7 +83,7 @@ def macd(
     as_mode = kwargs.pop("asmode")
 
     # Calculate Result
-    if Imports["talib"] and talib:
+    if Imports["talib"] and talib and fast > 1:
         from talib import MACD
 
         macd, signalma, histogram = MACD(close, fast, slow, signal)

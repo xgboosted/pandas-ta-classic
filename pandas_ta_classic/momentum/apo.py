@@ -40,7 +40,7 @@ def apo(
     # TA-Lib has no hma, rma, zlma, ..., nor an option the chosen MA reads (ema's
     # adjust, ...); run natively instead of failing in tal_ma() or ignoring it
     ma_kwargs = {key: kwargs[key] for key in _MA_OPTIONS.get(mamode, ()) if key in kwargs}
-    if Imports["talib"] and talib and mamode in _TAL_MA_TYPES and not ma_kwargs:
+    if Imports["talib"] and talib and mamode in _TAL_MA_TYPES and not ma_kwargs and fast > 1:
         from talib import APO
 
         apo = APO(close, fast, slow, tal_ma(mamode))

@@ -44,7 +44,7 @@ def mfi(
 
     # Calculate Result
     # TA-Lib cannot express a non-default drift; run natively instead of ignoring it
-    if Imports["talib"] and talib and drift == 1:
+    if Imports["talib"] and talib and drift == 1 and length > 1:
         from talib import MFI
 
         mfi = MFI(high, low, close, volume, length)

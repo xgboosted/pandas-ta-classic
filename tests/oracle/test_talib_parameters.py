@@ -18,10 +18,10 @@ import pytest
 import pandas_ta_classic as ta
 from pandas_ta_classic._indicator_loader import _find_indicator_func
 from pandas_ta_classic.overlap.ma import _MA_DISPATCH
-from pandas_ta_classic.utils._core import _TAL_MA_TYPES
+from pandas_ta_classic.utils._core import _TAL_MA_TYPES, Bound
 from pandas_ta_classic.utils._keywords import _MA_OPTIONS
 from tests.config import get_sample_data
-from tests.contracts import INDICATORS, inputs, spy as _spy
+from tests.contracts import INDICATORS, declared, inputs, params, spy as _spy
 from tests.meta.test_docstring_params import _accepted
 
 pytestmark = pytest.mark.skipif(not ta.Imports["talib"], reason="needs TA-Lib")
@@ -216,6 +216,83 @@ def test_a_mamode_talib_lacks_runs_natively(name, mamode):
     assert _same(func(close, mamode=mamode, talib=True), func(close, mamode=mamode, talib=False))
 
 
+# Values at the edge of the ranges: TA-Lib rejects a period of 1 and the MAMA
+# limits outside 0.01 to 0.99, where native computes.
+_INT_EDGES = (0, 1, 2, 3)
+_FLOAT_EDGES = (-1.0, 0.0, 1e-9, 0.001, 0.01, 0.5, 0.99, 0.995, 1.0, 1.5)
+_PATHS_DIFFER = {
+    ("mavp", "mamode"): "KEPT: native computes only mamode=0 (SMA) and raises pointing to talib=True for the others",
+}
+
+
+def _bounded_parameters():
+    return [(n, p) for n in _talib_indicators() for p, d in declared(n).items() if isinstance(d.marker, Bound) and not d.in_kwargs]
+
+
+def _outcome(func, **kwargs) -> str:
+    try:
+        func(**kwargs)
+    except Exception as e:  # noqa: BLE001 -- TA-Lib raises a bare Exception for a value it rejects
+        return type(e).__name__
+    return "computes"
+
+
+# The arguments, besides the required inputs, under which talib=True can run TA-Lib at all;
+# at the defaults these compute natively, by rule 6, because TA-Lib cannot express them.
+_TALIB_BASE = {"stochrsi": {"k": 1}}  # TA-Lib's STOCHRSI has no %K smoothing; the default is k=3
+
+
+def _talib_inputs(name: str) -> dict:
+    """The required inputs of *name* and its `_TALIB_BASE`: an optional input such as
+    `open_` selects a form TA-Lib lacks (ad's and adosc's Open form) and turns its path off."""
+    params = inspect.signature(_find_indicator_func(name)).parameters
+    required = {k: v for k, v in inputs(name, _spy(300).astype(float)).items() if params[k].default is inspect.Parameter.empty}
+    return {**required, **_TALIB_BASE.get(name, {})}
+
+
+@pytest.fixture
+def talib_calls(monkeypatch):
+    """The names of the TA-Lib functions called while the test runs."""
+    import talib
+
+    called = []
+
+    def _recording(fname, real):
+        def wrapper(*args, **kwargs):
+            called.append(fname)
+            return real(*args, **kwargs)
+
+        return wrapper
+
+    for fname in talib.get_functions():
+        monkeypatch.setattr(talib, fname, _recording(fname, getattr(talib, fname)))
+    return called
+
+
+@pytest.mark.parametrize(("name", "param"), params(_bounded_parameters(), _PATHS_DIFFER))
+def test_a_value_talib_rejects_runs_natively(name, param, talib_calls):
+    """rsi(length=1, talib=True) raised TA-Lib's bare Exception("Bad Parameter") where
+    talib=False computes. A value TA-Lib rejects is one it cannot express, so the call
+    computes natively, and both paths compute or raise alike at the edges below
+    (AGENTS.md rule 6). TA-Lib's upper bound on periods (100000) is not checked here.
+
+    The comparison proves nothing unless the TA-Lib path runs: with adosc's optional
+    `open_` passed, or stochrsi at its default k, talib=True computed natively, and
+    adosc(fast=1) and stochrsi(rsi_length=1, k=1) passed although TA-Lib rejects them."""
+    func, kwargs = getattr(ta, name), _talib_inputs(name)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        func(**kwargs, talib=True)
+    assert talib_calls, f"{name}(talib=True) never called TA-Lib with {sorted(kwargs)}: add what it needs to _TALIB_BASE"
+    differ = []
+    for value in _INT_EDGES if declared(name)[param].integer else _FLOAT_EDGES:
+        native = _outcome(func, **{**kwargs, param: value}, talib=False)
+        talib = _outcome(func, **{**kwargs, param: value}, talib=True)
+        if native != talib:
+            differ.append(f"{param}={value}: talib=False {native}, talib=True {talib}")
+    assert not differ, f"{name}: " + "; ".join(differ)
+
+
 # ---------------------------------------------------------------------------
 # stochrsi TA-Lib path honours k and rsi_length: talib=True uses TA-Lib only
 # when it can express them, so it equals the native result.
@@ -235,31 +312,10 @@ def test_stochrsi_talib_path_matches_native(kwargs):
         np.testing.assert_allclose(a[both], b[both], rtol=0, atol=1e-9)
 
 
-# talib=True at these defaults computes natively, by rule 6: TA-Lib cannot express a default.
-_NATIVE_AT_DEFAULTS = {"stochrsi": "TA-Lib's STOCHRSI has no %K smoothing; it runs only at k=1, and the default is k=3"}
-
-
-@pytest.mark.parametrize("name", [n for n in _talib_indicators() if n not in _NATIVE_AT_DEFAULTS])
-def test_talib_true_calls_talib(name, monkeypatch):
-    """With TA-Lib installed, talib=True at the defaults runs a TA-Lib function, not the native formula."""
-    import talib
-
-    called = []
-
-    def _recording(fname, real):
-        def wrapper(*args, **kwargs):
-            called.append(fname)
-            return real(*args, **kwargs)
-
-        return wrapper
-
-    for fname in talib.get_functions():
-        monkeypatch.setattr(talib, fname, _recording(fname, getattr(talib, fname)))
+@pytest.mark.parametrize("name", _talib_indicators())
+def test_talib_true_calls_talib(name, talib_calls):
+    """With TA-Lib installed, talib=True at the defaults (and `_TALIB_BASE`) runs a TA-Lib function, not the native formula."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        func = _find_indicator_func(name)
-        params = inspect.signature(func).parameters
-        # An optional open_ selects ad's and adosc's Open form, which TA-Lib lacks.
-        series = {k: v for k, v in inputs(name, _spy(300)).items() if params[k].default is inspect.Parameter.empty}
-        func(**series, talib=True)
-    assert called, f"{name}(talib=True) never called TA-Lib"
+        _find_indicator_func(name)(**_talib_inputs(name), talib=True)
+    assert talib_calls, f"{name}(talib=True) never called TA-Lib"

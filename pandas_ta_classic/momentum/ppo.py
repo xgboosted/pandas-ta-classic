@@ -33,7 +33,7 @@ def _ppo_compute(close, fast, slow, signal, scalar, mamode, talib, ma_kwargs):
     """
     # TA-Lib cannot express a non-default scalar, hma, rma, zlma, ..., nor an option
     # the chosen MA reads (ema's adjust, ...); run natively instead of ignoring it
-    if Imports["talib"] and talib and scalar == 100 and mamode in _TAL_MA_TYPES and not ma_kwargs:
+    if Imports["talib"] and talib and scalar == 100 and mamode in _TAL_MA_TYPES and not ma_kwargs and fast > 1:
         from talib import PPO
 
         ppo_s = PPO(close, fast, slow, tal_ma(mamode))

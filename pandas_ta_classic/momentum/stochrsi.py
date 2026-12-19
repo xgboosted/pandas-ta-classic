@@ -70,8 +70,8 @@ def stochrsi(
     # (fastk_period), so it can only express the native path when k == 1 (no
     # %K smoothing).  Its timeperiod is the RSI period (rsi_length), its
     # fastk_period the stochastic range (length), and fastd_period the %D
-    # smoothing (d).  Any other k or mamode runs natively.
-    if Imports["talib"] and talib and mamode == "sma" and k == 1:
+    # smoothing (d).  Any other k or mamode, or an RSI period of 1 (TA-Lib rejects it), runs natively.
+    if Imports["talib"] and talib and mamode == "sma" and k == 1 and rsi_length > 1:
         from talib import STOCHRSI as _STOCHRSI
 
         fastk, fastd = _STOCHRSI(close, timeperiod=rsi_length, fastk_period=length, fastd_period=d)

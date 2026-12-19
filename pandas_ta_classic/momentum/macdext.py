@@ -49,7 +49,7 @@ def macdext(
         return None
 
     # Calculate Result
-    if Imports["talib"] and talib:
+    if Imports["talib"] and talib and fast > 1:
         from talib import MACDEXT as _MACDEXT
 
         macd_line, signal_line, histogram = _MACDEXT(

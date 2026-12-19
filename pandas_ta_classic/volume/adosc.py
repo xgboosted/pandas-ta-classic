@@ -54,7 +54,7 @@ def adosc(
         return None
 
     # Calculate Result
-    if Imports["talib"] and talib and open_ is None:
+    if Imports["talib"] and talib and open_ is None and fast > 1:
         from talib import ADOSC
 
         adosc = ADOSC(high, low, close, volume, fast, slow)
