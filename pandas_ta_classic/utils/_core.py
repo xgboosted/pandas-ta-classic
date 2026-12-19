@@ -434,8 +434,8 @@ def _bound_series(arguments: dict) -> list[Series]:
 
     Series inside the **kwargs bag (stc's ma1/ma2/osc, the signal helpers'
     xserie) are left out on purpose: every indicator that takes one also needs a
-    named Series, so without one the call returns None either way, and
-    ``_probe_inputs`` replaces the **kwargs Series itself.
+    named Series, which a call cannot leave out (None for it raises ValueError),
+    and ``_probe_inputs`` replaces the **kwargs Series itself.
     """
     return [value for value in arguments.values() if isinstance(value, Series)]
 
@@ -663,8 +663,8 @@ def nan_on_short_input(fn: Callable) -> Callable:
                         continue
                 return _nan_like(template, first.index, rows)
             raise ValueError(
-                f"{fn.__name__}() input is shorter than its window, and a window of more than "
-                f"{_PROBE_HARD_MAX_ROWS // 3} rows is too long to build the all-NaN result for"
+                f"{fn.__name__}() input is shorter than its window, and it does not run on "
+                f"{_PROBE_HARD_MAX_ROWS:,} rows either, so the shape of its all-NaN result cannot be learnt"
             )
         finally:
             _OUTER_INDICATOR.reset(token)

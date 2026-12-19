@@ -22,7 +22,7 @@ def beta(
     close = verify_series(close, max(length, min_periods))
     # Not given at all is a caller error, like mavp's 'periods': returning None
     # made df.ta.beta() indistinguishable from a short-input result. A
-    # benchmark that is too short still returns None, under the short-input
+    # benchmark that is too short reads all NaN, under the short-input
     # contract. strategy("all") leaves beta out unless a benchmark= is passed.
     if benchmark is None:
         raise ValueError("beta() requires a 'benchmark' Series; it has no default")
@@ -83,8 +83,7 @@ Kwargs:
     fill_method (value, optional): Type of fill method
 
 Returns:
-    pd.Series: New feature generated.
-    None: If close or benchmark is shorter than the window (short-input contract).
-        A missing benchmark raises ValueError; strategy("all") excludes this
+    pd.Series: New feature generated; all NaN if close or benchmark is shorter
+        than the window (short-input contract). A missing benchmark raises ValueError; strategy("all") excludes this
         indicator unless a benchmark= is broadcast.
 """

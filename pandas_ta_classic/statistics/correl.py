@@ -74,8 +74,7 @@ Kwargs:
     fill_method (value, optional): Type of fill method
 
 Returns:
-    pd.Series: New feature generated.
-    None: If close or benchmark is shorter than the window (short-input contract).
-        A missing benchmark raises ValueError; strategy("all") excludes this
+    pd.Series: New feature generated; all NaN if close or benchmark is shorter
+        than the window (short-input contract). A missing benchmark raises ValueError; strategy("all") excludes this
         indicator unless a benchmark= is broadcast.
 """
