@@ -41,7 +41,8 @@ def swak_gauss(
         return None
 
     # Calculate Result
-    if Imports["talib"] and talib:
+    # TA-Lib takes a length up to 10000; a longer one computes natively.
+    if Imports["talib"] and talib and length <= 10000:
         from talib import SWAK_GAUSS
 
         gauss = SWAK_GAUSS(close, length)

@@ -50,7 +50,8 @@ def swak_bp(
         return None
 
     # Calculate Result
-    if Imports["talib"] and talib:
+    # TA-Lib takes a length up to 2000; a longer one computes natively.
+    if Imports["talib"] and talib and length <= 2000:
         from talib import SWAK_BP
 
         bp = SWAK_BP(close, length, float(delta))

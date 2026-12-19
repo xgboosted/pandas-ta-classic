@@ -46,7 +46,8 @@ def swak_hp(
         return None
 
     # Calculate Result
-    if Imports["talib"] and talib:
+    # TA-Lib takes a length up to 100000; a longer one computes natively.
+    if Imports["talib"] and talib and length <= 100000:
         from talib import SWAK_HP
 
         hp = SWAK_HP(close, length)
