@@ -330,27 +330,35 @@ def test_indicator_without_causal_mode_declines(frames, name):
 
     df.ta.strategy(..., lookahead=False) forwards the keyword to every
     indicator, so silently ignoring it hands a caller who asked for
-    backtest-safe output a column that is not.
+    backtest-safe output a column that is not. It raised nothing and returned
+    None, which the accessor dropped without a word.
     """
     df, _ = frames
-    with pytest.warns(UserWarning, match="no causal mode"):
-        assert direct_call(df, name, {"lookahead": False}) is None
+    with pytest.raises(ValueError, match=rf"^{name}\(\) has no causal mode"):
+        direct_call(df, name, {"lookahead": False})
 
 
 @pytest.mark.parametrize("name", sorted(n for n in LOOKAHEAD_RULES if not has_causal_mode(n)))
 def test_accessor_appends_nothing_when_declining(frames, name):
-    """Through the accessor the declined result must not add columns.
-
-    The accessor hands back the source frame rather than None (see
-    AnalysisIndicators._post_process); what matters here is that nothing
-    forward-looking is appended.
-    """
+    """Through the accessor the refusal raises too, and appends no column."""
     df, _ = frames
     working = df.copy()
     before = list(working.columns)
-    with pytest.warns(UserWarning, match="no causal mode"):
+    with pytest.raises(ValueError, match="no causal mode"):
         getattr(working.ta, name)(lookahead=False, append=True)
     assert list(working.columns) == before
+
+
+@pytest.mark.parametrize("name", sorted(n for n in LOOKAHEAD_RULES if not has_causal_mode(n)))
+def test_strategy_wide_lookahead_false_leaves_them_out(frames, name):
+    """strategy(lookahead=False) skips an indicator with no causal mode, with a warning, and runs the rest."""
+    df, _ = frames
+    working = df.copy()
+    strategy = ta.Strategy("Causal", [{"kind": name}, {"kind": "sma", "length": 10}])
+    with pytest.warns(UserWarning, match=rf"^strategy\(\): {name}\(\) has no causal mode, so lookahead=False leaves it out") as caught:
+        working.ta.strategy(strategy, lookahead=False)
+    assert [w.filename for w in caught if "no causal mode" in str(w.message)] == [__file__]
+    assert list(working.columns) == [*df.columns, "SMA_10"]
 
 
 # --- the exemptions have to reach the reader too ----------------------------

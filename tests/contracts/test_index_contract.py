@@ -773,7 +773,7 @@ def test_the_accessor_sweeps_actually_compute() -> None:
         result = method(**_accessor_kwargs(name, method, frame))
         if result is df:
             identity.append(name)
-        elif result is None or not np.asarray(result.notna()).any():
+        elif not np.asarray(result.notna()).any():
             empty.append(name)
 
     assert not identity, f"the accessor handed the input frame back for {identity} -- the sweeps above did not run them"

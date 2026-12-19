@@ -21,8 +21,8 @@ Two tables pin the two outcomes on a 3-row OHLCV frame:
     bars; the ones that need more (``doji``, window 10) are skipped rather than
     returned as columns.
 
-A required Series passed as ``None`` is no input rather than short input: a
-Series gives ``None``, an input in ``_NONE_RAISES`` raises ``ValueError``.
+A required Series passed as ``None`` is no input rather than short input: it
+raises ``ValueError`` naming the parameter. No indicator returns ``None``.
 """
 
 from __future__ import annotations
@@ -387,8 +387,8 @@ def test_short_input_returns_result(name: str) -> None:
 def test_cdl_pattern_skips_uncomputable_subpatterns() -> None:
     """``cdl_pattern`` drops sub-patterns it cannot compute rather than raising.
 
-    ``cdl_doji`` needs 10 rows; on a 3-row frame it returns ``None`` and used to
-    trigger ``AttributeError: 'NoneType' object has no attribute 'name'``.
+    ``cdl_doji`` needs 10 rows, so a 3-row frame is too short for it; its
+    ``None`` used to trigger ``AttributeError: 'NoneType' object has no attribute 'name'``.
     """
     result = _call("cdl_pattern")
     assert isinstance(result, pd.DataFrame)
@@ -434,29 +434,13 @@ def _required_series() -> list[tuple[str, str]]:
     ]
 
 
-# Inputs no OHLCV column can stand for (another indicator's output, a window
-# schedule): None for them raises, and the error names the parameter (#276).
-_NONE_RAISES = {
-    ("long_run", "fast"),
-    ("long_run", "slow"),
-    ("short_run", "fast"),
-    ("short_run", "slow"),
-    ("mavp", "periods"),
-    ("tsignals", "trend"),
-    ("xsignals", "signal"),
-}
-
-
 @pytest.mark.parametrize(("name", "param"), _required_series(), ids=lambda value: value)
-def test_a_missing_required_series_returns_none(name: str, param: str) -> None:
-    """``None`` for a required Series is no input at all: the result is ``None``; an input in ``_NONE_RAISES`` raises, naming it."""
+def test_a_missing_required_series_raises(name: str, param: str) -> None:
+    """``None`` for a required Series is no input at all: the call raises, naming the parameter (it returned ``None``)."""
     kwargs = inputs(name, spy(60))
     kwargs[param] = None
-    if (name, param) in _NONE_RAISES:
-        with pytest.raises(ValueError, match=rf"^{name}\(\) requires .*'{param}'"):
-            getattr(ta, name)(**kwargs)
-    else:
-        assert getattr(ta, name)(**kwargs) is None
+    with pytest.raises(ValueError, match=rf"^{name}\(\) requires '{param}', got None$"):
+        getattr(ta, name)(**kwargs)
 
 
 @pytest.mark.parametrize("length", [60_000, 600_000])
@@ -468,6 +452,18 @@ def test_window_longer_than_first_probe_still_returns_all_nan(length: int) -> No
     assert result.name == f"SMA_{length}"
     assert result.index.equals(close.index)
     assert result.isna().all()
+
+
+@pytest.mark.parametrize(("name", "column"), [("t3", "T3_200_0.7"), ("rainbow", "RAINBOW_1_length200")])
+def test_chain_of_windows_longer_than_the_probe_returns_all_nan(name: str, column: str) -> None:
+    """t3's six EMAs need about six windows of rows, more than the 3 * length + 10 the shape-learning
+    call was given, so t3(length=200) and rainbow(length=200) on 100 rows returned None."""
+    close = get_sample_data()["close"].iloc[:100]
+    result = getattr(ta, name)(close, length=200)
+    frame = result.to_frame() if isinstance(result, pd.Series) else result
+    assert frame.columns[0] == column
+    assert frame.index.equals(close.index)
+    assert frame.isna().all().all()
 
 
 # The two tests below each pin a `None` branch in utils/_core.py that a mutation

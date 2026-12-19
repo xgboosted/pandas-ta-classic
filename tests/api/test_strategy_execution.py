@@ -8,7 +8,7 @@ on an Executor and demand identical frames.
 """
 
 import os
-from concurrent.futures import Future, ProcessPoolExecutor
+from concurrent.futures import Future, ProcessPoolExecutor, ThreadPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
 from multiprocessing import cpu_count, get_context
 
@@ -387,20 +387,32 @@ def test_broken_pool_points_at_the_main_guard(monkeypatch):
     assert isinstance(raised.value.__cause__, BrokenProcessPool)
 
 
-@pytest.mark.filterwarnings(r"ignore:tos_stdevall\(\) has no causal mode:UserWarning")
-@pytest.mark.parametrize("mode", ["serial", "cores", "executor"])
-def test_no_result_warning_blames_the_callers_line(mode, executor):
+def _declines_method(self, **kwargs):
+    return self._post_process(None, **kwargs)
+
+
+@pytest.fixture
+def declining_custom(monkeypatch):
+    """A custom indicator that returns None: no package indicator does, and a missing column raises."""
+    name = "declines_on_purpose"
+    monkeypatch.setattr(ta.AnalysisIndicators, name, _declines_method, raising=False)
+    monkeypatch.setitem(ta.Category, "trend", [*ta.Category["trend"], name])
+    return name
+
+
+@pytest.mark.parametrize("mode", ["serial", "threads"])
+def test_no_result_warning_blames_the_callers_line(mode, declining_custom):
     """stacklevel was fixed at 4, but the parallel path is one frame deeper.
 
-    Both parallel modes are checked, not just one: they reach the warning through
-    the same _run_stages -> _run_stage frames, so a depth tuned to one of them
-    should hold for the other, and this is what says so.
+    A custom indicator runs serially or on a ThreadPoolExecutor only, and the
+    thread pool reaches the warning through the same _run_stages -> _run_stage
+    frames as a process pool.
     """
-    # tos_stdevall(lookahead=False) declines and returns None; a missing column raises instead.
-    strategy = ta.Strategy("Declines", [{"kind": "tos_stdevall", "lookahead": False}])
-    kwargs = {"executor": executor} if mode == "executor" else {"cores": 2 if mode == "cores" else 0}
-    with pytest.warns(UserWarning, match=r"returned no result") as caught:
-        sample_frame(200).ta.strategy(strategy, **kwargs)
+    strategy = ta.Strategy("Declines", [{"kind": declining_custom}])
+    with ThreadPoolExecutor(2) as threads:
+        kwargs = {"executor": threads} if mode == "threads" else {}
+        with pytest.warns(UserWarning, match=r"returned no result") as caught:
+            sample_frame(200).ta.strategy(strategy, **kwargs)
     no_result = [w for w in caught if "returned no result" in str(w.message)]
     assert [os.path.basename(w.filename) for w in no_result] == [os.path.basename(__file__)]
 
