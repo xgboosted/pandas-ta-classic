@@ -76,7 +76,6 @@ _COMPANIONS: dict[tuple[str, str], dict[str, Any]] = {
     ("cpr", "width_wide"): {"width_narrow": 0},
     ("squeeze_pro", "kc_scalar_wide"): {"kc_scalar_normal": 0.4, "kc_scalar_narrow": 0.3},
     ("squeeze_pro", "kc_scalar_normal"): {"kc_scalar_narrow": 0.25},
-    ("mavp", "mamode"): {"talib": True},  # the native path computes only the SMA, mamode=0
 }
 
 
@@ -89,8 +88,8 @@ def _companions(name: str, param: str, value: float) -> dict[str, Any]:
     if param in _IN_ORDER:
         earlier = _IN_ORDER[: _IN_ORDER.index(param)]
         return {other: value for other in earlier if other in declared(name)}
-    if (name, param, value) == ("mavp", "mamode", 0):
-        return {}
+    if (name, param) == ("mavp", "mamode"):
+        return {"talib": True} if value else {}  # the native path computes only the SMA, mamode=0
     return _COMPANIONS.get((name, param), {})
 
 
@@ -119,7 +118,7 @@ def test_the_edge_sweep_found_the_bounds():
     assert len(rows) == len(_EDGE_CASES)  # no case twice
 
 
-@pytest.mark.parametrize(("name", "param", "value", "accepted"), _EDGE_CASES, ids=lambda v: str(v))
+@pytest.mark.parametrize(("name", "param", "value", "accepted"), _EDGE_CASES, ids=str)
 def test_a_declared_bound_is_the_one_enforced(name, param, value, accepted):
     others = _companions(name, param, value) if accepted else {}
     if others.get("talib") and not ta.Imports["talib"]:
