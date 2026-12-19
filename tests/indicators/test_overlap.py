@@ -191,7 +191,7 @@ class TestLinregDegreesDefault:
 # ---------------------------------------------------------------------------
 
 
-class TestHl2Hlc3NoneGuard:
+class TestHl2Hlc3MissingInput:
     """hl2 and hlc3 raise on a missing series, naming it (they returned None)."""
 
     def test_hl2_raises_on_none_high(self):

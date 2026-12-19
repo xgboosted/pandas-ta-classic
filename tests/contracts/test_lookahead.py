@@ -188,16 +188,6 @@ def sweep_cases():
     return cases
 
 
-def declined(result, source: pd.DataFrame) -> bool:
-    """True when the accessor echoed the source frame instead of a result.
-
-    An indicator that returns None because the prefix is shorter than its
-    warm-up gets the input DataFrame back from the accessor; that is not a
-    leak, just too little data.
-    """
-    return isinstance(result, pd.DataFrame) and list(result.columns) == list(source.columns)
-
-
 def prefix_deviation(full, prefix):
     """Compare two results on their shared index; return a reason or None.
 
@@ -234,12 +224,7 @@ def frames():
 
 
 def direct_call(source: pd.DataFrame, name: str, kwargs: dict):
-    """Call the plain indicator function, bypassing the DataFrame accessor.
-
-    The accessor turns a None result into the source frame
-    (AnalysisIndicators._post_process), so the function is the only place a
-    None contract can be observed.
-    """
+    """Call the plain indicator function, bypassing the DataFrame accessor."""
     func = getattr(ta, name)
     columns = {p: source[c] for p, c in COLUMNS.items() if p in inspect.signature(func).parameters}
     return func(**columns, **kwargs)
@@ -255,12 +240,8 @@ def deviations(frames, name: str, kwargs: dict) -> list[str]:
     df, prefixes = frames
     found = []
     full = call(df, name, kwargs)
-    if full is None or declined(full, df):
-        return found
     for cut, source in prefixes.items():
         prefix = call(source, name, kwargs)
-        if prefix is None or declined(prefix, source):
-            continue
         deviation = prefix_deviation(full, prefix)
         if deviation is not None:
             found.append(f"cut={cut}: {deviation}")

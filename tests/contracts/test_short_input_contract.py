@@ -381,8 +381,7 @@ def test_short_series_passed_through_kwargs_still_returns_all_nan(extra: str) ->
 def test_short_input_returns_result(name: str) -> None:
     """No window (or a window <= 3 rows), so a real result comes back."""
     result = _call(name)
-    assert result is not None, f"{name} now returns None on {_N_SHORT} rows"
-    assert isinstance(result, (pd.Series, pd.DataFrame, tuple))
+    assert isinstance(result, (pd.Series, pd.DataFrame))
 
 
 def test_cdl_pattern_skips_uncomputable_subpatterns() -> None:

@@ -875,7 +875,7 @@ class TestApplyFillHonoured:
         del cls.df
 
     def _assert_fillna_removes_nans(self, result, indicator_name):
-        assert result is not None, f"{indicator_name} returned None unexpectedly"
+        assert isinstance(result, (pd.Series, pd.DataFrame)), f"{indicator_name} returned {type(result).__name__}"
         if isinstance(result, pd.DataFrame):
             nan_count = int(result.isna().sum().sum())
         else:
