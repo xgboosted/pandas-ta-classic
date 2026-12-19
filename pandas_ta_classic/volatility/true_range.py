@@ -55,7 +55,7 @@ def true_range(
         true_range = true_range.mask(high.isna() | low.isna())
         # True range needs a previous close. max(axis=1) skips NaN, so the
         # first bar after a leading NaN run silently became high - low; blank
-        # it like row 0, as TA-Lib does. A NaN mid-series is left as before.
+        # it like row 0, as TA-Lib does. A missing close mid-series is left as before.
         finite = (high.notna() & low.notna() & close.notna()).to_numpy()
         start = int(finite.argmax()) if finite.any() else len(finite)
         true_range.iloc[: start + drift] = np.nan
