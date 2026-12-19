@@ -62,7 +62,8 @@ WHOLE_SERIES = {"tos_stdevall"}
 # the factor on their rtol, at least 10x over the largest difference measured
 # (Windows and Linux, Python 3.11 to 3.15, numba on and off).
 SLOW_RECOVERY: dict[str, tuple[float, str]] = {
-    "swak_bp": (5, "a band-pass rings for hundreds of bars after a gap: 3.6e-9 relative after five missing bars, 4.8e-10 after one"),
+    # The factor covers the default delta; a narrower band rings longer (test_cycles.py states the decay for any delta).
+    "swak_bp": (5, "a band-pass rings for hundreds of bars after a gap, the longer the narrower its band"),
 }
 # Non-causal by design at their defaults (see test_lookahead.py): a bar depends on later bars.
 LOOKAHEAD = {"dpo", "ichimoku", "tos_stdevall"}
