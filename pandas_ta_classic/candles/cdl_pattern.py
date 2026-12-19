@@ -108,17 +108,12 @@ def _run_one_cdl_pattern(n, open_, high, low, close, pta_patterns, scalar, offse
         except _ShortInput:
             return
         result[pattern_result.name] = pattern_result
-    elif n in _NATIVE_PATTERNS:
+    else:  # every name in ALL_PATTERNS has a module (test_every_listed_pattern_has_an_implementation)
         try:
             pattern_result = _NATIVE_PATTERNS[n](open_, high, low, close, scalar=scalar, offset=offset, **kwargs)
         except _ShortInput:
             return
         result[col_name] = pattern_result
-    else:
-        # ALL_PATTERNS is hand-maintained, _NATIVE_PATTERNS is discovered from
-        # candles/cdl_*.py, and cdl_pattern() rejects a name in neither. A name
-        # can only reach here if those two lists drift apart.
-        raise RuntimeError(f"cdl_pattern() {n!r} is listed in ALL_PATTERNS but no module implements it")
 
 
 @nan_on_short_input

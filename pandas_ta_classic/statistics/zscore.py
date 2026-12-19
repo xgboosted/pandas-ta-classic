@@ -31,18 +31,17 @@ def zscore(
     values = close.values.astype(np.float64)
     n = len(values)
     result_arr = np.full(n, np.nan, dtype=np.float64)
-    if n >= length:
-        windows = np.lib.stride_tricks.sliding_window_view(values, length)
-        window_mean = windows.mean(axis=1)
-        window_std = windows.std(axis=1, ddof=ddof)
-        # A window with zero variance divides 0/0. TA-Lib reads 0.0 for the
-        # degenerate case throughout, and this follows it; see
-        # tests/contracts/test_degenerate_input.py. degenerate_zero, not ``== 0``, so a
-        # flat 0.3's ~1e-17 std residue is still recognised as flat.
-        denominator = std * window_std
-        with np.errstate(divide="ignore", invalid="ignore"):
-            scores = (values[length - 1 :] - window_mean) / denominator
-        result_arr[length - 1 :] = np.where(degenerate_zero(denominator), 0.0, scores)
+    windows = np.lib.stride_tricks.sliding_window_view(values, length)
+    window_mean = windows.mean(axis=1)
+    window_std = windows.std(axis=1, ddof=ddof)
+    # A window with zero variance divides 0/0. TA-Lib reads 0.0 for the
+    # degenerate case throughout, and this follows it; see
+    # tests/contracts/test_degenerate_input.py. degenerate_zero, not ``== 0``, so a
+    # flat 0.3's ~1e-17 std residue is still recognised as flat.
+    denominator = std * window_std
+    with np.errstate(divide="ignore", invalid="ignore"):
+        scores = (values[length - 1 :] - window_mean) / denominator
+    result_arr[length - 1 :] = np.where(degenerate_zero(denominator), 0.0, scores)
     zscore = Series(result_arr, index=close.index, dtype=np.float64)
 
     # Offset

@@ -547,7 +547,9 @@ def nan_on_short_input(fn: Callable) -> Callable:
     first call and gets the same all-NaN (zero-row) result.
 
     No call returns None: a required parameter passed as None raises
-    ValueError naming it, on every call, inner ones too.
+    ValueError naming it, on every call, inner ones too, and the return
+    annotations, which mypy checks, leave the indicator body no None to return
+    (_call() raises TypeError for one that does).
     """
     sig = inspect.signature(fn)
     # The keyword check runs here because this is the one place that knows a call is

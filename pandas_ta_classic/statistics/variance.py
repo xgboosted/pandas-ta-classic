@@ -29,12 +29,11 @@ def _numpy_rolling_variance(values, length, ddof, min_periods):
     """
     n = len(values)
     result_arr = np.full(n, np.nan, dtype=np.float64)
-    if n >= length:
-        windows = np.lib.stride_tricks.sliding_window_view(values, length)
-        with np.errstate(invalid="ignore", divide="ignore", over="ignore"):
-            result_arr[length - 1 :] = windows.var(axis=1, ddof=ddof)
+    windows = np.lib.stride_tricks.sliding_window_view(values, length)
+    with np.errstate(invalid="ignore", divide="ignore", over="ignore"):
+        result_arr[length - 1 :] = windows.var(axis=1, ddof=ddof)
     if min_periods < length:
-        for pos in range(min_periods - 1, min(length - 1, n)):
+        for pos in range(min_periods - 1, length - 1):
             w = values[: pos + 1]
             with np.errstate(invalid="ignore", divide="ignore", over="ignore"):
                 result_arr[pos] = w.var(ddof=ddof) if len(w) > ddof else np.nan

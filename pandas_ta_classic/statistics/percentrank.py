@@ -30,19 +30,18 @@ def percentrank(
     else:
         values = close.to_numpy(dtype=float)
         result = np.full(values.size, np.nan)
-        if values.size > length:
-            windows = np.lib.stride_tricks.sliding_window_view(values, length + 1)
-            # Compared in blocks of rows, so a temporary holds about 2**20 values at most;
-            # in one piece, a million bars at length 500 took 500 MiB.
-            step = max(1, 2**20 // (length + 1))
-            below = np.concatenate(
-                [(block[:, :-1] < block[:, -1:]).sum(axis=1) for block in (windows[i : i + step] for i in range(0, len(windows), step))]
-            )
-            rank = 100.0 * below / length
-            # A missing bar in the window or on the bar itself has no rank.
-            missing = np.concatenate(([0], np.cumsum(np.isnan(values))))
-            rank[missing[length + 1 :] - missing[: -length - 1] > 0] = np.nan
-            result[length:] = rank
+        windows = np.lib.stride_tricks.sliding_window_view(values, length + 1)
+        # Compared in blocks of rows, so a temporary holds about 2**20 values at most;
+        # in one piece, a million bars at length 500 took 500 MiB.
+        step = max(1, 2**20 // (length + 1))
+        below = np.concatenate(
+            [(block[:, :-1] < block[:, -1:]).sum(axis=1) for block in (windows[i : i + step] for i in range(0, len(windows), step))]
+        )
+        rank = 100.0 * below / length
+        # A missing bar in the window or on the bar itself has no rank.
+        missing = np.concatenate(([0], np.cumsum(np.isnan(values))))
+        rank[missing[length + 1 :] - missing[: -length - 1] > 0] = np.nan
+        result[length:] = rank
         percentrank = Series(result, index=close.index)
 
     # Offset

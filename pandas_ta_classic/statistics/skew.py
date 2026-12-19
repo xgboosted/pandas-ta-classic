@@ -40,7 +40,7 @@ def skew(
     n_eff: np.ndarray | np.float64
     if min_periods < length:
         n_eff = np.full(len(close), np.float64(length))
-        for pos in range(min_periods - 1, min(length - 1, len(close))):
+        for pos in range(min_periods - 1, length - 1):
             n_eff[pos] = pos + 1
     else:
         n_eff = np.float64(length)

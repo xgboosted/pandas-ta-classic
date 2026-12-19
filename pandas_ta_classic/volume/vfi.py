@@ -52,8 +52,7 @@ def vfi(
     # Population deviation (Pine's stdev) of the log change. Pure numpy: an
     # all-finite window is required, so a missing bar leaves its windows NaN.
     vinter = np.full(inter.size, np.nan)
-    if _VINTER_LENGTH <= inter.size:
-        vinter[_VINTER_LENGTH - 1 :] = np.lib.stride_tricks.sliding_window_view(inter, _VINTER_LENGTH).std(axis=1)
+    vinter[_VINTER_LENGTH - 1 :] = np.lib.stride_tricks.sliding_window_view(inter, _VINTER_LENGTH).std(axis=1)
     cutoff = coef * vinter * close.to_numpy(dtype=float)
 
     vave = volume.rolling(length).mean().shift(1)

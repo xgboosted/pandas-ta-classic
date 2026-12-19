@@ -575,10 +575,8 @@ class AnalysisIndicators(PandasObject):
         return self._df
 
     # Private DataFrame Methods
-    def _add_prefix_suffix(self, result=None, **kwargs) -> None:
+    def _add_prefix_suffix(self, result, **kwargs) -> None:
         """Add prefix and/or suffix to the result columns"""
-        if result is None:
-            return
         prefix = suffix = ""
         delimiter = kwargs.setdefault("delimiter", "_")
 
@@ -592,13 +590,11 @@ class AnalysisIndicators(PandasObject):
         else:
             result.columns = [prefix + column + suffix for column in result.columns]
 
-    def _append(self, result=None, **kwargs) -> None:
+    def _append(self, result, **kwargs) -> None:
         """Appends a Pandas Series or DataFrame columns to self._df."""
         if not _bool_param(kwargs.get("append"), False, "append"):
             return
         df = self._df
-        if df is None or result is None:
-            return
         if "col_names" in kwargs and not isinstance(kwargs["col_names"], tuple):
             kwargs["col_names"] = (kwargs["col_names"],)
         # Appending column by column fragments the frame, and pandas says so once
@@ -633,8 +629,6 @@ class AnalysisIndicators(PandasObject):
     def _get_column(self, series):
         """Attempts to get the correct series or 'column' and return it."""
         df = self._df
-        if df is None:
-            return
 
         # Explicitly passing a pd.Series to override default.
         if isinstance(series, pd.Series):
