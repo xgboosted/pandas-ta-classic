@@ -15,7 +15,7 @@ def ac(
     high: Series,
     low: Series,
     fast: Annotated[int, Bound(gt=1)] = 5,
-    slow: Annotated[int, Bound(gt=0)] = 34,
+    slow: Annotated[int, Bound(gt=1)] = 34,
     signal: Annotated[int, Bound(gt=1)] = 5,
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
@@ -76,7 +76,7 @@ Args:
     high (pd.Series): Series of 'high's
     low (pd.Series): Series of 'low's
     fast (int): The short period of AO, at least 2. Default: 5
-    slow (int): The long period of AO. Default: 34
+    slow (int): The long period of AO, at least 2. Default: 34
     signal (int): The period of AO's moving average, at least 2. Default: 5
     talib (bool): If TA Lib is installed and talib is True, Returns the TA Lib
         version. Default: False
