@@ -25,9 +25,6 @@ def donchian(
     low = verify_series(low, _length)
     offset = get_offset(offset)
 
-    if high is None or low is None:
-        return None
-
     # Calculate Result
     lower = low.rolling(lower_length, min_periods=lower_min_periods).min()
     upper = high.rolling(upper_length, min_periods=upper_min_periods).max()

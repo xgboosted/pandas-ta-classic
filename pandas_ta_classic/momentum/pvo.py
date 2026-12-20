@@ -24,9 +24,6 @@ def pvo(
     volume = verify_series(volume, max(fast, slow, signal))
     offset = get_offset(offset)
 
-    if volume is None:
-        return None
-
     # Calculate Result
     fastma = ema(volume, length=fast)
     slowma = ema(volume, length=slow)

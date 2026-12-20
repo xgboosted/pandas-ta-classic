@@ -21,9 +21,6 @@ def percent_return(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     if cumulative:
         pct_return = (close / close.iloc[0]) - 1

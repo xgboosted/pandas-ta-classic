@@ -39,17 +39,11 @@ def _ppo_compute(close, fast, slow, signal, scalar, mamode, talib, ma_kwargs):
         ppo_s = PPO(close, fast, slow, tal_ma(mamode))
     else:
         fastma = ma(mamode, close, length=fast, **ma_kwargs)
-        if fastma is None:
-            return None
         slowma = ma(mamode, close, length=slow, **ma_kwargs)
-        if slowma is None:
-            return None
         ppo_s = scalar * (fastma - slowma)
         ppo_s /= slowma
 
     signalma = ma("ema", ppo_s, length=signal)
-    if signalma is None:
-        return None
     histogram = ppo_s - signalma
     return ppo_s, histogram, signalma
 
@@ -74,16 +68,11 @@ def ppo(
     close = verify_series(close, max(fast, slow, signal))
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     # The options the chosen MA reads go to its fast and slow MA, as in bbands;
     # ppo accepted and ignored them (#340). The signal line stays TA-Lib's EMA.
     ma_kwargs = {key: kwargs[key] for key in _MA_OPTIONS.get(mamode, ()) if key in kwargs}
     result = _ppo_compute(close, fast, slow, signal, scalar, mamode, talib, ma_kwargs)
-    if result is None:
-        return None
     ppo_s, histogram, signalma = result
 
     # Offset

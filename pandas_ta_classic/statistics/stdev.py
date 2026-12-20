@@ -28,9 +28,6 @@ def stdev(
     close = verify_series(close, max(length, min_periods))
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     # TA-Lib cannot express a non-default ddof; run natively instead of ignoring it
     if Imports["talib"] and talib and ddof == 0 and min_periods == length:
@@ -39,8 +36,6 @@ def stdev(
         stdev = STDDEV(close, length)
     else:
         _variance = variance(close=close, length=length, ddof=ddof, min_periods=min_periods, talib=False)
-        if _variance is None:
-            return None
         stdev = _variance.apply(np.sqrt)
 
     # Offset

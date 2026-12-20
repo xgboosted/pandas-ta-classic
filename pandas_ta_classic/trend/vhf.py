@@ -28,9 +28,6 @@ def vhf(
     drift = get_drift(drift)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     hcp = close.rolling(length).max()
     lcp = close.rolling(length).min()

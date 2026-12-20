@@ -37,9 +37,6 @@ def dx(
     drift = get_drift(drift)
     offset = get_offset(offset)
 
-    if high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     # TA-Lib cannot express a non-default drift, mamode, scalar; run natively instead of ignoring it
     if Imports["talib"] and talib and scalar == 100 and mamode == "rma" and drift == 1 and length > 1:
@@ -61,9 +58,6 @@ def dx(
         else:
             dmp = ma(mamode, pos, length=length)
             dmn = ma(mamode, neg, length=length)
-
-        if dmp is None or dmn is None:
-            return None
 
         # No directional movement in either direction reads 0.0, as in TA-Lib's DX.
         dm_sum = dmp + dmn

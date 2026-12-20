@@ -112,9 +112,6 @@ def linreg(
     slope = kwargs.pop("slope")
     tsf = kwargs.pop("tsf")
 
-    if close is None:
-        return None
-
     # TA-Lib dispatch (not available for `r` or angle-in-radians).
     _use_talib = Imports["talib"] and talib and not r and not (angle and not degrees)
     if _use_talib:

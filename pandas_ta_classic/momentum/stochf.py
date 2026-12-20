@@ -35,8 +35,6 @@ def _stochf_native(high, low, close, fastk, fastd, mamode):
     window_range = highest_high - lowest_low
     fastk_ = (100 * (close - lowest_low) / window_range).mask(window_range == 0, 0.0)
     fastd_ = _on_valid_rows(fastk_, lambda s: ma(mamode, s, length=fastd))
-    if fastd_ is None:
-        return None
     return fastk_, fastd_
 
 
@@ -61,9 +59,6 @@ def stochf(
     offset = get_offset(offset)
     _ma_windows(mamode, fastd=fastd)
 
-    if high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     # TA-Lib cannot express a non-default mamode; run natively instead of ignoring it
     if Imports["talib"] and talib and mamode == "sma":
@@ -72,8 +67,6 @@ def stochf(
         fastk_, fastd_ = TASTOCHF(high, low, close, fastk, fastd)
     else:
         result = _stochf_native(high, low, close, fastk, fastd, mamode)
-        if result is None:
-            return None
         fastk_, fastd_ = result
 
     # Offset

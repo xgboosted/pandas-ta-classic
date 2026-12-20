@@ -37,9 +37,6 @@ def kst(
     close = verify_series(close, _length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     rocma1 = roc(close, roc1).rolling(sma1).mean()
     rocma2 = roc(close, roc2).rolling(sma2).mean()

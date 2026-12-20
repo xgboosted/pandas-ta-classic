@@ -18,8 +18,6 @@ def rolling_sum(
     """Rolling Summation over *length* periods (TA-Lib: SUM)."""
     close = verify_series(close, length)
     offset = get_offset(offset)
-    if close is None:
-        return None
     if Imports["talib"] and talib and length > 1:
         from talib import SUM
 

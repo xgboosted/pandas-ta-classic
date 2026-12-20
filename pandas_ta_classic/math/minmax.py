@@ -16,8 +16,6 @@ def minmax(
     """Rolling Min and Max over *length* periods (TA-Lib: MINMAX)."""
     close = verify_series(close, length)
     offset = get_offset(offset)
-    if close is None:
-        return None
     mn = close.rolling(length).min()
     mx = close.rolling(length).max()
     mn, mx = apply_offset([mn, mx], offset)

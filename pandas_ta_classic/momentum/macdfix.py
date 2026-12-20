@@ -25,9 +25,6 @@ def macdfix(
     close = verify_series(close, 26 + signal)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # The offset and the fill are applied once, below, to whichever branch ran.
     # macd() would otherwise apply them a second time on the native path.
     fill_kwargs = {key: kwargs.pop(key) for key in ("fillna", "fill_method") if key in kwargs}
@@ -51,8 +48,6 @@ def macdfix(
         result = DataFrame(data, index=close.index)
     else:
         result = macd(close, fast=12, slow=26, signal=signal, talib=False, **kwargs)
-        if result is None:
-            return None
 
         # Rename columns to MACDFIX convention
         cols = result.columns.tolist()

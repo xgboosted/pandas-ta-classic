@@ -29,9 +29,6 @@ def beta(
     benchmark = verify_series(benchmark, max(length, min_periods))
     offset = get_offset(offset)
 
-    if close is None or benchmark is None:
-        return None
-
     # Calculate Result
     # Beta uses returns (pct_change), not raw prices.
     # Standard financial beta = Cov(close_ret, bench_ret) / Var(bench_ret)

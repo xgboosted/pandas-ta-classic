@@ -26,9 +26,6 @@ def swma(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     triangle = symmetric_triangle(length, weighted=True)
     swma = close.rolling(length, min_periods=length).apply(weights(triangle), raw=True)

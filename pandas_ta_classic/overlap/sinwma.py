@@ -20,9 +20,6 @@ def sinwma(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     sines = np.array([np.sin((i + 1) * np.pi / (length + 1)) for i in range(length)])
     w = sines / sines.sum()

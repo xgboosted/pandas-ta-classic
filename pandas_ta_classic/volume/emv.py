@@ -35,9 +35,6 @@ def emv(
     drift = get_drift(drift)
     offset = get_offset(offset)
 
-    if high is None or low is None or volume is None:
-        return None
-
     # divisor=10000 matches tulipy's EMV scaling convention
     divisor = kwargs.pop("divisor")
     # The range is a numerator factor -- EMV reduces to

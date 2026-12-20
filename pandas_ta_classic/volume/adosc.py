@@ -50,9 +50,6 @@ def adosc(
     volume = verify_series(volume, _length)
     offset = get_offset(offset)
 
-    if high is None or low is None or close is None or volume is None:
-        return None
-
     # Calculate Result
     if Imports["talib"] and talib and open_ is None and fast > 1:
         from talib import ADOSC

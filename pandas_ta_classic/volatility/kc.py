@@ -34,9 +34,6 @@ def kc(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     use_tr = kwargs.pop("tr")
     # The band is a smoothed range, added to and subtracted from the basis and
@@ -48,11 +45,7 @@ def kc(
     # go to both MAs, as in bbands; kc accepted and ignored them (#340).
     ma_kwargs = {key: kwargs[key] for key in _MA_OPTIONS.get(mamode, ()) if key in kwargs}
     basis = ma(mamode, close, length=length, **ma_kwargs)
-    if basis is None:
-        return None
     band = ma(mamode, range_, length=length, **ma_kwargs)
-    if band is None:
-        return None
 
     lower = basis - scalar * band
     upper = basis + scalar * band

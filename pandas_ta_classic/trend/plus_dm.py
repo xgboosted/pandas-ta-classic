@@ -35,9 +35,6 @@ def plus_dm(
     drift = get_drift(drift)
     offset = get_offset(offset)
 
-    if high is None or low is None:
-        return None
-
     # TA-Lib cannot express a non-default drift; run natively instead of ignoring it
     if Imports["talib"] and talib and drift == 1:
         from talib import PLUS_DM as _PLUS_DM

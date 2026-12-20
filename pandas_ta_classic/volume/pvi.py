@@ -31,9 +31,6 @@ def pvi(
     volume = verify_series(volume, length)
     offset = get_offset(offset)
 
-    if close is None or volume is None:
-        return None
-
     # Calculate Result
     signed_volume = signed_series(volume, 1)
     # where(), not signed_volume[signed_volume > 0]: see the note in nvi.py --

@@ -53,9 +53,6 @@ def crsi(
     close = verify_series(close, max(length, streak, rank) + 1)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     if Imports["talib"] and talib:
         from talib import CRSI
@@ -65,11 +62,7 @@ def crsi(
         price_rsi = rsi(close, length)
         streak_rsi = rsi(Series(_streak(close.to_numpy(dtype=float)), index=close.index), streak)
         change = roc(close, 1)
-        if price_rsi is None or streak_rsi is None or change is None:
-            return None
         change_rank = percentrank(change, rank)
-        if change_rank is None:
-            return None
         crsi = (price_rsi + streak_rsi + change_rank) / 3.0
 
     # Offset

@@ -24,13 +24,8 @@ def bias(
     # The fill applies to the result only: forwarded, it filled the inner warm-up and changed real values
     fill_kwargs = {key: kwargs.pop(key) for key in ("fillna", "fill_method") if key in kwargs}
 
-    if close is None:
-        return None
-
     # Calculate Result
     bma = ma(mamode, close, length=length, **kwargs)
-    if bma is None:
-        return None
     bias = (close / bma) - 1
 
     # Offset

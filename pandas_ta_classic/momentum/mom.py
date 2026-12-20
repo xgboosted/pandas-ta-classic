@@ -21,9 +21,6 @@ def mom(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     if Imports["talib"] and talib:
         from talib import MOM

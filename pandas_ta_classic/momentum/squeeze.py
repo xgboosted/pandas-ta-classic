@@ -130,9 +130,6 @@ def squeeze(
     close = verify_series(close, _length)
     offset = get_offset(offset)
 
-    if high is None or low is None or close is None:
-        return None
-
     use_tr = _squeeze_use_tr(use_tr, kwargs, "squeeze")
     asint = kwargs.pop("asint")
     detailed = kwargs.pop("detailed")
@@ -144,17 +141,12 @@ def squeeze(
         warnings.filterwarnings("ignore", message=r"bbands\(\) reads NaN", category=UserWarning)
         bbd = bbands(close, length=bb_length, std=bb_std, mamode=mamode)
     kch = kc(high, low, close, length=kc_length, scalar=kc_scalar, mamode=mamode, tr=use_tr)
-    if bbd is None or kch is None:
-        return None
 
     # Simplify KC and BBAND column names for dynamic access
     bbd.columns = _squeeze_simplify_columns(bbd)
     kch.columns = _squeeze_simplify_columns(kch)
 
     squeeze = _squeeze_momentum(close, high, low, kch.b, mom_length, mom_smooth, kc_length, mamode, lazybear)
-
-    if squeeze is None:
-        return None
 
     # Classify Squeezes
     squeeze_on = (bbd.l > kch.l) & (bbd.u < kch.u)

@@ -11,8 +11,6 @@ from pandas_ta_classic.utils._core import nan_on_short_input
 def exp(close: Series, offset: int | None = None, **kwargs: Any) -> Series | None:
     """Vector Arithmetic Exp (TA-Lib: EXP)."""
     close = verify_series(close)
-    if close is None:
-        return None
     offset = get_offset(offset)
     result = close.apply(np.exp)
     result = apply_offset(result, offset)

@@ -47,9 +47,6 @@ def si(
     close = verify_series(close, 2)
     offset = get_offset(offset)
 
-    if open_ is None or high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     if Imports["talib"] and talib:
         from talib import SI

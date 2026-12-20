@@ -39,9 +39,6 @@ def natr(
     drift = get_drift(drift)
     offset = get_offset(offset)
 
-    if high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     # TA-Lib cannot express a non-default drift, mamode, scalar; run natively instead of ignoring it
     if Imports["talib"] and talib and scalar == 100 and mamode == "rma" and drift == 1:
@@ -59,8 +56,6 @@ def natr(
             talib=False,
             drift=drift,
         )
-        if _atr is None:
-            return None
         natr *= _atr
 
     # Offset

@@ -24,9 +24,6 @@ def wad(
     close = verify_series(close)
     offset = get_offset(offset)
 
-    if high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     prev_close = close.shift(1)
 

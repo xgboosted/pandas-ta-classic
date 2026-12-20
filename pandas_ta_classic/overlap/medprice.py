@@ -27,9 +27,6 @@ def medprice(
     low = verify_series(low)
     offset = get_offset(offset)
 
-    if high is None or low is None:
-        return None
-
     if Imports["talib"] and talib:
         from talib import MEDPRICE
 

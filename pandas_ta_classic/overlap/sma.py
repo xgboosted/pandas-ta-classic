@@ -22,9 +22,6 @@ def sma(
     close = verify_series(close, max(length, min_periods))
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     if Imports["talib"] and talib and min_periods == length:
         from talib import SMA

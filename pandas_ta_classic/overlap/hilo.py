@@ -55,16 +55,9 @@ def hilo(
     close = verify_series(close, _length)
     offset = get_offset(offset)
 
-    if high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     high_ma = ma(mamode, high, length=high_length)
-    if high_ma is None:
-        return None
     low_ma = ma(mamode, low, length=low_length)
-    if low_ma is None:
-        return None
 
     hilo_arr, long_arr, short_arr = _hilo_loop(close.to_numpy(dtype=float), high_ma.to_numpy(dtype=float), low_ma.to_numpy(dtype=float))
     hilo = Series(hilo_arr, index=close.index)

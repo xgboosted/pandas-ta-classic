@@ -22,9 +22,6 @@ def percentrank(
     close = verify_series(close, length + 1)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     if Imports["talib"] and talib:
         from talib import PERCENTRANK

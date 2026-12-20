@@ -63,9 +63,6 @@ def variance(
     close = verify_series(close, max(length, min_periods))
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     # TA-Lib cannot express a non-default ddof; run natively instead of ignoring it
     if Imports["talib"] and talib and ddof == 0 and min_periods == length:

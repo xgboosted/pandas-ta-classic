@@ -26,9 +26,6 @@ def fwma(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     fibs = fibonacci(n=length, weighted=True)
     if not asc:

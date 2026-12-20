@@ -30,9 +30,6 @@ def decreasing(
     drift = get_drift(drift)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     close_ = (1 - 0.01 * percent) * close if percent else close
     if strict:

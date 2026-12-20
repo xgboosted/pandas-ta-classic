@@ -22,15 +22,9 @@ def vosc(
     volume = verify_series(volume, slow)
     offset = get_offset(offset)
 
-    if volume is None:
-        return None
-
     # Calculate Result
     fast_sma = sma(volume, length=fast)
     slow_sma = sma(volume, length=slow)
-
-    if fast_sma is None or slow_sma is None:
-        return None
 
     vosc_ = 100 * (fast_sma - slow_sma) / slow_sma
 

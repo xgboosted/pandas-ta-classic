@@ -23,9 +23,6 @@ def trima(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     if Imports["talib"] and talib:
         from talib import TRIMA
@@ -39,11 +36,7 @@ def trima(
         len1 = length // 2 + 1
         len2 = (length + 1) // 2
         sma1 = sma(close, length=len1, talib=False)
-        if sma1 is None:
-            return None
         trima = sma(sma1, length=len2, talib=False)
-        if trima is None:
-            return None
 
     # Offset
     trima = apply_offset(trima, offset)

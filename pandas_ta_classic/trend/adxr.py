@@ -32,9 +32,6 @@ def adxr(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     # TA-Lib cannot express a non-default drift, mamode, scalar; run natively instead of ignoring it
     if Imports["talib"] and talib and scalar == 100 and mamode == "rma" and drift == 1 and lensig == length and length > 1:
@@ -55,8 +52,6 @@ def adxr(
             talib=False,
             drift=drift,
         )
-        if adx_df is None:
-            return None
 
         adx_series = adx_df.iloc[:, 0]
         dmp = adx_df.iloc[:, 1]

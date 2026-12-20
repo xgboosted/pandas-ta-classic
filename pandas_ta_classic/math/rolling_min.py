@@ -18,8 +18,6 @@ def rolling_min(
     """Rolling Minimum over *length* periods (TA-Lib: MIN)."""
     close = verify_series(close, length)
     offset = get_offset(offset)
-    if close is None:
-        return None
     if Imports["talib"] and talib and length > 1:
         from talib import MIN
 

@@ -23,9 +23,6 @@ def edecay(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     factor = 1.0 - 1.0 / length
     arr = close.to_numpy(float)
     result = arr.copy()

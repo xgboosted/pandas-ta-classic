@@ -37,8 +37,6 @@ def td_seq(
     """Indicator: Tom Demark Sequential (TD_SEQ)"""
     # Validate arguments
     close = verify_series(close)
-    if close is None:
-        return None
     offset = get_offset(offset)
     show_all = kwargs.pop("show_all")
 

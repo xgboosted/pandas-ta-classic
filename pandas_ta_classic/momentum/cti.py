@@ -19,12 +19,7 @@ def cti(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     cti = linreg(close, length=length, r=True)
-    if cti is None:
-        return None
 
     # Offset
     cti = apply_offset(cti, offset)

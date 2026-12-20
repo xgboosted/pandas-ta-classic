@@ -21,9 +21,6 @@ def rma(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result — SMA-seeded Wilder smoothing (matches TA-Lib)
     close = close.copy()
     missing = close.isna()

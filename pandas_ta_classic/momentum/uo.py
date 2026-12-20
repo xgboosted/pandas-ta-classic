@@ -85,9 +85,6 @@ def uo(
     drift = get_drift(drift)
     offset = get_offset(offset)
 
-    if high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     # TA-Lib cannot express a non-default drift, fast_w, medium_w, slow_w; run natively instead of ignoring it
     if Imports["talib"] and talib and fast_w == 4.0 and medium_w == 2.0 and slow_w == 1.0 and drift == 1:

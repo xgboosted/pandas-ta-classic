@@ -34,9 +34,6 @@ def ichimoku(
     if not _bool_param(kwargs.get("lookahead"), True, "lookahead"):
         include_chikou = False
 
-    if high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     tenkan_sen = midprice(high=high, low=low, length=tenkan)
     kijun_sen = midprice(high=high, low=low, length=kijun)

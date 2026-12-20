@@ -22,9 +22,6 @@ def er(
     offset = get_offset(offset)
     drift = get_drift(drift)
 
-    if close is None:
-        return None
-
     # Calculate Result
     abs_diff = close.diff(length).abs()
     abs_volatility = close.diff(drift).abs()

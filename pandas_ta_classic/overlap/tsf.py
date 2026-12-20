@@ -21,9 +21,6 @@ def tsf(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result — linreg handles talib/native TSF path
     result = linreg(close, length=length, talib=talib, tsf=True)
 

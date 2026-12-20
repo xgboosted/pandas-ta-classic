@@ -181,9 +181,6 @@ def sarext(
     max_af_short = accelerationmaxshort
     offset = get_offset(offset)
 
-    if high is None or low is None:
-        return None
-
     # Calculate Result
     if Imports["talib"] and talib:
         from talib import SAREXT as TASAREXT

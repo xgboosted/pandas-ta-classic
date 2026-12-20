@@ -25,9 +25,6 @@ def midprice(
     low = verify_series(low, _length)
     offset = get_offset(offset)
 
-    if high is None or low is None:
-        return None
-
     # Calculate Result
     if Imports["talib"] and talib and length > 1:
         from talib import MIDPRICE

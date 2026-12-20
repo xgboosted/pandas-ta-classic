@@ -24,15 +24,9 @@ def trixh(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     # Calculate TRIX (returns DataFrame with TRIX and signal)
     trix_df = trix(close, length=length, signal=signal, scalar=scalar, drift=drift)
-
-    if trix_df is None:
-        return None
 
     # Extract TRIX line and signal
     trix_col = f"TRIX_{length}_{signal}"

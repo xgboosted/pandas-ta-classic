@@ -32,9 +32,6 @@ def skew(
     close = verify_series(close, max(length, min_periods))
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Pure numpy rolling skewness (adjusted Fisher-Pearson) for cross-version
     # determinism.
     m2, m3 = np_rolling_moments(close.values, length, 2, 3, min_periods=min_periods)

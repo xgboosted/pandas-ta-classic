@@ -21,9 +21,6 @@ def rainbow(
     close = verify_series(close, length * num_ribbons)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     # Create rainbow of SMAs
     # Each SMA is calculated on the previous SMA

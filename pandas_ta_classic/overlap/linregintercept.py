@@ -24,9 +24,6 @@ def linregintercept(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Only the fill reaches linreg(): its mode flags (slope, intercept, angle, ...)
     # would otherwise change which line this function returns.
     fill_kwargs = {key: kwargs[key] for key in ("fillna", "fill_method") if key in kwargs}

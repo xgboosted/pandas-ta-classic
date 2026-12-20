@@ -27,9 +27,6 @@ def willr(
     close = verify_series(close, _length)
     offset = get_offset(offset)
 
-    if high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     if Imports["talib"] and talib and min_periods == length and length > 1:
         from talib import WILLR

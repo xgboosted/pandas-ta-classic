@@ -23,9 +23,6 @@ def wma(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     if Imports["talib"] and talib and asc:  # TA-Lib WMA has no descending weights
         from talib import WMA

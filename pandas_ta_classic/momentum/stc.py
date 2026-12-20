@@ -84,8 +84,6 @@ def _stc_compute_xmacd(close, fast, slow, _length, ma1, ma2, osc):
     if isinstance(osc, Series):
         _same_index("osc", osc)
         osc = verify_series(osc, _length)
-        if osc is None:
-            return None
         return osc
 
     # ma1 and ma2 are only meaningful together; one without the other used to
@@ -99,8 +97,6 @@ def _stc_compute_xmacd(close, fast, slow, _length, ma1, ma2, osc):
         _same_index("ma2", ma2)
         ma1 = verify_series(ma1, _length)
         ma2 = verify_series(ma2, _length)
-        if ma1 is None or ma2 is None:
-            return None
         return ma1 - ma2
 
     # Traditional / full mode
@@ -126,9 +122,6 @@ def stc(
     close = verify_series(close, _length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # kwargs allows for three more series (ma1, ma2 and osc) which can be passed
     # here ma1 and ma2 input negate internal ema calculations, osc substitutes
     # both ma's.
@@ -137,8 +130,6 @@ def stc(
     osc = kwargs.pop("osc", False)
 
     xmacd = _stc_compute_xmacd(close, fast, slow, _length, ma1, ma2, osc)
-    if xmacd is None:
-        return None
     pff, pf = schaff_tc(close, xmacd, tclength, factor)
 
     # Resulting Series

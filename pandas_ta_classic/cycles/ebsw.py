@@ -72,9 +72,6 @@ def ebsw(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     result = _ebsw_nb(close.to_numpy(dtype=float), length, bars)
     ebsw = Series(result, index=close.index)
 

@@ -32,9 +32,6 @@ def bop(
     close = verify_series(close)
     offset = get_offset(offset)
 
-    if open_ is None or high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     # TA-Lib cannot express a non-default scalar; run natively instead of ignoring it
     if Imports["talib"] and talib and scalar == 1:

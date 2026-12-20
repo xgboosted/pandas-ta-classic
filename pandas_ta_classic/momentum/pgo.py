@@ -26,13 +26,8 @@ def pgo(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     _atr = atr(high, low, close, length)
-    if _atr is None:
-        return None
     pgo = close - sma(close, length)
     # A window with no true range divides 0/0: the close never moved, so it sits
     # on its own average. It reads 0.0, the convention TA-Lib applies for a

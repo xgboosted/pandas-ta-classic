@@ -49,9 +49,6 @@ def fisher(
     low = verify_series(low, _length)
     offset = get_offset(offset)
 
-    if high is None or low is None:
-        return None
-
     # Calculate Result
     hl2_ = hl2(high, low)
     highest_hl2 = hl2_.rolling(length).max()

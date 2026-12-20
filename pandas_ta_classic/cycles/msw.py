@@ -26,9 +26,6 @@ def msw(
     close = verify_series(close, period + 1)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Tulipy passthrough, opt-in: tulipy truncates pi to 3.1415926, so its values differ from
     # the exact formula by up to 3e-4. It used to be the default whenever tulipy was installed,
     # which made the result depend on the environment.

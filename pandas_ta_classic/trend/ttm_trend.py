@@ -24,9 +24,6 @@ def ttm_trend(
     close = verify_series(close, length + 1)
     offset = get_offset(offset)
 
-    if high is None or low is None or close is None:
-        return None
-
     # Calculate Result: close against the average HL2 of the previous `length`
     # bars (the current bar is not part of the average, as in the source).
     trend_avg = hl2(high, low).shift(1).rolling(length).mean()

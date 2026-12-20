@@ -22,9 +22,6 @@ def rocr100(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     if Imports["talib"] and talib:
         from talib import ROCR100 as TAROCR100

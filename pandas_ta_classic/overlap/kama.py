@@ -55,9 +55,6 @@ def kama(
     drift = get_drift(drift)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     # TA-Lib cannot express a non-default drift; run natively instead of ignoring it
     if Imports["talib"] and talib and fast == 2 and slow == 30 and drift == 1:

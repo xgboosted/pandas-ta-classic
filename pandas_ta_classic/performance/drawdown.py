@@ -13,8 +13,6 @@ def drawdown(close: Series, offset: int | None = None, **kwargs: Any) -> DataFra
     """Indicator: Drawdown (DD)"""
     # Validate Arguments
     close = verify_series(close)
-    if close is None:
-        return None
     offset = get_offset(offset)
 
     # Calculate Result

@@ -32,9 +32,6 @@ def massi(
     # The fill applies to the result only: forwarded, it filled the inner warm-up and changed real values
     fill_kwargs = {key: kwargs.pop(key) for key in ("fillna", "fill_method") if key in kwargs}
 
-    if high is None or low is None:
-        return None
-
     # Calculate Result
     # An epsilon range made both EMAs epsilon and their ratio exactly 1, so a
     # window with no range at all summed to `slow` -- 25 by default, an entirely
@@ -46,8 +43,6 @@ def massi(
     high_low_range = high - low
     hl_ema1 = ema(close=high_low_range, length=fast, **kwargs)
     hl_ema2 = ema(close=hl_ema1, length=fast, **kwargs)
-    if hl_ema1 is None or hl_ema2 is None:
-        return None
 
     hl_ratio = (hl_ema1 / hl_ema2.where(hl_ema2 != 0)).mask(hl_ema2 == 0, 0.0)
     massi = hl_ratio.rolling(slow, min_periods=slow).sum()

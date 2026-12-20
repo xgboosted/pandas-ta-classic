@@ -23,9 +23,6 @@ def vwma(
     volume = verify_series(volume, length)
     offset = get_offset(offset)
 
-    if close is None or volume is None:
-        return None
-
     # Calculate Result
     pv = close * volume
     vwma = sma(close=pv, length=length) / sma(close=volume, length=length)

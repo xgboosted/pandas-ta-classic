@@ -23,9 +23,6 @@ def entropy(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Pure numpy for cross-version determinism.
     # Each window's probabilities share the same denominator (the window sum),
     # so they form a valid distribution and the result is proper Shannon entropy.

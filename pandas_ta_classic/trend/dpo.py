@@ -23,14 +23,9 @@ def dpo(
     if not _bool_param(kwargs.get("lookahead"), True, "lookahead"):
         centered = False
 
-    if close is None:
-        return None
-
     # Calculate Result
     t = int(0.5 * length) + 1
     ma = sma(close, length)
-    if ma is None:
-        return None
 
     # The price t bars ago less the SMA, as in TA-Lib's DPO; the centered line
     # is the same line moved back t bars. The causal form used to be

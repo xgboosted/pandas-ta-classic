@@ -22,20 +22,13 @@ def hma(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     half_length = int(length / 2)
     sqrt_length = int(np.sqrt(length))
 
     wmaf = wma(close=close, length=half_length)
     wmas = wma(close=close, length=length)
-    if wmaf is None or wmas is None:
-        return None
     hma = wma(close=2 * wmaf - wmas, length=sqrt_length)
-    if hma is None:
-        return None
 
     # Offset
     hma = apply_offset(hma, offset)

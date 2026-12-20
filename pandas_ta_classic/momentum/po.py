@@ -21,14 +21,9 @@ def po(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     # Linear regression
     lr = linreg(close, length=length)
-    if lr is None:
-        return None
 
     # Projection oscillator as percentage (protect against lr=0)
     po = 100 * (close - lr) / lr.replace(0, float("nan"))

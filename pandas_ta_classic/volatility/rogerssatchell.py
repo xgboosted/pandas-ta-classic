@@ -31,9 +31,6 @@ def rogerssatchell(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if open_ is None or high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     if Imports["talib"] and talib:
         from talib import ROGERSSATCHELL
@@ -43,8 +40,6 @@ def rogerssatchell(
         log_hc, log_ho = np.log(high / close), np.log(high / open_)
         log_lc, log_lo = np.log(low / close), np.log(low / open_)
         variance = sma(log_hc * log_ho + log_lc * log_lo, length)
-        if variance is None:
-            return None
         rs = np.sqrt(variance * annualization)
 
     # Offset

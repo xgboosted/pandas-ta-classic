@@ -22,9 +22,6 @@ def midpoint(
     close = verify_series(close, max(length, min_periods))
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     if Imports["talib"] and talib and length > 1:
         from talib import MIDPOINT

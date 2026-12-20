@@ -11,8 +11,6 @@ from pandas_ta_classic.utils._core import nan_on_short_input
 def npabs(close: Series, offset: int | None = None, **kwargs: Any) -> Series | None:
     """Vector Absolute Value (tulipy: ABS)."""
     close = verify_series(close)
-    if close is None:
-        return None
     offset = get_offset(offset)
     result = close.apply(np.abs)
     result = apply_offset(result, offset)

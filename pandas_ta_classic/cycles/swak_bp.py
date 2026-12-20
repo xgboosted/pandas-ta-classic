@@ -45,9 +45,6 @@ def swak_bp(
     close = verify_series(close)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     # TA-Lib takes a length up to 2000; a longer one computes natively.
     if Imports["talib"] and talib and length <= 2000:

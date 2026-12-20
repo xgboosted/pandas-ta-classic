@@ -33,9 +33,6 @@ def apo(
     _ma_windows(mamode, fast=fast)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     # TA-Lib has no hma, rma, zlma, ..., nor an option the chosen MA reads (ema's
     # adjust, ...); run natively instead of failing in tal_ma() or ignoring it
@@ -46,11 +43,7 @@ def apo(
         apo = APO(close, fast, slow, tal_ma(mamode))
     else:
         fastma = ma(mamode, close, length=fast, **ma_kwargs)
-        if fastma is None:
-            return None
         slowma = ma(mamode, close, length=slow, **ma_kwargs)
-        if slowma is None:
-            return None
         apo = fastma - slowma
 
     # Offset

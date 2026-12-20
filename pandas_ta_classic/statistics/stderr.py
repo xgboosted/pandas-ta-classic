@@ -22,9 +22,6 @@ def stderr(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     stderr_ = close.rolling(length).std(ddof=ddof) / np.sqrt(length)
 

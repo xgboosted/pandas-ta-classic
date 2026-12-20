@@ -36,9 +36,6 @@ def eom(
     drift = get_drift(drift)
     offset = get_offset(offset)
 
-    if high is None or low is None or close is None or volume is None:
-        return None
-
     # Calculate Result
     # The range is a numerator factor, as in emv(): a bar that traded at one
     # price moved nothing and reads 0.0 outright, which is the value rather

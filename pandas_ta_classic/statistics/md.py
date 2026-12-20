@@ -23,14 +23,9 @@ def md(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Only the fill reaches mad(): its min_periods option is not part of md's API.
     fill_kwargs = {key: kwargs[key] for key in ("fillna", "fill_method") if key in kwargs}
     result = mad(close, length=length, offset=offset, **fill_kwargs)
-    if result is None:
-        return None
 
     result.name = f"MD_{length}"
     result.category = "statistics"

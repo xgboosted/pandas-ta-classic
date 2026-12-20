@@ -40,21 +40,12 @@ def kvo(
     volume = verify_series(volume, _length)
     offset = get_offset(offset)
 
-    if high is None or low is None or close is None or volume is None:
-        return None
-
     # Calculate Result
     signed_volume = volume * signed_series(hlc3(high, low, close))
     _kvo_fast = _on_valid_rows(signed_volume, lambda s: ma(mamode, s, length=fast))
-    if _kvo_fast is None:
-        return None
     _kvo_slow = _on_valid_rows(signed_volume, lambda s: ma(mamode, s, length=slow))
-    if _kvo_slow is None:
-        return None
     kvo = _kvo_fast - _kvo_slow
     kvo_signal = _on_valid_rows(kvo, lambda s: ma(mamode, s, length=signal))
-    if kvo_signal is None:
-        return None
 
     # Offset
     kvo, kvo_signal = apply_offset([kvo, kvo_signal], offset)

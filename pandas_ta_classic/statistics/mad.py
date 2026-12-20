@@ -21,9 +21,6 @@ def mad(
     close = verify_series(close, max(length, min_periods))
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Pure numpy for cross-version determinism.
     values = close.values.astype(np.float64)
     n = len(values)

@@ -59,9 +59,6 @@ def stoch_mi(
     close = verify_series(close, _length)
     offset = get_offset(offset)
 
-    if high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     if Imports["talib"] and talib:
         from talib import SMI

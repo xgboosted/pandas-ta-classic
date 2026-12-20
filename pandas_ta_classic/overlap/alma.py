@@ -22,9 +22,6 @@ def alma(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Pre-Calculations
     m = distribution_offset * (length - 1)
     s = length / sigma

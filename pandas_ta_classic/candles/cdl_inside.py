@@ -26,9 +26,6 @@ def cdl_inside(
     close = verify_series(close)
     offset = get_offset(offset)
 
-    if open_ is None or high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     # Compare with the previous finite bar, as if NaN rows were dropped, so the
     # bar after a resample() gap is still classified.

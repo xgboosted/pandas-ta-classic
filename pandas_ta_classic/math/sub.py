@@ -16,8 +16,6 @@ def sub(
     """Element-wise subtraction of two Series (TA-Lib: SUB)."""
     series_a = verify_series(series_a)
     series_b = verify_series(series_b)
-    if series_a is None or series_b is None:
-        return None
     offset = get_offset(offset)
     result = series_a - series_b
     result = apply_offset(result, offset)

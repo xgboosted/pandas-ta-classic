@@ -25,9 +25,6 @@ def vwmacd(
     volume = verify_series(volume, max(fast, slow, signal))
     offset = get_offset(offset)
 
-    if close is None or volume is None:
-        return None
-
     # Calculate Result
     # Volume weighted moving averages
     fast_vwma = vwma(close, volume, length=fast)

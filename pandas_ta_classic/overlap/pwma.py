@@ -25,9 +25,6 @@ def pwma(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     triangle = pascals_triangle(n=length - 1, weighted=True)
     pwma = _sliding_weighted_ma(close, length, triangle)

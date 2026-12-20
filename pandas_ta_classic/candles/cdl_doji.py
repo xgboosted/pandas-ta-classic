@@ -36,9 +36,6 @@ def cdl_doji(
     offset = get_offset(offset)
     naive = kwargs.pop("naive")
 
-    if open_ is None or high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     # TA-Lib's CDLDOJI: the body is compared with ``factor`` percent of the mean
     # high-low range of the *previous* ``length`` bars, using TA-Lib's

@@ -45,9 +45,6 @@ def macdext(
     close = verify_series(close, slow + signal)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     if Imports["talib"] and talib and fast > 1:
         from talib import MACDEXT as _MACDEXT

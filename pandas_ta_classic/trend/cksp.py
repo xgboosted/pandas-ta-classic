@@ -30,16 +30,12 @@ def cksp(
     high = verify_series(high, _length)
     low = verify_series(low, _length)
     close = verify_series(close, _length)
-    if high is None or low is None or close is None:
-        return None
 
     offset = get_offset(offset)
     mamode = "rma" if tvmode is True else "sma"
 
     # Calculate Result
     atr_ = atr(high=high, low=low, close=close, length=p, mamode=mamode)
-    if atr_ is None:
-        return None
 
     long_stop_ = high.rolling(p).max() - x * atr_
     long_stop = long_stop_.rolling(q).max()

@@ -77,9 +77,6 @@ def macd(
     close = verify_series(close, max(fast, slow, signal))
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     as_mode = kwargs.pop("asmode")
 
     # Calculate Result
@@ -107,8 +104,6 @@ def macd(
     if as_mode:
         macd = macd - signalma
         signalma = _on_valid_rows(macd, lambda s: ema(close=s, length=signal))
-        if signalma is None:
-            return None
         histogram = macd - signalma
 
     # Name them here: the signals below take their column names from these, and

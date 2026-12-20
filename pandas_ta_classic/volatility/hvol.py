@@ -23,9 +23,6 @@ def hvol(
     close = verify_series(close, length + 1)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     log_returns = np.log(close / close.shift(1))
     hvol_ = 100 * log_returns.rolling(length).std(ddof=1) * np.sqrt(annualization)

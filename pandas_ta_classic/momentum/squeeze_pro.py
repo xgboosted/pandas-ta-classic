@@ -44,8 +44,6 @@ def squeeze_pro(
             "squeeze_pro() needs kc_scalar_wide > kc_scalar_normal > kc_scalar_narrow, "
             f"got {kc_scalar_wide}, {kc_scalar_normal}, {kc_scalar_narrow}"
         )
-    if high is None or low is None or close is None:
-        return None
 
     use_tr = _squeeze_use_tr(use_tr, kwargs, "squeeze_pro")
     asint = kwargs.pop("asint")
@@ -85,8 +83,6 @@ def squeeze_pro(
         mamode=mamode,
         tr=use_tr,
     )
-    if bbd is None or kch_wide is None or kch_normal is None or kch_narrow is None:
-        return None
 
     # Simplify KC and BBAND column names for dynamic access
     bbd.columns = _squeeze_simplify_columns(bbd)

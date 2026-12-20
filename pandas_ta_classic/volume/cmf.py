@@ -33,14 +33,9 @@ def cmf(
     volume = verify_series(volume, _length)
     offset = get_offset(offset)
 
-    if high is None or low is None or close is None or volume is None:
-        return None
-
     # Calculate Result
     if open_ is not None:
         open_ = verify_series(open_)
-        if open_ is None:
-            return None
         ad = close - open_  # AD with Open
     else:
         ad = 2 * close - (high + low)  # AD with High, Low, Close

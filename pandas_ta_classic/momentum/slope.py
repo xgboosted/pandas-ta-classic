@@ -22,9 +22,6 @@ def slope(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     slope = close.diff(length) / length
     if as_angle:

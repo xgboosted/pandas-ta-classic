@@ -33,9 +33,6 @@ def thermo(
     drift = get_drift(drift)
     offset = get_offset(offset)
 
-    if high is None or low is None:
-        return None
-
     # Calculate Result
     thermoL = (low.shift(drift) - low).abs()
     thermoH = (high - high.shift(drift)).abs()
@@ -45,8 +42,6 @@ def thermo(
     thermo.index = high.index
 
     thermo_ma = ma(mamode, thermo, length=length)
-    if thermo_ma is None:
-        return None
 
     # Create signals
     thermo_long = thermo < (thermo_ma * long)

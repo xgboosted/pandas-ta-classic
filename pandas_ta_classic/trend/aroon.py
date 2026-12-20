@@ -26,9 +26,6 @@ def aroon(
     low = verify_series(low, length)
     offset = get_offset(offset)
 
-    if high is None or low is None:
-        return None
-
     # Calculate Result
     # TA-Lib cannot express a non-default scalar; run natively instead of ignoring it
     if Imports["talib"] and talib and scalar == 100 and length > 1:

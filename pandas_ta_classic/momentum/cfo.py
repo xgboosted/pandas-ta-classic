@@ -27,13 +27,8 @@ def cfo(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Finding linear regression of Series
     _linreg = linreg(close, length=length, tsf=True)
-    if _linreg is None:
-        return None
     cfo = scalar * (close - _linreg)
     cfo /= close
 

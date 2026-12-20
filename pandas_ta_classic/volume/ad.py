@@ -32,9 +32,6 @@ def ad(
     volume = verify_series(volume)
     offset = get_offset(offset)
 
-    if high is None or low is None or close is None or volume is None:
-        return None
-
     # Calculate Result
     if Imports["talib"] and talib and open_ is None:
         from talib import AD
@@ -43,8 +40,6 @@ def ad(
     else:
         if open_ is not None:
             open_ = verify_series(open_)
-            if open_ is None:
-                return None
             ad = close - open_  # AD with Open
         else:
             ad = 2 * close - (high + low)  # AD with High, Low, Close

@@ -24,9 +24,6 @@ def adr(
     low = verify_series(low, length)
     offset = get_offset(offset)
 
-    if high is None or low is None:
-        return None
-
     # Calculate Result
     if Imports["talib"] and talib:
         from talib import ADR
@@ -34,8 +31,6 @@ def adr(
         adr = ADR(high, low, length)
     else:
         adr = sma(high - low, length)
-        if adr is None:
-            return None
 
     # Offset
     adr = apply_offset(adr, offset)

@@ -24,13 +24,8 @@ def eri(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     ema_ = ema(close, length)
-    if ema_ is None:
-        return None
     bull = high - ema_
     bear = low - ema_
 

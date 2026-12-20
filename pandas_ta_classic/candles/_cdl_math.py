@@ -225,9 +225,6 @@ def run_pattern(
     low = verify_series(low)
     close = verify_series(close)
 
-    if open_ is None or high is None or low is None or close is None:
-        return None
-
     offset = get_offset(offset)
     scalar = _number(scalar, 100, "scalar")
 

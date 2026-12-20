@@ -18,8 +18,6 @@ def minmaxindex(
     """Window-relative Min and Max indices over *length* periods."""
     close = verify_series(close, length)
     offset = get_offset(offset)
-    if close is None:
-        return None
     mn_idx = _sliding_argextreme(close, length, np.argmin)
     mx_idx = _sliding_argextreme(close, length, np.argmax)
     mn_idx, mx_idx = apply_offset([mn_idx, mx_idx], offset)

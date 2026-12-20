@@ -38,9 +38,6 @@ def lrsi(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     c_arr = close.to_numpy(dtype=float)
     n = len(close)

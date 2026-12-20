@@ -32,9 +32,6 @@ def pdist(
     drift = get_drift(drift)
     offset = get_offset(offset)
 
-    if open_ is None or high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     # Every term is added or subtracted, never divided by, so non_zero_range()
     # could only report distance a bar did not cover: a flat bar came to

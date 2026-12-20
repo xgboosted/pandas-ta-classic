@@ -39,9 +39,6 @@ def swak_butter(
     close = verify_series(close)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     # TA-Lib takes a length up to 10000; a longer one computes natively.
     if Imports["talib"] and talib and length <= 10000:

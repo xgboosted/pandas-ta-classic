@@ -43,9 +43,6 @@ def vfi(
     volume = verify_series(volume, _length)
     offset = get_offset(offset)
 
-    if high is None or low is None or close is None or volume is None:
-        return None
-
     # Calculate Result, as Katsanos and LazyBear define it. The previous version
     # used the close for the typical price, a cutoff of coef * close (a 20 % move
     # at the default coef, so VFI was 0.0 on every SPY_D bar), volume times the
@@ -79,8 +76,6 @@ def vfi(
 
     # Smooth VFI
     vfi = ma(mamode, vfi, length=3)
-    if vfi is None:
-        return None
 
     # Offset
     vfi = apply_offset(vfi, offset)

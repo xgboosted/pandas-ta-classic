@@ -38,9 +38,6 @@ def ha(
     close = verify_series(close)
     offset = get_offset(offset)
 
-    if open_ is None or high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     ha_close = 0.25 * (open_ + high + low + close)
     ha_open = _ha_open(0.5 * (open_.iloc[0] + close.iloc[0]), ha_close.to_numpy(dtype=float))

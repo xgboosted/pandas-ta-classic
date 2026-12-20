@@ -35,9 +35,6 @@ def vortex(
     drift = get_drift(drift)
     offset = get_offset(offset)
 
-    if high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     tr = true_range(high=high, low=low, close=close)
     tr_sum = tr.rolling(length, min_periods=min_periods).sum()

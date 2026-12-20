@@ -77,9 +77,6 @@ def rsx(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     m = close.size
     c_arr = close.to_numpy(dtype=float)

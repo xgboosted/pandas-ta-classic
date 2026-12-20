@@ -20,9 +20,6 @@ def mmar(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     # Create ribbon of EMAs with incremental periods
     step = kwargs.pop("step")
@@ -32,8 +29,6 @@ def mmar(
     for i in range(num_ribbons):
         period = length + (i * step)
         ema_value = ema(close, length=period)
-        if ema_value is None:
-            return None
         ribbons[f"MMAR_{period}"] = ema_value
 
     # Create DataFrame

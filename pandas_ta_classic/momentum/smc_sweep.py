@@ -27,9 +27,6 @@ def smc_sweep(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if open_ is None or high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     swing_low = low.rolling(window=length).min().shift(1)
     swing_high = high.rolling(window=length).max().shift(1)

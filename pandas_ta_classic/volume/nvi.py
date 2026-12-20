@@ -31,9 +31,6 @@ def nvi(
     volume = verify_series(volume, length)
     offset = get_offset(offset)
 
-    if close is None or volume is None:
-        return None
-
     # Calculate Result
     roc_ = roc(close=close, length=length)
     signed_volume = signed_series(volume, 1)

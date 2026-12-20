@@ -23,9 +23,6 @@ def imi(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if open_ is None or close is None:
-        return None
-
     # Calculate Result
     if Imports["talib"] and talib:
         from talib import IMI

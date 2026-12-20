@@ -34,8 +34,6 @@ def vwap(
     anchor = anchor_given.upper()
     offset = get_offset(offset)
 
-    if high is None or low is None or close is None or volume is None:
-        return None
     if not isinstance(close.index, DatetimeIndex):
         # anchoring groups rows by calendar period; without timestamps this used to raise
         # AttributeError: 'RangeIndex' object has no attribute 'to_period'

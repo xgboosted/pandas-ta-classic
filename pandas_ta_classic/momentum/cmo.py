@@ -31,9 +31,6 @@ def cmo(
     drift = get_drift(drift)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     # TA-Lib cannot express a non-default drift, scalar; run natively instead of ignoring it
     if Imports["talib"] and talib and scalar == 100 and drift == 1 and length > 1:
@@ -48,8 +45,6 @@ def cmo(
         if talib:
             pos_ = rma(positive, length)
             neg_ = rma(negative, length)
-            if pos_ is None or neg_ is None:
-                return None
         else:
             pos_ = positive.rolling(length).sum()
             neg_ = negative.rolling(length).sum()

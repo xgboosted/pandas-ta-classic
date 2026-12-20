@@ -36,9 +36,6 @@ def stoch(
     close = verify_series(close, _length)
     offset = get_offset(offset)
 
-    if high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     # TA-Lib cannot express a non-default mamode; run natively instead of ignoring it
     if Imports["talib"] and talib and mamode == "sma":
@@ -65,11 +62,7 @@ def stoch(
         stoch = (100 * (close - lowest_low) / window_range).mask(window_range == 0, 0.0)
 
         stoch_k = _on_valid_rows(stoch, lambda s: ma(mamode, s, length=smooth_k))
-        if stoch_k is None:
-            return None
         stoch_d = _on_valid_rows(stoch_k, lambda s: ma(mamode, s, length=d))
-        if stoch_d is None:
-            return None
 
     # Offset
     stoch_k, stoch_d = apply_offset([stoch_k, stoch_d], offset)

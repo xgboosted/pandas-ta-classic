@@ -23,9 +23,6 @@ def ui(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     highest_close = close.rolling(length).max()
     downside = scalar * (close - highest_close)

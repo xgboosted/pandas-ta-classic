@@ -25,9 +25,6 @@ def roc(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     # TA-Lib cannot express a non-default scalar; run natively instead of ignoring it
     if Imports["talib"] and talib and scalar == 100:

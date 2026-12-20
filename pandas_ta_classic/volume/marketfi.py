@@ -27,9 +27,6 @@ def marketfi(
     volume = verify_series(volume)
     offset = get_offset(offset)
 
-    if high is None or low is None or volume is None:
-        return None
-
     # Calculate Result
     # The range is the numerator, so non_zero_range() only ever reported
     # movement a flat bar did not make: eps / volume. A bar that traded at one

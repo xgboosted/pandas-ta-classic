@@ -28,9 +28,6 @@ def avolume(
     close = verify_series(close, length + 1)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     log_returns = np.log(close / close.shift(1))
     result = log_returns.rolling(length).std(ddof=0) * np.sqrt(252)
 

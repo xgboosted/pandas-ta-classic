@@ -51,9 +51,6 @@ def frama(
     low = verify_series(low, length + 1)
     offset = get_offset(offset)
 
-    if high is None or low is None:
-        return None
-
     # Calculate Result
     if Imports["talib"] and talib:
         from talib import FRAMA

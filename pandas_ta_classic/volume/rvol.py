@@ -22,9 +22,6 @@ def rvol(
     volume = verify_series(volume, length + 1)
     offset = get_offset(offset)
 
-    if volume is None:
-        return None
-
     # Calculate Result
     if Imports["talib"] and talib:
         from talib import RVOL
@@ -32,8 +29,6 @@ def rvol(
         rvol = RVOL(volume, length)
     else:
         average = sma(volume.shift(1), length)
-        if average is None:
-            return None
         # A plain division, as TA-Lib's RVOL: no volume over no volume is NaN,
         # volume after a window without any is inf.
         rvol = volume / average
