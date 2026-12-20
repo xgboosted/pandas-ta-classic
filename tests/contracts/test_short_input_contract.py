@@ -36,6 +36,7 @@ import pandas as pd
 import pytest
 
 import pandas_ta_classic as ta
+from pandas_ta_classic.utils._core import _positive_inputs, nan_on_short_input, skip_leading_nan
 from tests.assertions import assert_all_nan
 from tests.config import get_sample_data
 from tests.contracts import INDICATORS, inputs, spy
@@ -441,6 +442,58 @@ def test_a_missing_required_series_raises(name: str, param: str) -> None:
     kwargs[param] = None
     with pytest.raises(ValueError, match=rf"^{name}\(\) requires '{param}', got None$"):
         getattr(ta, name)(**kwargs)
+
+
+def _close_with(rows: int, *, lead: int = 0, gap: bool = False, negative: bool = False) -> pd.Series:
+    close = spy(60)["close"].iloc[:rows].copy()
+    close.iloc[:lead] = np.nan
+    if gap:
+        close.iloc[30] = np.nan
+    if negative:
+        close.iloc[30] = -1.0
+    return close
+
+
+_NONE_PATHS = {
+    "plain": ([], _close_with(60)),
+    "leading NaN": ([skip_leading_nan("close")], _close_with(60, lead=5)),
+    "all NaN": ([skip_leading_nan("close")], _close_with(60, lead=60)),
+    "interior NaN": ([skip_leading_nan("close", interior=True)], _close_with(60, gap=True)),
+    "price at or below zero": ([_positive_inputs("close")], _close_with(60, negative=True)),
+    "empty input": ([], _close_with(0)),
+}
+
+
+@pytest.mark.filterwarnings(r"ignore:stub\(\) reads NaN on 1 bar:UserWarning")
+@pytest.mark.parametrize(("decorators", "close"), _NONE_PATHS.values(), ids=_NONE_PATHS.keys())
+def test_a_body_that_returns_none_raises(decorators: list, close: pd.Series) -> None:
+    """No indicator returns ``None``: a body that still does raises, naming itself, on every path the
+    decorators take, instead of handing it on (``df.ta`` dropped it) or failing on it with another error."""
+
+    def stub(close, length=3, **kwargs):
+        return None
+
+    for decorator in decorators:
+        stub = decorator(stub)
+    stub = nan_on_short_input(stub)
+
+    with pytest.raises(TypeError, match=r"^stub\(\) returned None; an indicator returns a Series or DataFrame$"):
+        stub(close)
+
+
+def test_an_inner_indicator_that_returns_none_raises_naming_itself() -> None:
+    """An inner call's ``None`` is not passed on to the outer body, where ``pd.concat`` would drop it without a word."""
+
+    @nan_on_short_input
+    def inner(close, length=3, **kwargs):
+        return None
+
+    @nan_on_short_input
+    def outer(close, length=3, **kwargs):
+        return pd.concat([close, inner(close)], axis=1)
+
+    with pytest.raises(TypeError, match=r"^inner\(\) returned None"):
+        outer(_close_with(60))
 
 
 @pytest.mark.parametrize("length", [60_000, 600_000])
