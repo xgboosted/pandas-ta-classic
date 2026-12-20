@@ -335,6 +335,15 @@ def leading_nan_rows(*series: Series) -> int:
     return int(hits[0]) if hits.size else finite.size
 
 
+def _call(fn: Callable, *args: Any, **kwargs: Any) -> Any:
+    """``fn(*args, **kwargs)``, raising TypeError naming *fn* if it returns None: a short input raises
+    _ShortInput, so a None is a bug in the indicator, and df.ta would drop it without a word."""
+    result = fn(*args, **kwargs)
+    if result is None:
+        raise TypeError(f"{fn.__name__}() returned None; an indicator returns a Series or DataFrame")
+    return result
+
+
 def _all_nan_like(result: Any) -> Any:
     """*result* with every value NaN, keeping its index, columns, name and category.
 
@@ -376,27 +385,27 @@ def skip_leading_nan(*names: str, interior: bool = False) -> Callable:
             bound = sig.bind_partial(*args, **kwargs)
             primary = [bound.arguments.get(n) for n in names]
             if not all(isinstance(s, Series) for s in primary) or len({s.size for s in primary}) != 1:
-                return fn(*args, **kwargs)
+                return _call(fn, *args, **kwargs)
             size = primary[0].size
             rows: Any
             if interior:
                 finite = np.isfinite(np.vstack([s.to_numpy(dtype=float) for s in primary])).all(axis=0)
                 if finite.all():
-                    return fn(*args, **kwargs)
+                    return _call(fn, *args, **kwargs)
                 if not finite.any():
-                    return _all_nan_like(fn(*args, **kwargs))
+                    return _all_nan_like(_call(fn, *args, **kwargs))
                 rows = np.flatnonzero(finite)
             else:
                 start = leading_nan_rows(*primary)
                 if start == 0:
-                    return fn(*args, **kwargs)
+                    return _call(fn, *args, **kwargs)
                 if start == size:
-                    return _all_nan_like(fn(*args, **kwargs))
+                    return _all_nan_like(_call(fn, *args, **kwargs))
                 rows = slice(start, None)
             for key, value in bound.arguments.items():
                 if isinstance(value, Series) and value.size == size:
                     bound.arguments[key] = value.iloc[rows]
-            result = fn(*bound.args, **bound.kwargs)
+            result = _call(fn, *bound.args, **bound.kwargs)
             padded = pad_positions(result, primary[0].index, np.arange(size)[rows])
             for attr in ("name", "category"):
                 if hasattr(result, attr):
@@ -601,18 +610,12 @@ def nan_on_short_input(fn: Callable) -> Callable:
             if (args[index] if index < len(args) else kwargs.get(name, _UNSET)) is None:
                 raise ValueError(f"{fn.__name__}() requires {name!r}, got None")
 
-    def run(args: tuple, kwargs: dict) -> Any:
-        result = fn(*args, **kwargs)
-        if result is None:  # a short input raises _ShortInput; None is a bug in the indicator
-            raise TypeError(f"{fn.__name__}() returned None")
-        return result
-
     @functools.wraps(fn)
     def wrapper(*args: Any, **kwargs: Any) -> Any:
         if _OUTER_INDICATOR.get() is not None:
             args, kwargs = resolve(args, kwargs)
             require(args, kwargs)
-            return run(args, kwargs)
+            return _call(fn, *args, **kwargs)
         if static is not None:
             check_keywords(fn, static, sig, args, kwargs)
         token = _OUTER_INDICATOR.set(fn.__name__)
@@ -628,7 +631,7 @@ def nan_on_short_input(fn: Callable) -> Callable:
             else:
                 _require_shared_index(fn.__name__, sig, args, kwargs)
                 try:
-                    return run(args, kwargs)
+                    return _call(fn, *args, **kwargs)
                 except _ShortInput:
                     pass
             bound = sig.bind(*args, **kwargs)
@@ -655,7 +658,7 @@ def nan_on_short_input(fn: Callable) -> Callable:
                 with warnings.catch_warnings():  # the caller's call already warned; the probe must not repeat it
                     warnings.simplefilter("ignore")
                     try:
-                        template = run(bound.args, bound.kwargs)
+                        template = _call(fn, *bound.args, **bound.kwargs)
                     except _ShortInput:
                         if rows >= _PROBE_HARD_MAX_ROWS:
                             break
@@ -778,9 +781,9 @@ def _positive_inputs(*names: str) -> Callable:
                         bars = max(bars, int(bad.sum()))
                         bound.arguments[name] = value.mask(bad)
             if not bars:
-                return fn(*args, **kwargs)
+                return _call(fn, *args, **kwargs)
             _warn_not_positive(fn.__name__, bars)
-            return fn(*bound.args, **bound.kwargs)
+            return _call(fn, *bound.args, **bound.kwargs)
 
         return wrapper
 
