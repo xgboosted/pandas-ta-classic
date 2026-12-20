@@ -9,9 +9,18 @@ oldest. The stages below repeat those operations in the same order, so an
 indicator built from them returns TA-Lib's bit pattern on every bar.
 """
 
+import math
+
 import numpy as np
 
 from pandas_ta_classic.utils._njit import fma, njit
+
+
+def two_pole_alpha(length: int) -> float:
+    """The smoothing constant of Ehlers' two-pole filters (Gaussian, Butterworth, high-pass) for *length*."""
+    s = math.sin(math.pi / length)
+    b = 2.415 * (2.0 * s * s)
+    return -b + math.sqrt(fma(b, b, 2.0 * b))
 
 
 def ema_weights(period: int) -> tuple[float, float]:

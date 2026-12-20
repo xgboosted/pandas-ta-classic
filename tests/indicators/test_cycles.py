@@ -271,3 +271,51 @@ class TestMswDoesNotDependOnTulipy:
     def test_tulipy_flag_is_validated(self):
         with pytest.raises(ValueError, match=r"msw\(\) tulipy must be True or False"):
             pandas_ta.msw(get_sample_data().close.iloc[:100], tulipy="yes")
+
+
+class TestSwakFilters:
+    """Ehlers' Swiss Army Knife high and band passes follow TA-Lib 0.8's SWAK_*; the oracle compares the values."""
+
+    def test_the_high_and_band_passes_remove_a_constant(self):
+        flat = pd.Series(100.0, index=range(60))
+        for result in (pandas_ta.swak_hp(flat), pandas_ta.swak_2php(flat), pandas_ta.swak_bp(flat)):
+            assert np.isnan(result.iloc[0]), f"{result.name}: bar 0 is the seed"
+            assert (result.iloc[1:] == 0.0).all(), result.name
+
+    @pytest.mark.parametrize("delta", [0.05, 0.1, 0.3, 0.5])
+    def test_the_band_pass_forgets_a_gap_at_its_pole_radius(self, delta):
+        """A missing bar leaves a ringing that decays by the pole radius sqrt(alpha) per bar: the
+        narrower the band (the smaller delta), the longer swak_bp takes to recover. The gap and
+        interior-NaN contracts call it at its default delta, hence its entry in SLOW_RECOVERY."""
+        length, gap, start = 20, 100, 110
+        t = 4.0 * np.pi * delta / length
+        radius = np.sqrt((1.0 - np.sin(t)) / np.cos(t))
+        later = start + int(np.log(1e-6) / np.log(radius))  # far enough to decay a millionfold, well above rounding
+        close = pd.Series(np.random.default_rng(1).normal(0.0, 1.0, later + 3 * length).cumsum() + 100.0)
+        gapped = close.copy()
+        gapped.iloc[gap] = np.nan
+        ringing = (pandas_ta.swak_bp(gapped, length, delta) - pandas_ta.swak_bp(close, length, delta)).abs()
+        # The envelope over a window longer than the period: the free response is A * r**k * cos(k * theta + phi).
+        envelope = [ringing.iloc[k : k + 2 * length].max() for k in (start, later)]
+        assert 0.5 < envelope[1] / envelope[0] / radius ** (later - start) < 2.0
+
+    def test_the_two_pole_high_pass_removes_a_straight_line(self):
+        line = pd.Series(np.arange(200.0))
+        result = pandas_ta.swak_2php(line)
+        assert abs(result.iloc[-1]) < 1e-9
+
+    def test_the_high_and_band_passes_take_talibs_range(self):
+        close = pd.Series(np.arange(100.0))
+        # At length 4 swak_hp's ALPHA is 0/0 and the filter turned into a running sum.
+        with pytest.raises(ValueError, match=r"^swak_hp\(\) length must be an integer > 4, got 4$"):
+            pandas_ta.swak_hp(close, length=4)
+        with pytest.raises(ValueError, match=r"^swak_bp\(\) length must be an integer > 4, got 4$"):
+            pandas_ta.swak_bp(close, length=4)
+        with pytest.raises(ValueError, match=r"^swak_bp\(\) delta must be <= 0.5, got 0.6$"):
+            pandas_ta.swak_bp(close, delta=0.6)
+        with pytest.raises(ValueError, match=r"^swak_bp\(\) delta must be "):
+            pandas_ta.swak_bp(close, delta=0.04)
+
+    def test_names(self):
+        close = pd.Series(np.arange(100.0))
+        assert pandas_ta.swak_bp(close, 20, 0.2).name == "SWAKBP_20_0.2"

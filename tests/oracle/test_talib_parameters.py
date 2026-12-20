@@ -146,6 +146,9 @@ _ANOTHER_BAR_ON_TALIB = {
     "stochf": ({"STOCHFk_5_3"}, "TA-Lib holds %K back until %D exists"),
     "stoch_mi": ({"STOCHMI_13_2_25_9"}, "TA-Lib holds the SMI line back until its signal line exists"),
     "wavetrend": ({"WT_10_21_4"}, "TA-Lib holds WT back until its signal line exists"),
+    "swak_2php": ({"SWAK2PHP_20"}, "TA-Lib publishes the filter's seed, 0.0, on bar 0; native reads NaN there"),
+    "swak_bp": ({"SWAKBP_20_0.1"}, "TA-Lib publishes the filter's seed, 0.0, on bar 0; native reads NaN there"),
+    "swak_hp": ({"SWAKHP_20"}, "TA-Lib publishes the filter's seed, 0.0, on bar 0; native reads NaN there"),
 }
 
 
@@ -291,6 +294,23 @@ def test_a_value_talib_rejects_runs_natively(name, param, talib_calls):
         if native != talib:
             differ.append(f"{param}={value}: talib=False {native}, talib=True {talib}")
     assert not differ, f"{name}: " + "; ".join(differ)
+
+
+# TA-Lib's longest period for each SWAK filter, far below the 100000 of its other functions.
+_SWAK_MAX_LENGTH = {"swak_2php": 10_000, "swak_bp": 2_000, "swak_butter": 10_000, "swak_gauss": 10_000, "swak_hp": 100_000}
+
+
+@pytest.mark.parametrize("name", sorted(_SWAK_MAX_LENGTH))
+def test_a_swak_length_above_talibs_limit_runs_natively(name, talib_calls):
+    """TA-Lib rejects a SWAK period above its limit, which native computes; talib=True computes
+    natively there (AGENTS.md rule 6) instead of raising TA-Lib's bare Exception."""
+    length = _SWAK_MAX_LENGTH[name] + 1
+    close = pd.Series(np.random.default_rng(0).normal(0.0, 1.0, length + 50).cumsum() + 1000.0)
+    func = getattr(ta, name)
+    native = func(close, length=length, talib=False)
+    assert not talib_calls
+    pd.testing.assert_series_equal(func(close, length=length, talib=True), native, check_exact=True)
+    assert not talib_calls, f"{name}(length={length}, talib=True) called TA-Lib, which rejects it"
 
 
 # ---------------------------------------------------------------------------
