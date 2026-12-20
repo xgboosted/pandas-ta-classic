@@ -1,7 +1,14 @@
 """Declared parameters (``length: Annotated[int, Bound(gt=1)] = 10``, issue #397).
 
-Three contracts:
+Four contracts:
 
+* a declared bound is the one the indicator enforces: the value just inside it
+  is accepted and the value just outside it rejected, so a body check stricter
+  than the declaration fails (``ssf`` declared ``poles`` as ``gt=0`` while its
+  body accepted only 2 and 3, and ``ta.defaults()`` reported the wrong range).
+  The edges come from the declaration, so a bound changed in the declaration
+  itself is not caught here; neither is a ``Bound()`` with no limit, a
+  ``OneOf`` or ``Flag`` parameter, or a check that only an option path reaches;
 * every sweep that finds parameters by scraping the body for validation calls
   also finds the declared ones (moving ``_pos_int(length, 10, ...)`` into the
   signature silently dropped 221 parametrized tests until the scrapers read the
@@ -13,6 +20,7 @@ Three contracts:
 """
 
 import inspect
+import math
 import os
 import subprocess
 import sys
@@ -29,6 +37,104 @@ from pandas_ta_classic.utils._core import Bound, OneOf, declared_params, nan_on_
 from tests.contracts import INDICATORS, code_defaults, declared, inputs, plain_annotation, spy, string_choices
 
 DECLARING = [name for name in INDICATORS if declared(name)]
+
+
+def _edges(bound: Bound, integer: bool) -> tuple[list[float], list[float]]:
+    """The values just inside *bound* and just outside it.
+
+    A whole number takes the first integer on each side. A real number is
+    rejected exactly at ``gt`` and ``lt`` and one ulp below ``ge``; inside, it
+    takes ``ge`` itself, or the middle of the first unit step past ``gt`` or
+    before ``lt``, so a bound moved by one is caught on either side.
+    """
+    inside, outside = [], []
+    low = bound.gt if bound.gt is not None else bound.ge
+    if low is not None:
+        if integer:
+            first = math.floor(low) + 1 if bound.gt is not None else math.ceil(low)
+            inside.append(first)
+            outside.append(first - 1)
+        else:
+            top = min(bound.lt, low + 1) if bound.lt is not None else low + 1
+            inside.append(low if bound.gt is None else (low + top) / 2)
+            outside.append(low if bound.gt is not None else math.nextafter(low, -math.inf))
+    if bound.lt is not None:
+        if integer:
+            below = math.ceil(bound.lt) - 1
+        else:
+            bottom = max(low, bound.lt - 1) if low is not None else bound.lt - 1
+            below = (bottom + bound.lt) / 2
+        if below not in inside:  # Bound(gt=0, lt=1) has one middle
+            inside.append(below)
+        outside.append(bound.lt)
+    return inside, outside
+
+
+_IN_ORDER = ("fast", "medium", "slow")
+# An inside value that another parameter's default contradicts: what it is called with.
+_COMPANIONS: dict[tuple[str, str], dict[str, Any]] = {
+    ("cpr", "width_wide"): {"width_narrow": 0},
+    ("squeeze_pro", "kc_scalar_wide"): {"kc_scalar_normal": 0.4, "kc_scalar_narrow": 0.3},
+    ("squeeze_pro", "kc_scalar_normal"): {"kc_scalar_narrow": 0.25},
+}
+
+
+def _companions(name: str, param: str, value: float) -> dict[str, Any]:
+    """The other arguments an inside *value* needs, so that only its own bound decides.
+
+    Windows that must be in order (``fast <= medium <= slow``) take the same
+    value as the one under test, so ``slow=1`` is called with ``fast=1``.
+    """
+    if param in _IN_ORDER:
+        earlier = _IN_ORDER[: _IN_ORDER.index(param)]
+        return {other: value for other in earlier if other in declared(name)}
+    if (name, param) == ("mavp", "mamode"):
+        return {"talib": True} if value else {}  # the native path computes only the SMA, mamode=0
+    return _COMPANIONS.get((name, param), {})
+
+
+_EDGE_FRAME = spy(400)
+_EDGE_CASES = [
+    (name, param, value, accepted)
+    for name in DECLARING
+    for param, spec in declared(name).items()
+    if isinstance(spec.marker, Bound)
+    for values, accepted in zip(_edges(spec.marker, spec.integer), (True, False))
+    for value in values
+]
+
+
+def test_the_edge_sweep_found_the_bounds():
+    rows = {(name, param, value, accepted) for name, param, value, accepted in _EDGE_CASES}
+    assert {("sma", "length", 1, True), ("sma", "length", 0, False), ("hma", "length", 2, True), ("hma", "length", 1, False)} <= rows
+    assert {
+        ("lrsi", "gamma", 0.5, True),
+        ("lrsi", "gamma", 1, False),
+        ("macdext", "fastmatype", 8, True),
+        ("macdext", "fastmatype", 9, False),
+    } <= rows
+    assert ("cpr", "virgin_lookforward", 1, True) in rows  # an option read from **kwargs
+    assert len(_EDGE_CASES) > 600
+    assert len(rows) == len(_EDGE_CASES)  # no case twice
+
+
+@pytest.mark.parametrize(("name", "param", "value", "accepted"), _EDGE_CASES, ids=str)
+def test_a_declared_bound_is_the_one_enforced(name, param, value, accepted):
+    others = _companions(name, param, value) if accepted else {}
+    if others.get("talib") and not ta.Imports["talib"]:
+        pytest.skip("needs TA-Lib")
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            getattr(ta, name)(**inputs(name, _EDGE_FRAME), **others, **{param: value})
+        error = None
+    except ValueError as raised:  # any other exception fails the test as it is
+        error = str(raised)
+    call = ", ".join(f"{key}={val!r}" for key, val in {**others, param: value}.items())
+    if accepted:
+        assert error is None, f"{name}({call}) is inside the declared bound but raised: {error}"
+    else:
+        assert error is not None and f"{name}() {param} must be " in error, f"{name}({call}) is outside the declared bound but not rejected: {error}"
 
 
 @pytest.mark.parametrize("name", DECLARING)
