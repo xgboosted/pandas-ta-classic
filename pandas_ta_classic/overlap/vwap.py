@@ -23,7 +23,7 @@ def vwap(
     anchor: str | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Volume Weighted Average Price (VWAP)"""
     # Validate Arguments
     high = verify_series(high)

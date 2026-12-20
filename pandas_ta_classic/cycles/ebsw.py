@@ -66,7 +66,7 @@ def ebsw(
     bars: Annotated[int, Bound(gt=0)] = 10,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Even Better SineWave (EBSW)"""
     # Validate arguments
     close = verify_series(close, length)

@@ -75,7 +75,7 @@ def cdl_3blackcrows(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Three Black Crows
 
     Three consecutive declining black (bearish) candlesticks, each with

@@ -15,7 +15,7 @@ def donchian(
     upper_length: Annotated[int, Bound(gt=0)] = 20,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Donchian Channels (DC)"""
     # Validate arguments
     lower_min_periods = _pos_int(kwargs.get("lower_min_periods"), lower_length, "lower_min_periods", gt=None, ge=0, lt=lower_length + 1)

@@ -17,7 +17,7 @@ def ui(
     scalar: Annotated[float, Bound(gt=0)] = 100,
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(everget=Flag(False))],
-) -> Series | None:
+) -> Series:
     """Indicator: Ulcer Index (UI)"""
     # Validate arguments
     close = verify_series(close, length)

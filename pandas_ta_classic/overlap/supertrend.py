@@ -72,7 +72,7 @@ def supertrend(
     multiplier: Annotated[float, Bound(gt=0)] = 3.0,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Supertrend"""
     # Validate Arguments
     high = verify_series(high, length)

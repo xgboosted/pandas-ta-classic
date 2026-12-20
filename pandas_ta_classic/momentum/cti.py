@@ -14,7 +14,7 @@ def cti(
     length: Annotated[int, Bound(gt=1)] = 12,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Correlation Trend Indicator"""
     close = verify_series(close, length)
     offset = get_offset(offset)

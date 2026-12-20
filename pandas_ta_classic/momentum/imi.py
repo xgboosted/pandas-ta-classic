@@ -16,7 +16,7 @@ def imi(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Intraday Momentum Index (IMI)"""
     # Validate Arguments
     open_ = verify_series(open_, length)

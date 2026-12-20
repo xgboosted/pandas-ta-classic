@@ -50,7 +50,7 @@ def cdl_dojistar(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Dojistar"""
     return run_pattern(
         open_,

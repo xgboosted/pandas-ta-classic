@@ -20,7 +20,7 @@ def qstick(
     length: Annotated[int, Bound(gt=0)] = 10,
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(ma=OneOf(tuple(ma()), default='sma'))],
-) -> Series | None:
+) -> Series:
     """Indicator: Q Stick"""
     # Validate Arguments
     mamode = kwargs.pop("ma")

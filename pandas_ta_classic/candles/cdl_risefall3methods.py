@@ -78,7 +78,7 @@ def cdl_risefall3methods(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Rising/Falling Three Methods
 
     A 5-candle continuation pattern. Rising Three Methods: long white

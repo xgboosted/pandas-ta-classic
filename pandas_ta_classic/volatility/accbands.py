@@ -23,7 +23,7 @@ def accbands(
     mamode: Annotated[str, OneOf(tuple(ma()))] = 'sma',
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Acceleration Bands (ACCBANDS)"""
     # Validate arguments
     high = verify_series(high, length)

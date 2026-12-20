@@ -131,7 +131,7 @@ def cdl_pattern(
     scalar: Annotated[float, Bound()] = 100,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Candle Pattern"""
     # Validate Arguments
     open_ = verify_series(open_)

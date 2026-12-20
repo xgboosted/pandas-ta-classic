@@ -18,7 +18,7 @@ def tos_stdevall(
     ddof: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: TD Ameritrade's Think or Swim Standard Deviation All"""
     # Validate Arguments
     # `lookahead=False` asks for output a bar could have produced in real time.

@@ -15,7 +15,7 @@ def quantile(
     q: Annotated[float, Bound(gt=0, lt=1)] = 0.5,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Quantile"""
     # Validate Arguments
     min_periods = _pos_int(kwargs.get("min_periods"), length, "min_periods", gt=None, ge=1, lt=length + 1)

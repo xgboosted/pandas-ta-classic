@@ -71,7 +71,7 @@ def psar(
     max_af: Annotated[float, Bound(gt=0)] = 0.2,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Parabolic Stop and Reverse (PSAR)"""
     # Validate Arguments
     high = verify_series(high)

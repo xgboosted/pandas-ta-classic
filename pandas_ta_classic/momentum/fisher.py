@@ -41,7 +41,7 @@ def fisher(
     signal: Annotated[int, Bound(gt=0)] = 1,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Fisher Transform (FISHT)"""
     # Validate Arguments
     _length = max(length, signal)

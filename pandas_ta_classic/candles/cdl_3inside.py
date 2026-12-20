@@ -55,7 +55,7 @@ def cdl_3inside(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Three Inside Up/Down"""
     return run_pattern(
         open_,

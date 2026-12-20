@@ -12,7 +12,7 @@ def sub(
     series_b: Series,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Element-wise subtraction of two Series (TA-Lib: SUB)."""
     series_a = verify_series(series_a)
     series_b = verify_series(series_b)

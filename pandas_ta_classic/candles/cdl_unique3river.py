@@ -55,7 +55,7 @@ def cdl_unique3river(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Unique Three River"""
     return run_pattern(
         open_,

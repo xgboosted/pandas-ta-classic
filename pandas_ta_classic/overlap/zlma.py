@@ -43,7 +43,7 @@ def zlma(
     mamode: Annotated[str, OneOf(tuple(_ZLMA_DISPATCH.keys()))] = 'ema',
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Zero Lag Moving Average (ZLMA)"""
     # Validate Arguments
     close = verify_series(close, length)

@@ -16,7 +16,7 @@ def wcp(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Weighted Closing Price (WCP)"""
     # Validate Arguments
     high = verify_series(high)

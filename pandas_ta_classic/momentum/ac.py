@@ -20,7 +20,7 @@ def ac(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Accelerator Oscillator (AC)"""
     # Validate Arguments
     _windows_in_order("ac", fast=fast, slow=slow)

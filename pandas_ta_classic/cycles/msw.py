@@ -16,7 +16,7 @@ def msw(
     period: Annotated[int, Bound(gt=1)] = 5,
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(tulipy=Flag(False))],
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Mesa Sine Wave (MSW)
 
     Identifies cycles using a DFT-based approach from Ehlers (2001).

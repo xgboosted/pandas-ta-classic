@@ -25,7 +25,7 @@ def apo(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Absolute Price Oscillator (APO)"""
     # Validate Arguments
     _windows_in_order("apo", fast=fast, slow=slow)

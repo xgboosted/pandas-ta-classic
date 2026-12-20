@@ -81,7 +81,7 @@ def cdl_3whitesoldiers(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Three Advancing White Soldiers
 
     A 3-candle bullish reversal pattern. Three consecutive white

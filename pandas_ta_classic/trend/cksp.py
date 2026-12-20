@@ -19,7 +19,7 @@ def cksp(
     tvmode: Annotated[bool, Flag()] = True,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Chande Kroll Stop (CKSP)"""
     # Validate Arguments
     # TV defaults=(10,1,9), book defaults = (10,3,20); tvmode decides which, so validate it first

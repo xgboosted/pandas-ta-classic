@@ -60,7 +60,7 @@ def ppo(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Percentage Price Oscillator (PPO)"""
     # Validate Arguments
     _ma_windows(mamode, fast=fast)

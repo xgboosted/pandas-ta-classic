@@ -73,7 +73,7 @@ def cdl_concealbabyswall(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Concealing Baby Swallow
 
     A 4-candle bullish reversal pattern. All four candles are bearish.

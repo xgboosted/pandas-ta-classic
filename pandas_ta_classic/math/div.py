@@ -12,7 +12,7 @@ def div(
     series_b: Series,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Element-wise division of two Series (TA-Lib: DIV)."""
     series_a = verify_series(series_a)
     series_b = verify_series(series_b)

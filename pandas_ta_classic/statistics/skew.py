@@ -21,7 +21,7 @@ def skew(
     length: Annotated[int, Bound(gt=2)] = 30,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Skew"""
     # Validate Arguments
     # The adjusted Fisher-Pearson skew divides by (n - 2), so it is undefined

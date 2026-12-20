@@ -25,7 +25,7 @@ def trix(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Trix (TRIX)"""
     # Validate Arguments
     close = verify_series(close, max(length, signal))

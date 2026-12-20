@@ -18,7 +18,7 @@ def trixh(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: TRIX Histogram (TRIXH)"""
     # Validate arguments
     close = verify_series(close, length)

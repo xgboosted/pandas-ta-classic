@@ -33,7 +33,7 @@ def macdext(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: MACD Extended (MACDEXT)
 
     MACD with independently controllable MA types for fast, slow, and signal

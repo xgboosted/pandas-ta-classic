@@ -56,7 +56,7 @@ def stochrsi(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Stochastic RSI Oscillator (STOCHRSI)"""
     # Validate arguments
     close = verify_series(close, max(length, rsi_length, k, d))

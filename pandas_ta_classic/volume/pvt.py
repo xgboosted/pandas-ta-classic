@@ -22,7 +22,7 @@ def pvt(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Price-Volume Trend (PVT)"""
     # Validate arguments
     close = verify_series(close)

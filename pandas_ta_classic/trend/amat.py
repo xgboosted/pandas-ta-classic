@@ -20,7 +20,7 @@ def amat(
     mamode: Annotated[str, OneOf(tuple(ma()))] = 'ema',
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Archer Moving Averages Trends (AMAT)"""
     # Validate Arguments
     _windows_in_order("amat", fast=fast, slow=slow)

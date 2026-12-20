@@ -42,7 +42,7 @@ def pso(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Premier Stochastic Oscillator (PSO)"""
     # Validate Arguments
     _length = length + 2 * (smooth - 1)

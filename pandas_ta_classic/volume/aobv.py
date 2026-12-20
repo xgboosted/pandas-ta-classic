@@ -32,7 +32,7 @@ def aobv(
     mamode: Annotated[str, OneOf(tuple(ma()))] = 'ema',
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(run_length=Bound(gt=0, default=2, integer=True))],
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Archer On Balance Volume (AOBV)"""
     # Validate arguments
     _windows_in_order("aobv", fast=fast, slow=slow)

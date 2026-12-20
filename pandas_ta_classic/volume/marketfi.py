@@ -19,7 +19,7 @@ def marketfi(
     volume: Series,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Market Facilitation Index (MARKETFI)"""
     # Validate Arguments
     high = verify_series(high)

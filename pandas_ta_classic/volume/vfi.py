@@ -33,7 +33,7 @@ def vfi(
     mamode: Annotated[str, OneOf(tuple(ma()))] = 'ema',
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Volume Flow Indicator (VFI)"""
     # Validate arguments
     _length = max(length, _VINTER_LENGTH) + 1

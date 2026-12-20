@@ -15,7 +15,7 @@ def vosc(
     slow: Annotated[int, Bound(gt=0)] = 28,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Volume Oscillator (VOSC)"""
     # Validate Arguments
     _windows_in_order("vosc", fast=fast, slow=slow)

@@ -168,7 +168,7 @@ def sarext(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Parabolic SAR Extended (SAREXT)"""
     # Validate Arguments
     high = verify_series(high, 2)

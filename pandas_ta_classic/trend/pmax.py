@@ -58,7 +58,7 @@ def pmax(
     mamode: Annotated[str, OneOf(tuple(ma()))] = 'ema',
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: PMAX (Price Max)"""
     # Validate arguments
     high = verify_series(high, length)

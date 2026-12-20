@@ -59,7 +59,7 @@ def cdl_darkcloudcover(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Dark Cloud Cover"""
     # TA-Lib rejects a negative penetration (TA_BAD_PARAM)
     penetration = _number(penetration, 0.5, "penetration", ge=0)

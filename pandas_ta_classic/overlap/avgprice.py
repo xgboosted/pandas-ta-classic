@@ -17,7 +17,7 @@ def avgprice(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Average Price (AVGPRICE)
 
     Equal to (Open + High + Low + Close) / 4.  Alias for ohlc4.

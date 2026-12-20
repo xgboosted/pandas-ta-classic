@@ -25,7 +25,7 @@ def chop(
     scalar: Annotated[float, Bound()] = 100,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Choppiness Index (CHOP)"""
     # Validate Arguments
     high = verify_series(high, length)

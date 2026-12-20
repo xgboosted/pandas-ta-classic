@@ -15,7 +15,7 @@ def fosc(
     length: Annotated[int, Bound(gt=1)] = 14,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Forecast Oscillator (FOSC)"""
     # Validate Arguments
     close = verify_series(close, length)

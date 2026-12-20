@@ -8,7 +8,7 @@ from pandas_ta_classic.utils._core import nan_on_short_input
 
 
 @nan_on_short_input
-def acos(close: Series, offset: int | None = None, **kwargs: Any) -> Series | None:
+def acos(close: Series, offset: int | None = None, **kwargs: Any) -> Series:
     """Vector Trigonometric ACos (TA-Lib: ACOS)."""
     close = verify_series(close)
     offset = get_offset(offset)

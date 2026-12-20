@@ -28,7 +28,7 @@ def dx(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Directional Index (DX)"""
     # Validate Arguments
     high = verify_series(high, length)

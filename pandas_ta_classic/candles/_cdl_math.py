@@ -198,7 +198,7 @@ def run_pattern(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Validate OHLC, build CandleArrays, run *detect_fn*, finalize result.
 
     Args:

@@ -15,7 +15,7 @@ def tsf(
     talib: bool | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Time Series Forecast"""
     # Validate Arguments
     close = verify_series(close, length)

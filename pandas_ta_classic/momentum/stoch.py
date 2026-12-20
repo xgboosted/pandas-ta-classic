@@ -26,7 +26,7 @@ def stoch(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Stochastic Oscillator (STOCH)"""
     # Validate arguments
     _ma_windows(mamode, d=d, smooth_k=smooth_k)

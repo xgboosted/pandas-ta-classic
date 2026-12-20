@@ -25,7 +25,7 @@ def thermo(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Elders Thermometer (THERMO)"""
     # Validate arguments
     high = verify_series(high, length)

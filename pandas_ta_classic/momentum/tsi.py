@@ -26,7 +26,7 @@ def tsi(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: True Strength Index (TSI)"""
     # Validate Arguments
     _windows_in_order("tsi", fast=fast, slow=slow)

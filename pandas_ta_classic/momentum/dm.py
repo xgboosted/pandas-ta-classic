@@ -26,7 +26,7 @@ def dm(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: DM"""
     # Validate Arguments
     high = verify_series(high, length)

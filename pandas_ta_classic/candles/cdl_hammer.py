@@ -56,7 +56,7 @@ def cdl_hammer(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Hammer"""
     return run_pattern(
         open_,

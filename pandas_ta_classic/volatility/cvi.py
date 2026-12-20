@@ -15,7 +15,7 @@ def cvi(
     length: Annotated[int, Bound(gt=0)] = 10,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Chaikins Volatility (CVI)"""
     # Validate Arguments
     high = verify_series(high, length)

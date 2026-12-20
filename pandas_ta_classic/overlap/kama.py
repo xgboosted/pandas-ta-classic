@@ -47,7 +47,7 @@ def kama(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Kaufman's Adaptive Moving Average (KAMA)"""
     # Validate Arguments
     _windows_in_order("kama", fast=fast, slow=slow)

@@ -14,7 +14,7 @@ def rolling_min(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Rolling Minimum over *length* periods (TA-Lib: MIN)."""
     close = verify_series(close, length)
     offset = get_offset(offset)

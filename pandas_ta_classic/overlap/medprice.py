@@ -15,7 +15,7 @@ def medprice(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Median Price (MEDPRICE)
 
     Per-bar (High + Low) / 2.  Equivalent to ta.hl2 (per-bar).

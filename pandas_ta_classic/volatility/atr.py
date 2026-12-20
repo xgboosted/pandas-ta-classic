@@ -28,7 +28,7 @@ def atr(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(percent=Flag(False))],
-) -> Series | None:
+) -> Series:
     """Indicator: Average True Range (ATR)"""
     # Validate arguments
     high = verify_series(high, length)

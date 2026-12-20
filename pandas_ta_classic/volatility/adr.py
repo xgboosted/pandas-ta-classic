@@ -17,7 +17,7 @@ def adr(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Average Day Range (ADR)"""
     # Validate Arguments
     high = verify_series(high, length)

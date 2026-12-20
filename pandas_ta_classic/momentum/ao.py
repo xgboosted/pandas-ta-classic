@@ -16,7 +16,7 @@ def ao(
     slow: Annotated[int, Bound(gt=0)] = 34,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Awesome Oscillator (AO)"""
     # Validate Arguments
     _windows_in_order("ao", fast=fast, slow=slow)

@@ -49,7 +49,7 @@ def stochf(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Stochastic Fast (STOCHF)"""
     # Validate Arguments
     _length = max(fastk, fastd)

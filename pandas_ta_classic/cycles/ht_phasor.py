@@ -16,7 +16,7 @@ def ht_phasor(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Hilbert Transform - Phasor Components"""
     # Validate Arguments
     close = verify_series(close)

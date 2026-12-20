@@ -19,7 +19,7 @@ def coppock(
     slow: Annotated[int, Bound(gt=0)] = 14,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Coppock Curve (COPC)"""
     # Validate Arguments
     _windows_in_order("coppock", fast=fast, slow=slow)

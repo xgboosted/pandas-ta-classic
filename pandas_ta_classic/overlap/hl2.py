@@ -15,7 +15,7 @@ def hl2(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: HL2"""
     # Validate Arguments
     high = verify_series(high)

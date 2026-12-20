@@ -13,7 +13,7 @@ def edecay(
     length: Annotated[int, Bound(gt=0)] = 5,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Exponential Decay (EDECAY)
 
     Multiplicative exponential decay that floors at the current close.

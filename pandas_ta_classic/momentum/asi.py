@@ -19,7 +19,7 @@ def asi(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Wilder Accumulative Swing Index (ASI)"""
     # Validate Arguments
     open_ = verify_series(open_, 2)

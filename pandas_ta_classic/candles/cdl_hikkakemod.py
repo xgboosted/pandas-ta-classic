@@ -80,7 +80,7 @@ def cdl_hikkakemod(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Modified Hikkake
 
     Like the standard Hikkake but adds a requirement that the second

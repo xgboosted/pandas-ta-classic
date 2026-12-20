@@ -8,7 +8,7 @@ from pandas_ta_classic.utils._core import nan_on_short_input
 
 
 @nan_on_short_input
-def tan(close: Series, offset: int | None = None, **kwargs: Any) -> Series | None:
+def tan(close: Series, offset: int | None = None, **kwargs: Any) -> Series:
     """Vector Trigonometric Tan (TA-Lib: TAN)."""
     close = verify_series(close)
     offset = get_offset(offset)

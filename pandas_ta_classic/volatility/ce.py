@@ -20,7 +20,7 @@ def ce(
     mamode: Annotated[str, OneOf(tuple(ma()))] = 'rma',
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Chandelier Exit (CE)"""
     # Validate arguments
 

@@ -17,7 +17,7 @@ def pvo(
     scalar: Annotated[float, Bound()] = 100,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Percentage Volume Oscillator (PVO)"""
     # Validate Arguments
     _windows_in_order("pvo", fast=fast, slow=slow)

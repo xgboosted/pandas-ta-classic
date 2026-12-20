@@ -47,7 +47,7 @@ def crsi(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Connors Relative Strength Index (CRSI)"""
     # Validate Arguments
     close = verify_series(close, max(length, streak, rank) + 1)

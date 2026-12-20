@@ -20,7 +20,7 @@ def pvol(
     volume: Series,
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(signed=Flag(False))],
-) -> Series | None:
+) -> Series:
     """Indicator: Price-Volume (PVOL)"""
     # Validate arguments
     close = verify_series(close)

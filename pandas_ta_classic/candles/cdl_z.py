@@ -37,7 +37,7 @@ def cdl_z(
     ddof: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Candle Type - Z Score"""
     # Validate Arguments
     ddof = _pos_int(ddof, 1, "ddof", gt=None, ge=0, lt=length)

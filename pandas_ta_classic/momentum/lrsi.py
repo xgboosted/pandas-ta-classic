@@ -32,7 +32,7 @@ def lrsi(
     gamma: Annotated[float, Bound(gt=0, lt=1)] = 0.5,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Laguerre RSI (LRSI)"""
     # Validate arguments
     close = verify_series(close, length)

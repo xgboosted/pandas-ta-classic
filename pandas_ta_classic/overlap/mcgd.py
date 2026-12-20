@@ -34,7 +34,7 @@ def mcgd(
     offset: int | None = None,
     c: Annotated[float, Bound(gt=0)] = 1,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: McGinley Dynamic Indicator"""
     # Validate arguments
     if c > 1:

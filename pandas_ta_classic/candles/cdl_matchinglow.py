@@ -35,7 +35,7 @@ def cdl_matchinglow(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Matchinglow"""
     return run_pattern(
         open_,

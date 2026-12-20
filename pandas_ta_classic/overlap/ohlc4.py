@@ -17,7 +17,7 @@ def ohlc4(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: OHLC4"""
     # Validate Arguments
     open_ = verify_series(open_)

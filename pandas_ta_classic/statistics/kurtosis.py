@@ -21,7 +21,7 @@ def kurtosis(
     length: Annotated[int, Bound(gt=3)] = 30,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Kurtosis"""
     # Validate Arguments
     # Excess kurtosis divides by (n - 2)(n - 3), so it is undefined below four

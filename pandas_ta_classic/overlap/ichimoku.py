@@ -21,7 +21,7 @@ def ichimoku(
     offset: int | None = None,
     append_span: Annotated[bool, Flag()] = False,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Ichimoku Kinkō Hyō (Ichimoku)"""
     if "as_dataframe" in kwargs:
         # the (visible, span) tuple was removed in 0.9.0; **kwargs would swallow the old keyword

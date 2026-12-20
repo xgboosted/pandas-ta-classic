@@ -74,7 +74,7 @@ def uo(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Ultimate Oscillator (UO)"""
     # Validate arguments
     _windows_in_order("uo", fast=fast, medium=medium, slow=slow)

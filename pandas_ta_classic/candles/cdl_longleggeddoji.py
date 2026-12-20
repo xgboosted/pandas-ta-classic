@@ -45,7 +45,7 @@ def cdl_longleggeddoji(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Longleggeddoji"""
     return run_pattern(
         open_,

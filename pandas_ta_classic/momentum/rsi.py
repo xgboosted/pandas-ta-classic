@@ -19,7 +19,7 @@ def rsi(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | DataFrame | None:
+) -> Series | DataFrame:
     """Indicator: Relative Strength Index (RSI)"""
     # Validate arguments
     close = verify_series(close, length)

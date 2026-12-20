@@ -16,7 +16,7 @@ def macdfix(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(signal_indicators=Flag(False), asmode=Flag(False))],
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: MACD with Fixed Periods (MACDFIX)
 
     MACD with fixed fast=12, slow=26, variable signal period.

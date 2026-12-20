@@ -16,7 +16,7 @@ def ht_trendline(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Hilbert Transform - Instantaneous Trendline"""
     # Validate Arguments
     close = verify_series(close)

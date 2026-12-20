@@ -46,7 +46,7 @@ def cdl_longline(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Longline"""
     return run_pattern(
         open_,

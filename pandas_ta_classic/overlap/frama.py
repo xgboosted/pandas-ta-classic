@@ -42,7 +42,7 @@ def frama(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Fractal Adaptive Moving Average (FRAMA)"""
     # Validate Arguments
     if length % 2:

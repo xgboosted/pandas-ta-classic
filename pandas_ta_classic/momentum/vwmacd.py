@@ -17,7 +17,7 @@ def vwmacd(
     signal: Annotated[int, Bound(gt=0)] = 9,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Volume Weighted MACD (VWMACD)"""
     # Validate arguments
     _windows_in_order("vwmacd", fast=fast, slow=slow)

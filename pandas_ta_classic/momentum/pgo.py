@@ -18,7 +18,7 @@ def pgo(
     length: Annotated[int, Bound(gt=0)] = 14,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Pretty Good Oscillator (PGO)"""
     # Validate arguments
     high = verify_series(high, length)

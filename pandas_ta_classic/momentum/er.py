@@ -15,7 +15,7 @@ def er(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | DataFrame | None:
+) -> Series | DataFrame:
     """Indicator: Efficiency Ratio (ER)"""
     # Validate arguments
     close = verify_series(close, length)

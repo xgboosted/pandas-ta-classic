@@ -17,7 +17,7 @@ def wma(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Weighted Moving Average (WMA)"""
     # Validate Arguments
     close = verify_series(close, length)

@@ -114,7 +114,7 @@ def stc(
     factor: Annotated[float, Bound(gt=0)] = 0.5,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Schaff Trend Cycle (STC)"""
     # Validate arguments
     _windows_in_order("stc", fast=fast, slow=slow)

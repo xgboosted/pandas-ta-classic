@@ -16,7 +16,7 @@ def rvol(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Relative Volume (RVOL)"""
     # Validate Arguments
     volume = verify_series(volume, length + 1)

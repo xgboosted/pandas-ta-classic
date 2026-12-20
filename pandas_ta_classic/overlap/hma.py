@@ -16,7 +16,7 @@ def hma(
     length: Annotated[int, Bound(gt=1)] = 10,  # the half-length WMA needs length >= 2
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Hull Moving Average (HMA)"""
     # Validate Arguments
     close = verify_series(close, length)

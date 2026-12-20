@@ -22,7 +22,7 @@ def rogerssatchell(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Rogers-Satchell Volatility (ROGERSSATCHELL)"""
     # Validate Arguments
     open_ = verify_series(open_, length)

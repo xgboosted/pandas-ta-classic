@@ -31,7 +31,7 @@ def adx(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: ADX"""
     # Validate Arguments
     assert lensig is not None  # resolved to length by default_from; narrows the type for mypy

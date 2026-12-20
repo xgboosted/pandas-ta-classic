@@ -15,7 +15,7 @@ def avolume(
     length: Annotated[int, Bound(gt=0)] = 20,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Annualised Historical Volatility (tulipy: VOLATILITY)
 
     Standard deviation of logarithmic returns, scaled by sqrt(252) to

@@ -19,7 +19,7 @@ def aberration(
     atr_length: Annotated[int, Bound(gt=0)] = 15,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Aberration (ABER)"""
     # Validate arguments
     _length = max(atr_length, length)

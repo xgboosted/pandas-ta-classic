@@ -16,7 +16,7 @@ def eri(
     length: Annotated[int, Bound(gt=0)] = 13,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Elder Ray Index (ERI)"""
     # Validate arguments
     high = verify_series(high, length)

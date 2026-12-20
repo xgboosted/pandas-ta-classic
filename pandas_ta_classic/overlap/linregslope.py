@@ -15,7 +15,7 @@ def linregslope(
     talib: bool | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Linear Regression Slope (LINEARREG_SLOPE)
 
     The slope of the linear regression line.

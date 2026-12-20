@@ -100,7 +100,7 @@ def linreg(
     **kwargs: Annotated[
         Any, Options(angle=Flag(False), intercept=Flag(False), degrees=Flag(True), r=Flag(False), slope=Flag(False), tsf=Flag(False))
     ],
-) -> Series | None:
+) -> Series:
     """Indicator: Linear Regression"""
     # Validate arguments
     close = verify_series(close, length)

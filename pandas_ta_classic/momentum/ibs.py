@@ -16,7 +16,7 @@ def ibs(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Internal Bar Strength (IBS)"""
     # Validate Arguments
     high = verify_series(high)

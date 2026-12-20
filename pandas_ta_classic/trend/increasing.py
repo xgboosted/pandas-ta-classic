@@ -23,7 +23,7 @@ def increasing(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Increasing"""
     # Validate Arguments
     close = verify_series(close, length)

@@ -16,7 +16,7 @@ def ht_dcperiod(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Hilbert Transform - Dominant Cycle Period"""
     # Validate Arguments
     close = verify_series(close)

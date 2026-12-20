@@ -14,7 +14,7 @@ def md(
     length: Annotated[int, Bound(gt=0)] = 30,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Mean Deviation (MD)
 
     Rolling mean of absolute deviations from the rolling mean.

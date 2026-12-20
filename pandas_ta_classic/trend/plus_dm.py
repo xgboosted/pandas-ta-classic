@@ -24,7 +24,7 @@ def plus_dm(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Plus Directional Movement (+DM, PLUS_DM)
 
     Raw Wilder-smoothed positive directional movement.

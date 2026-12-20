@@ -16,7 +16,7 @@ def ht_sine(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Hilbert Transform - SineWave"""
     # Validate Arguments
     close = verify_series(close)

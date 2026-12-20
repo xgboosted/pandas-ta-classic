@@ -61,7 +61,7 @@ def dosc(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Derivative Oscillator (DOSC)"""
     # Validate Arguments
     close = verify_series(close, length + first + second + signal - 2)

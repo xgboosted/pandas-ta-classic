@@ -16,7 +16,7 @@ def hvol(
     annualization: Annotated[float, Bound(gt=0)] = 252,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Historical Volatility (HVOL)"""
     # Validate Arguments
     # Annualization factor: 252 for daily, 52 for weekly, 12 for monthly

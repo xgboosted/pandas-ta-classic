@@ -21,7 +21,7 @@ def emv(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(divisor=Bound(gt=0, default=10000))],
-) -> Series | None:
+) -> Series:
     """Indicator: Ease of Movement (EMV)
 
     Raw (unsmoothed) Ease of Movement oscillator.

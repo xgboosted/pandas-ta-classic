@@ -17,7 +17,7 @@ def entropy(
     base: Annotated[float, Bound(gt=0)] = 2.0,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Entropy (ENTP)"""
     # Validate Arguments
     close = verify_series(close, length)

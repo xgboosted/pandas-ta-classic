@@ -14,7 +14,7 @@ def minmaxindex(
     length: Annotated[int, Bound(gt=0)] = 30,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Window-relative Min and Max indices over *length* periods."""
     close = verify_series(close, length)
     offset = get_offset(offset)

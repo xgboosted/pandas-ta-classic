@@ -48,7 +48,7 @@ def wavetrend(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: WaveTrend Oscillator (WAVETREND)"""
     # Validate Arguments
     _length = 2 * channel + average + signal - 3

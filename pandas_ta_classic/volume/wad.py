@@ -16,7 +16,7 @@ def wad(
     close: Series,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Williams Accumulation/Distribution (WAD)"""
     # Validate Arguments
     high = verify_series(high)

@@ -56,7 +56,7 @@ def cdl_upsidegap2crows(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Upside Gap Two Crows"""
     return run_pattern(
         open_,

@@ -45,7 +45,7 @@ def hilo(
     mamode: Annotated[str, OneOf(tuple(ma()))] = 'sma',
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Gann HiLo (HiLo)"""
     # Validate Arguments
     _ma_windows(mamode, high_length=high_length, low_length=low_length)

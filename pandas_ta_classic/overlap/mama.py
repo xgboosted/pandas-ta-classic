@@ -252,7 +252,7 @@ def mama(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: MESA Adaptive Moving Average (MAMA)"""
     # Validate Arguments
     close = verify_series(close)

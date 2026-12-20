@@ -15,7 +15,7 @@ def po(
     length: Annotated[int, Bound(gt=1)] = 14,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Projection Oscillator (PO)"""
     # Validate arguments
     close = verify_series(close, length)

@@ -26,7 +26,7 @@ def cdl_doji(
     asint: Annotated[bool, Flag()] = True,
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(naive=Flag(False))],
-) -> Series | None:
+) -> Series:
     """Indicator: Candle Type - Doji"""
     # Validate Arguments
     open_ = verify_series(open_, length)

@@ -9,7 +9,7 @@ from pandas_ta_classic.utils._core import nan_on_short_input
 
 
 @nan_on_short_input
-def pvr(close: Series, volume: Series, offset: int | None = None, **kwargs: Any) -> Series | None:
+def pvr(close: Series, volume: Series, offset: int | None = None, **kwargs: Any) -> Series:
     """Indicator: Price Volume Rank"""
     # Validate arguments
     close = verify_series(close)

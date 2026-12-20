@@ -84,7 +84,7 @@ def cdl_3starsinsouth(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Three Stars In The South
 
     A 3-candle bullish reversal pattern. All three candles are bearish.

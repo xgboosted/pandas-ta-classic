@@ -15,7 +15,7 @@ def linregintercept(
     talib: bool | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Linear Regression Intercept (LINEARREG_INTERCEPT)
 
     The y-intercept of the linear regression line.

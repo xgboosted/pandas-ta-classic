@@ -23,7 +23,7 @@ def rvgi(
     swma_length: Annotated[int, Bound(gt=0)] = 4,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Relative Vigor Index (RVGI)"""
     # Validate Arguments
     _length = max(length, swma_length)

@@ -20,7 +20,7 @@ def swma(
     length: Annotated[int, Bound(gt=0)] = 10,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Symmetric Weighted Moving Average (SWMA)"""
     # Validate Arguments
     close = verify_series(close, length)

@@ -38,7 +38,7 @@ def si(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Wilder Swing Index (SI)"""
     # Validate Arguments
     open_ = verify_series(open_, 2)

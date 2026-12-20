@@ -14,7 +14,7 @@ def rolling_max(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Rolling Maximum over *length* periods (TA-Lib: MAX)."""
     close = verify_series(close, length)
     offset = get_offset(offset)

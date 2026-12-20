@@ -14,7 +14,7 @@ def mmar(
     length: Annotated[int, Bound(gt=0)] = 10,
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(step=Bound(gt=0, default=5, integer=True), num_ribbons=Bound(gt=0, default=6, integer=True))],
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Madrid Moving Average Ribbon (MMAR)"""
     # Validate arguments
     close = verify_series(close, length)

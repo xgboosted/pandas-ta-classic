@@ -23,7 +23,7 @@ def efi(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Elder's Force Index (EFI)"""
     # Validate arguments
     close = verify_series(close, length)

@@ -117,7 +117,7 @@ def squeeze(
     mamode: Annotated[str, OneOf(tuple(ma()))] = "sma",
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(lazybear=Flag(False), asint=Flag(True), detailed=Flag(False))],
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Squeeze Momentum (SQZ)"""
     # Validate arguments
     lazybear = kwargs.pop("lazybear")

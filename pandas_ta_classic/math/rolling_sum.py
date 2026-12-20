@@ -14,7 +14,7 @@ def rolling_sum(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Rolling Summation over *length* periods (TA-Lib: SUM)."""
     close = verify_series(close, length)
     offset = get_offset(offset)

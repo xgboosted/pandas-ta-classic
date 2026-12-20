@@ -42,7 +42,7 @@ def choptr(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Choppiness Index, true range box (CHOPTR)"""
     # Validate Arguments
     high = verify_series(high, length + 1)

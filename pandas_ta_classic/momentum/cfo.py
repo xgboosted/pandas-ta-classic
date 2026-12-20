@@ -21,7 +21,7 @@ def cfo(
     scalar: Annotated[float, Bound()] = 100,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Chande Forecast Oscillator (CFO)"""
     # Validate Arguments
     close = verify_series(close, length)

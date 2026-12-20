@@ -22,7 +22,7 @@ def kdj(
     signal: Annotated[int, Bound(gt=0)] = 3,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: KDJ (KDJ)"""
     # Validate Arguments
     _length = max(length, signal)

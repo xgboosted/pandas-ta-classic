@@ -89,7 +89,7 @@ def cdl_breakaway(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Breakaway
 
     A 5-candle reversal pattern. Bullish breakaway begins with a long

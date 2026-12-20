@@ -24,7 +24,7 @@ def cmo(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Chande Momentum Oscillator (CMO)"""
     # Validate Arguments
     close = verify_series(close, length)

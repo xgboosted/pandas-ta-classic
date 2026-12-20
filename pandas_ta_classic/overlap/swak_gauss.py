@@ -31,7 +31,7 @@ def swak_gauss(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Swiss Army Knife Gaussian Filter (SWAK_GAUSS)"""
     # Validate Arguments
     close = verify_series(close)

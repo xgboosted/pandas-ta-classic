@@ -15,7 +15,7 @@ def linregangle(
     talib: bool | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Linear Regression Angle (LINEARREG_ANGLE)
 
     The angle (in degrees) of the linear regression slope.

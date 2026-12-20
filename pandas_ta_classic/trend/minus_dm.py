@@ -24,7 +24,7 @@ def minus_dm(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Minus Directional Movement (-DM, MINUS_DM)
 
     Raw Wilder-smoothed negative directional movement.

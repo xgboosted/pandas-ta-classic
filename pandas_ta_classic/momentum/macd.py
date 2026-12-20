@@ -70,7 +70,7 @@ def macd(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(asmode=Flag(False), signal_indicators=Flag(False))],
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Moving Average, Convergence/Divergence (MACD)"""
     # Validate arguments
     _windows_in_order("macd", fast=fast, slow=slow)

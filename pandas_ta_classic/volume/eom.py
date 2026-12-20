@@ -26,7 +26,7 @@ def eom(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Ease of Movement (EOM)"""
     # Validate arguments
     high = verify_series(high, length)

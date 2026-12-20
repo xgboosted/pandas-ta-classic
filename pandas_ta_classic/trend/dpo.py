@@ -15,7 +15,7 @@ def dpo(
     centered: Annotated[bool, Flag()] = True,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Detrend Price Oscillator (DPO)"""
     # Validate Arguments
     close = verify_series(close, length)

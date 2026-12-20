@@ -223,7 +223,7 @@ def apply_fill(
     return series
 
 
-def _on_valid_rows(series: Series, smooth: Callable[[Series], Series | None]) -> Series | None:
+def _on_valid_rows(series: Series, smooth: Callable[[Series], Series]) -> Series:
     """Run *smooth* over *series* from its first valid row on, on *series*'s index.
 
     Smoothing only the valid rows keeps a leading NaN run from seeding the

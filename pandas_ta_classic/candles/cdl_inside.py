@@ -17,7 +17,7 @@ def cdl_inside(
     scalar: Annotated[float, Bound()] = 100,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Candle Type - Inside Bar"""
     # Validate arguments
     open_ = verify_series(open_)

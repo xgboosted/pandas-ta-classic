@@ -14,7 +14,7 @@ def minindex(
     length: Annotated[int, Bound(gt=0)] = 30,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Window-relative index of the Minimum value over *length* periods."""
     close = verify_series(close, length)
     offset = get_offset(offset)

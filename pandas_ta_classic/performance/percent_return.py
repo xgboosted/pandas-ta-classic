@@ -15,7 +15,7 @@ def percent_return(
     cumulative: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Percent Return"""
     # Validate Arguments
     close = verify_series(close, length)

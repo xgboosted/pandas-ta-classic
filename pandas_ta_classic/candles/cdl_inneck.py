@@ -52,7 +52,7 @@ def cdl_inneck(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Inneck"""
     return run_pattern(
         open_,

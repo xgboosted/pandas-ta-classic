@@ -16,7 +16,7 @@ def ttm_trend(
     length: Annotated[int, Bound(gt=0)] = 6,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: TTM Trend (TTM_TRND)"""
     # Validate arguments
     high = verify_series(high, length + 1)

@@ -17,7 +17,7 @@ def trima(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Triangular Moving Average (TRIMA)"""
     # Validate Arguments
     close = verify_series(close, length)

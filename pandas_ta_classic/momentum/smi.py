@@ -18,7 +18,7 @@ def smi(
     scalar: Annotated[float, Bound()] = 1,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: SMI Ergodic Indicator (SMIIO)"""
     # Validate arguments
     _windows_in_order("smi", fast=fast, slow=slow)

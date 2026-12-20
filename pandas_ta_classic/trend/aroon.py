@@ -19,7 +19,7 @@ def aroon(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Aroon & Aroon Oscillator"""
     # Validate Arguments
     high = verify_series(high, length)

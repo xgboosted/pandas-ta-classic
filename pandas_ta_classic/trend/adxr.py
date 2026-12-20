@@ -23,7 +23,7 @@ def adxr(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Average Directional Movement Index Rating (ADXR)"""
     # Validate Arguments
     drift = get_drift(drift)

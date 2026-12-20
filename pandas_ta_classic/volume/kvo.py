@@ -28,7 +28,7 @@ def kvo(
     mamode: Annotated[str, OneOf(tuple(ma()))] = 'ema',
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Klinger Volume Oscillator (KVO)"""
     # Validate arguments
     _windows_in_order("kvo", fast=fast, slow=slow)

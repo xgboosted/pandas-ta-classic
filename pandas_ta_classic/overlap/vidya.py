@@ -30,7 +30,7 @@ def vidya(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Variable Index Dynamic Average (VIDYA)"""
     # Validate Arguments
     drift = get_drift(drift)

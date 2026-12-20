@@ -8,7 +8,7 @@ from pandas_ta_classic.utils._core import nan_on_short_input
 
 
 @nan_on_short_input
-def cosh(close: Series, offset: int | None = None, **kwargs: Any) -> Series | None:
+def cosh(close: Series, offset: int | None = None, **kwargs: Any) -> Series:
     """Vector Trigonometric Cosh (TA-Lib: COSH)."""
     close = verify_series(close)
     offset = get_offset(offset)

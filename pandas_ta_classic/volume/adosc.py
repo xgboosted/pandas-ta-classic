@@ -39,7 +39,7 @@ def adosc(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Accumulation/Distribution Oscillator"""
     # Validate Arguments
     _windows_in_order("adosc", fast=fast, slow=slow)

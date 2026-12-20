@@ -25,7 +25,7 @@ def brar(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: BRAR (BRAR)"""
     # Validate Arguments
     open_ = verify_series(open_, length)

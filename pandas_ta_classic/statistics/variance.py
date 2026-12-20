@@ -55,7 +55,7 @@ def variance(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Variance"""
     # Validate Arguments
     ddof = _pos_int(ddof, 0, "ddof", gt=None, ge=0, lt=length)

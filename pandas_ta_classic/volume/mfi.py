@@ -29,7 +29,7 @@ def mfi(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Money Flow Index (MFI)"""
     # Validate arguments
     high = verify_series(high, length)

@@ -12,7 +12,7 @@ def minmax(
     length: Annotated[int, Bound(gt=0)] = 30,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Rolling Min and Max over *length* periods (TA-Lib: MINMAX)."""
     close = verify_series(close, length)
     offset = get_offset(offset)

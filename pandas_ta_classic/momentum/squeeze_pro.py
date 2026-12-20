@@ -30,7 +30,7 @@ def squeeze_pro(
     mamode: Annotated[str, OneOf(tuple(ma()))] = 'sma',
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(asint=Flag(True), detailed=Flag(False))],
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Squeeze Momentum (SQZ) PRO"""
     # Validate arguments
     _length = max(bb_length, kc_length, mom_length, mom_smooth)

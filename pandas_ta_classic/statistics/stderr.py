@@ -15,7 +15,7 @@ def stderr(
     ddof: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Standard Error (STDERR)"""
     # Validate Arguments
     ddof = _pos_int(ddof, 1, "ddof", gt=None, ge=0, lt=length)

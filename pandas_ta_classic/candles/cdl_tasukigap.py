@@ -63,7 +63,7 @@ def cdl_tasukigap(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Tasuki Gap"""
     return run_pattern(
         open_,

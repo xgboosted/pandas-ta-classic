@@ -16,7 +16,7 @@ def rocr100(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Rate of Change Ratio * 100 (ROCR100)"""
     # Validate Arguments
     close = verify_series(close, length)

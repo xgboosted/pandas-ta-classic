@@ -15,7 +15,7 @@ def cg(
     length: Annotated[int, Bound(gt=0)] = 10,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Center of Gravity (CG)"""
     # Validate Arguments
     close = verify_series(close, length)

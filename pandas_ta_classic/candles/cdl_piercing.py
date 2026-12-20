@@ -53,7 +53,7 @@ def cdl_piercing(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Piercing"""
     return run_pattern(
         open_,

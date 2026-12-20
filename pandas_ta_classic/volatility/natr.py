@@ -30,7 +30,7 @@ def natr(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Normalized Average True Range (NATR)"""
     # Validate arguments
     high = verify_series(high, length)

@@ -21,7 +21,7 @@ def massi(
     slow: Annotated[int, Bound(gt=0)] = 25,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Mass Index (MASSI)"""
     # Validate arguments
     _windows_in_order("massi", fast=fast, slow=slow)

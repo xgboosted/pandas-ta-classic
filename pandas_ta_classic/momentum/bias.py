@@ -16,7 +16,7 @@ def bias(
     mamode: Annotated[str, OneOf(tuple(ma()))] = 'sma',
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Bias (BIAS)"""
     # Validate Arguments
     close = verify_series(close, length)

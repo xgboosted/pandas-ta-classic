@@ -16,7 +16,7 @@ def zscore(
     offset: int | None = None,
     ddof: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Z Score"""
     # Validate Arguments
     # ddof sits after offset so an existing positional offset keeps its meaning.

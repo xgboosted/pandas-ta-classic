@@ -26,7 +26,7 @@ def kc(
     mamode: Annotated[str, OneOf(tuple(ma()))] = 'ema',
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(tr=Flag(True))],
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Keltner Channels (KC)"""
     # Validate arguments
     high = verify_series(high, length)

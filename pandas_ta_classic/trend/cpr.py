@@ -94,7 +94,7 @@ def cpr(
         Any,
         Options(width_narrow=Bound(ge=0, default=0.5), width_wide=Bound(ge=0, default=1.5), virgin_lookforward=Bound(gt=0, default=5, integer=True)),
     ],
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: CPR (Central Pivot Range)"""
     # Validate arguments
     # Validated whether or not their feature is on: a bad value is a caller error either way (#393)

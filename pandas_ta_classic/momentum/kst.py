@@ -29,7 +29,7 @@ def kst(
     signal: Annotated[int, Bound(gt=0)] = 9,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: 'Know Sure Thing' (KST)"""
     # Validate arguments
 

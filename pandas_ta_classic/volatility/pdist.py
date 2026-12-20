@@ -22,7 +22,7 @@ def pdist(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Price Distance (PDIST)"""
     # Validate Arguments
     open_ = verify_series(open_)

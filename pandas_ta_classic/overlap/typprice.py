@@ -16,7 +16,7 @@ def typprice(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Typical Price (TYPPRICE)
 
     Per-bar (High + Low + Close) / 3.  Equivalent to ta.hlc3.

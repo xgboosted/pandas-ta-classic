@@ -77,7 +77,7 @@ def qqe(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Quantitative Qualitative Estimation (QQE)"""
     # Validate arguments
     wilders_length = 2 * length - 1

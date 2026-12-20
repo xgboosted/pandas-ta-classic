@@ -8,7 +8,7 @@ from pandas_ta_classic.utils._core import nan_on_short_input
 
 
 @nan_on_short_input
-def npabs(close: Series, offset: int | None = None, **kwargs: Any) -> Series | None:
+def npabs(close: Series, offset: int | None = None, **kwargs: Any) -> Series:
     """Vector Absolute Value (tulipy: ABS)."""
     close = verify_series(close)
     offset = get_offset(offset)

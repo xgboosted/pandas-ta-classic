@@ -17,7 +17,7 @@ def short_run(
     length: Annotated[int, Bound(gt=0)] = 2,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Short Run"""
     # Validate Arguments
     fast = verify_series(fast, length)

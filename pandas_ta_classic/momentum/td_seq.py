@@ -33,7 +33,7 @@ def td_seq(
     asint: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(show_all=Flag(True))],
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Tom Demark Sequential (TD_SEQ)"""
     # Validate arguments
     close = verify_series(close)
