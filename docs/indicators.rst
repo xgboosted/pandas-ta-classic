@@ -28,6 +28,10 @@ input's index and the usual name and columns, so
 ``None``; test for short data with ``result.isna().all()``. Empty input
 is the zero-row case of the same rule.
 
+No indicator returns ``None``. A required input passed as ``None`` is no
+input at all, so ``ta.rsi(None)`` raises ``ValueError`` naming the parameter;
+it returned ``None``, which ``df.ta`` dropped without a word.
+
 Inputs of different lengths are aligned on the index labels they share, so a
 benchmark with a longer history or a volume series that starts later works as
 expected. Inputs with no label in common (a ``RangeIndex`` next to a
