@@ -95,7 +95,7 @@ def cdl_risefall3methods(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with +100 (rising) / -100 (falling) / 0, or None.
+        A Series with +100 (rising) / -100 (falling) / 0.
 
     Example:
         >>> result = cdl_risefall3methods(df.open, df.high, df.low, df.close)
