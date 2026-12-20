@@ -83,3 +83,16 @@ class TestTalib08Volatility:
         yearly = pandas_ta.rogerssatchell(d.open, d.high, d.low, d.close)
         np.testing.assert_allclose(yearly, daily * np.sqrt(252), rtol=1e-12, equal_nan=True)
         assert daily.name == "RS_10_annualization1"
+
+
+@pytest.mark.parametrize("missing", ["high", "low"])
+def test_true_range_reads_nan_where_the_high_or_low_is_missing(missing):
+    """fmax skipped the missing value and read |previous close - low| (or high) as the bar's range;
+    TA-Lib's TRANGE reads NaN on that bar, and so does an ATR over it."""
+    df = get_sample_data().iloc[:30]
+    bars = {k: df[k].copy() for k in ("high", "low", "close")}
+    bars[missing].iloc[10] = np.nan
+    tr = pandas_ta.true_range(**bars)
+    assert np.isnan(tr.iloc[10])
+    assert tr.drop(tr.index[10]).iloc[1:].notna().all()
+    assert np.isnan(pandas_ta.atr(**bars, length=5).iloc[10])
