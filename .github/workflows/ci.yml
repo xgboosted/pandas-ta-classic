@@ -266,6 +266,11 @@ jobs:
       with:
         path: docs/_build/html
 
+    - name: Wait for the artifact to be listed
+      # deploy-pages looks the artifact up once and fails if GitHub's API does
+      # not list it yet: run 51537352376 found 0 artifacts 0.7 s after the upload.
+      run: sleep 15
+
     - name: Deploy to GitHub Pages
       id: deployment
       uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5

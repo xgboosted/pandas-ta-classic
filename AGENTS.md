@@ -220,11 +220,13 @@ Not greppable, so check in review: **dead code** your change orphaned, and the *
 | `testing-core` | Runs non-oracle tests on all 5 Python versions (`pytest tests/` excluding `test_oracle_registry.py` and `test_oracle_tulipy.py`) |
 | `testing-numba` | Runs the same tests with numba installed on the second-newest Python, so the `@njit` path is tested; includes `test_numba_parity.py` (JIT vs `NUMBA_DISABLE_JIT=1`) and `test_oracle_registry.py` (the JIT path against TA-Lib) |
 | `testing-oracle` | Runs `test_oracle_registry.py` + `test_oracle_tulipy.py` on all 5 Python versions |
-| `documentation` | Builds Sphinx docs with `-W` (any warning fails) + advisory linkcheck, deploys to GitHub Pages (on push only, so it does not gate PRs) |
+| `documentation` | Builds Sphinx docs with `-W` (any warning fails) + advisory linkcheck, deploys to GitHub Pages 15 s after the upload, because GitHub's API can list the artifact late (on push only, so it does not gate PRs) |
 | `pypi-publish` | Builds wheel, twine check, publishes to PyPI (on release published only) |
 
 Triggers: `push` to main, `pull_request` to main, `release` published, `workflow_dispatch`.
-Additional workflows: `mirror.yml` syncs repository to Codeberg on every push except Dependabot's (those run without its token) + nightly, when it also deletes the branches and tags that are gone from GitHub; `changelog.yml` runs `towncrier check` on each push to a non-draft PR, when one is marked ready for review, and on label changes — never on `opened`, before the fragment can exist — and fails one that adds no fragment to `changelog.d/`, unless it carries the `skip-changelog` label.
+Additional workflows: `mirror.yml` syncs repository to Codeberg on every push except Dependabot's (those run without its token) + nightly, when it also deletes the branches and tags that are gone from GitHub; its runs go one at a time, and a failed push is tried 3 times; `changelog.yml` runs `towncrier check` on each push to a non-draft PR, when one is marked ready for review, and on label changes — never on `opened`, before the fragment can exist — and fails one that adds no fragment to `changelog.d/`, unless it carries the `skip-changelog` label.
+
+**Workflow permissions:** the repository's default `GITHUB_TOKEN` is read-only. A workflow or job that writes to GitHub declares what it needs under `permissions:`, as `ci.yml` (`pages: write`, for the docs deploy) and its `pypi-publish` job do. The setting "Allow GitHub Actions to create and approve pull requests" stays on: `pypi-publish` opens the `requires-python` PR with it.
 
 **Note:** when several PRs land on `main` in quick succession, GitHub cancels a `documentation` job that is still waiting in the `pages` concurrency group, because a newer push queued its own. That is expected, not a failure: the run of the last push deploys the docs.
 
