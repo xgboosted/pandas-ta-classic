@@ -27,7 +27,13 @@ jobs:
         run: |
           git config http.postBuffer 524288000
           git remote add codeberg https://USER:${{ secrets.CODEBERG_TOKEN }}@codeberg.org/xgboosted/pandas-ta-classic.git
+          # Not a branch: pushed as refs/remotes/origin/*, it would become one named HEAD.
+          git update-ref --no-deref -d refs/remotes/origin/HEAD
+          # --prune deletes what is gone from GitHub. Nightly only: a push run
+          # with an older fetch could delete a branch another run just added.
           for i in 1 2 3; do
-            git push --all --force codeberg && break || sleep 10
+            git push --force ${{ github.event_name == 'schedule' && '--prune' || '' }} codeberg \
+              'refs/remotes/origin/*:refs/heads/*' 'refs/tags/*:refs/tags/*' && exit 0
+            sleep 10
           done
-          git push --tags --force codeberg
+          exit 1
