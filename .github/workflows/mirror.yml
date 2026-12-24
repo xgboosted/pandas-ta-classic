@@ -3,7 +3,7 @@ name: Mirror to Codeberg
 on:
   push:
   schedule:
-    - cron: "17 3 * * *"  # off the hour, when GitHub's scheduler is least loaded
+    - cron: "0 3 * * *"
 
 permissions:
   contents: read
