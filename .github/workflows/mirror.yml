@@ -3,20 +3,31 @@ name: Mirror to Codeberg
 on:
   push:
   schedule:
-    - cron: "0 0 * * *"
+    - cron: "17 3 * * *"  # off the hour, when GitHub's scheduler is least loaded
+
+permissions:
+  contents: read
 
 jobs:
   mirror:
     # A push by Dependabot runs without the repository's secrets, so it has no
     # CODEBERG_TOKEN and `git push` fails with exit code 128 (#325). Its branch
     # reaches Codeberg with the next push by anyone else or the nightly run.
-    if: github.actor != 'dependabot[bot]'
+    # Forks have no token either.
+    if: github.repository == 'xgboosted/pandas-ta-classic' && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # One at a time: a slower run with an older fetch would force-push the mirror
+    # back. queue: max, because by default a newer run cancels the waiting one.
+    concurrency:
+      group: mirror
+      queue: max
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Push mirror
         # Codeberg is a read-only mirror of GitHub — nothing should ever be
@@ -24,16 +35,19 @@ jobs:
         # sole source of truth and keeps the mirror in lockstep even across a
         # history rewrite on GitHub's side. If Codeberg ever needs to hold
         # commits GitHub doesn't have, this job will silently discard them.
+        env:
+          CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
         run: |
-          git config http.postBuffer 524288000
-          git remote add codeberg https://USER:${{ secrets.CODEBERG_TOKEN }}@codeberg.org/xgboosted/pandas-ta-classic.git
+          # The helper reads the token at push time, so it is never written to .git/config.
+          git config credential.helper '!f() { echo username=USER; echo "password=$CODEBERG_TOKEN"; }; f'
+          git remote add codeberg https://codeberg.org/xgboosted/pandas-ta-classic.git
           # Not a branch: pushed as refs/remotes/origin/*, it would become one named HEAD.
           git update-ref --no-deref -d refs/remotes/origin/HEAD
-          # --prune deletes what is gone from GitHub. Nightly only: a push run
-          # with an older fetch could delete a branch another run just added.
-          for i in 1 2 3; do
+          # --prune deletes what is gone from GitHub. Nightly only: a scheduled run
+          # always uses main's copy of this file, a push run the pushed branch's.
+          for wait in 0 30 90; do
+            sleep "$wait"
             git push --force ${{ github.event_name == 'schedule' && '--prune' || '' }} codeberg \
               'refs/remotes/origin/*:refs/heads/*' 'refs/tags/*:refs/tags/*' && exit 0
-            sleep 10
           done
           exit 1
