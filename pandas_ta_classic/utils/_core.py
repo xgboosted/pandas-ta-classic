@@ -110,6 +110,11 @@ def declared_params(fn: Callable) -> dict[str, Declared]:
     return found
 
 
+def declared_options(fn: Callable) -> frozenset[str]:
+    """The ``**kwargs`` options *fn* declares with ``Options(...)``."""
+    return frozenset(name for name, spec in declared_params(fn).items() if spec.in_kwargs)
+
+
 def _resolve_param(name: str, declared: Declared, val: Any, default: Any) -> Any:
     marker = declared.marker
     if isinstance(marker, Bound):
@@ -538,7 +543,7 @@ def nan_on_short_input(fn: Callable) -> Callable:
     # The keyword check runs here because this is the one place that knows a call is
     # the caller's own and not an inner call; a custom indicator is not checked.
     declared = declared_params(fn)
-    static = static_keywords(fn, frozenset(n for n, d in declared.items() if d.in_kwargs)) if _is_package_indicator(fn) else None
+    static = static_keywords(fn, declared_options(fn)) if _is_package_indicator(fn) else None
     # resolve() takes a default_from value from the parameter resolved before it, so that
     # parameter must be declared and come earlier; checked here, once, not at the first call
     steps = []  # (name, Declared, default_from) in signature order

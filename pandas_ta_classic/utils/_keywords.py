@@ -118,7 +118,7 @@ def _is_package_indicator(fn: Callable) -> bool:
     return fn.__module__.startswith("pandas_ta_classic.")
 
 
-def kwargs_options(fn: Callable, declared: frozenset[str] = frozenset()) -> frozenset[str]:
+def kwargs_options(fn: Callable, declared: frozenset[str]) -> frozenset[str]:
     """The options *fn* reads from ``**kwargs`` or hands on: *declared*, the ones it declares
     with ``Options(...)`` (``declared_params``), and the others ``_KWARGS_OPTIONS`` lists.
 
@@ -128,7 +128,7 @@ def kwargs_options(fn: Callable, declared: frozenset[str] = frozenset()) -> froz
     return _KWARGS_OPTIONS.get(fn.__name__, frozenset()) | declared
 
 
-def static_keywords(fn: Callable, declared: frozenset[str] = frozenset()) -> frozenset[str]:
+def static_keywords(fn: Callable, declared: frozenset[str]) -> frozenset[str]:
     """The keywords a package indicator accepts whatever moving average or pattern it runs;
     *declared* are the ``**kwargs`` options it declares with ``Options(...)``."""
     names = frozenset(inspect.signature(fn).parameters) - {"kwargs"}
@@ -161,8 +161,8 @@ def choice_keywords(name: str, arguments: Mapping[str, Any]) -> frozenset[str]:
     return frozenset()
 
 
-def accepted_keywords(fn: Callable, kwargs: Mapping[str, Any]) -> frozenset[str] | None:
-    """Every keyword *fn* accepts when called with *kwargs*.
+def accepted_keywords(fn: Callable, kwargs: Mapping[str, Any], declared: frozenset[str]) -> frozenset[str] | None:
+    """Every keyword *fn* accepts when called with *kwargs*; *declared* as in ``static_keywords()``.
 
     None for a function that is not one of the package's indicators and takes
     ``**kwargs`` (a custom indicator): its own code decides.
@@ -172,13 +172,13 @@ def accepted_keywords(fn: Callable, kwargs: Mapping[str, Any]) -> frozenset[str]
         if any(p.kind is inspect.Parameter.VAR_KEYWORD for p in parameters.values()):
             return None
         return frozenset(parameters)
-    return static_keywords(fn) | choice_keywords(fn.__name__, kwargs)
+    return static_keywords(fn, declared) | choice_keywords(fn.__name__, kwargs)
 
 
 def check_keywords(fn: Callable, static: frozenset[str], sig: inspect.Signature, args: tuple, kwargs: Mapping[str, Any]) -> None:
     """Raise TypeError when the package indicator *fn* is called with a keyword it does not accept.
 
-    *static* is ``static_keywords(fn)``, computed once by the caller.
+    *static* is ``static_keywords(fn, declared)``, computed once by the caller.
     """
     unknown = set(kwargs) - static
     if not unknown:
