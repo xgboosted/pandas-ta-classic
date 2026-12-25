@@ -517,6 +517,16 @@ def test_ma_names_its_own_missing_source() -> None:
             ta.ma(name, None, length=5)
 
 
+def test_aroon_on_length_bars_is_short_input() -> None:
+    """aroon's window spans ``length + 1`` bars: on ``length`` bars there is nothing to fill, as for any
+    short input, and ``fillna=0`` returned 0.0 there."""
+    df = get_sample_data().iloc[:15]
+    short = ta.aroon(df["high"].iloc[:14], df["low"].iloc[:14], length=14, fillna=0)
+    assert list(short.columns) == ["AROOND_14", "AROONU_14", "AROONOSC_14"]
+    assert short.isna().all().all()
+    assert ta.aroon(df["high"], df["low"], length=14, fillna=0).notna().all().all()
+
+
 def test_aobv_run_length_longer_than_the_input_returns_all_nan() -> None:
     """``run_length`` is a window like the others: one longer than the input leaves no column with values."""
     df = get_sample_data().iloc[:100]
