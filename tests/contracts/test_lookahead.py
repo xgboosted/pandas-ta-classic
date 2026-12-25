@@ -280,6 +280,16 @@ def test_indicator_is_causal(frames, name, kwargs):
     assert deviations(frames, name, kwargs) == []
 
 
+@pytest.mark.parametrize("drift", [2, 3, 4])
+@pytest.mark.parametrize("name", ["increasing", "decreasing"])
+def test_strict_steps_are_causal_at_any_drift(frames, name, drift):
+    """strict=True shifted its steps by x - (drift + 1), negative from drift=3 on.
+
+    The sweep flips booleans only, so it never called them with another drift.
+    """
+    assert deviations(frames, name, {"length": 5, "strict": True, "drift": drift}) == []
+
+
 @pytest.mark.parametrize("name", sorted(LOOKAHEAD_RULES))
 def test_lookahead_false_is_all_or_nothing(frames, name):
     """Where `lookahead=False` is honoured it must yield a fully causal result.
