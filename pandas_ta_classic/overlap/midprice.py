@@ -29,7 +29,8 @@ def midprice(
         return None
 
     # Calculate Result
-    if Imports["talib"] and talib and length > 1:
+    # TA-Lib has no min_periods: any value but the full window runs natively
+    if Imports["talib"] and talib and length > 1 and min_periods == length:
         from talib import MIDPRICE
 
         midprice = MIDPRICE(high, low, length)

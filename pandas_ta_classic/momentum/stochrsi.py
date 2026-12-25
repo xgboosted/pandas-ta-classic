@@ -78,6 +78,7 @@ def stochrsi(
         stochrsi_k = Series(fastk, index=close.index)
         stochrsi_d = Series(fastd, index=close.index)
         stochrsi_k, stochrsi_d = apply_offset([stochrsi_k, stochrsi_d], offset)
+        stochrsi_k, stochrsi_d = apply_fill([stochrsi_k, stochrsi_d], **kwargs)
         return _stochrsi_result_df(stochrsi_k, stochrsi_d, length, rsi_length, k, d)
 
     # Calculate Result
