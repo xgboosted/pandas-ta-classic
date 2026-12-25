@@ -136,7 +136,7 @@ Args:
     high (pd.Series): Series of 'high's
     low (pd.Series): Series of 'low's
     close (pd.Series): Series of 'close's
-    length (int): ATR period. Default: 10
+    length (int): Period of the ATR and of the moving average. Default: 10
     multiplier (float): ATR multiplier. Default: 3.0
     mamode (str): Moving average mode. Default: 'ema'
     offset (int): How many periods to offset the result. Default: 0

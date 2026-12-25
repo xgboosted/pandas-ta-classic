@@ -63,20 +63,16 @@ Sources:
 
 Calculation:
     Default Inputs:
-        length=20, drift=1, mamode=None
-    EMA = Exponential Moving Average
-    SMA = Simple Moving Average
+        length=13, drift=1, mamode='ema'
+    MA = the moving average mamode selects, see help(ta.ma)
 
     pv_diff = close.diff(drift) * volume
-    if mamode == 'sma':
-        EFI = SMA(pv_diff, length)
-    else:
-        EFI = EMA(pv_diff, length)
+    EFI = MA(pv_diff, length)
 
 Args:
     close (pd.Series): Series of 'close's
     volume (pd.Series): Series of 'volume's
-    length (int): The short period. Default: 13
+    length (int): The period. Default: 13
     drift (int): The diff period. Default: 1
     mamode (str): See ```help(ta.ma)```. Default: 'ema'
     offset (int): How many periods to offset the result. Default: 0

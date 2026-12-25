@@ -49,7 +49,26 @@ def cdl_tristar(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series | None:
-    """Candle Pattern: Tristar"""
+    """Candle Pattern: Tristar
+
+    Three doji, the second gapping away from the first: up, with the
+    third body below the top of the second (bearish), or down, with the
+    third body above the bottom of the second (bullish).
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with 100 (bullish) / -100 (bearish) / 0, or None.
+
+    Example:
+        >>> result = cdl_tristar(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,

@@ -105,7 +105,8 @@ Calculation:
 
 Args:
     close (pd.Series): Series of 'close's
-    length (int): It's period. Default: 14
+    length (int): Used in the column name only: gamma alone sets the
+        smoothing. Default: 14
     gamma (float): Laguerre filter coefficient (0 to 1). Default: 0.5
     offset (int): How many periods to offset the result. Default: 0
 

@@ -74,17 +74,19 @@ Sources:
 
 Calculation:
     Default Inputs:
-        length=5, mode=None
+        kind='linear', length=5, mode='linear'
 
-    if mode == "exponential" or mode == "exp":
+    if mode or kind is "exponential" or "exp":
         max(close, close[-1] - exp(-length), 0)
     else:
         DECAY = max(close, DECAY[-1] - (1 / length), 0)
 
 Args:
     close (pd.Series): Series of 'close's
+    kind (str): Same as mode; either one selects the exponential decay.
+        Default: 'linear'
     length (int): It's period. Default: 5
-    mode (str): If 'exp' then "exponential" decay. Default: 'linear'
+    mode (str): 'linear', or 'exp' / 'exponential'. Default: 'linear'
     offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:

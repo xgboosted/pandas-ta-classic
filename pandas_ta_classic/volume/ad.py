@@ -74,14 +74,14 @@ def ad(
 ad.__doc__ = """Accumulation/Distribution (AD)
 
 Accumulation/Distribution indicator utilizes the relative position
-of the close to it's High-Low range with volume.  Then it is cumulated.
+of the close to its High-Low range with volume.  Then it is cumulated.
 
 Sources:
     https://ta-lib.org/functions/ad.html
 
 Calculation:
     CUM = Cumulative Sum
-    if 'open':
+    if open_ is given:
         AD = close - open
     else:
         AD = 2 * close - high - low
@@ -95,7 +95,8 @@ Args:
     low (pd.Series): Series of 'low's
     close (pd.Series): Series of 'close's
     volume (pd.Series): Series of 'volume's
-    open_ (pd.Series): Series of 'open's
+    open_ (pd.Series, optional): Series of 'open's. When given, close - open
+        replaces the close location value. Default: None
     talib (bool): If TA Lib is installed and talib is True, Returns the TA Lib
         version. Default: False
     offset (int): How many periods to offset the result. Default: 0

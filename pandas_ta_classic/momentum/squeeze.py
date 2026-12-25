@@ -228,16 +228,16 @@ Sources:
 Calculation:
     Default Inputs:
         bb_length=20, bb_std=2, kc_length=20, kc_scalar=1.5, mom_length=12,
-        mom_smooth=12, tr=True, lazybear=False,
+        mom_smooth=6, use_tr=True, mamode='sma', lazybear=False
     BB = Bollinger Bands
     KC = Keltner Channels
     MOM = Momentum
     MA = the moving average mamode selects, see help(ta.ma)
     TR = True Range
 
-    RANGE = TR(high, low, close) if using_tr else high - low
-    BB_LOW, BB_MID, BB_HIGH = BB(close, bb_length, std=bb_std)
-    KC_LOW, KC_MID, KC_HIGH = KC(high, low, close, kc_length, kc_scalar, TR)
+    RANGE = TR(high, low, close) if use_tr else high - low
+    BB_LOW, BB_MID, BB_HIGH = BB(close, bb_length, std=bb_std, mamode)
+    KC_LOW, KC_MID, KC_HIGH = KC(high, low, close, kc_length, kc_scalar, use_tr, mamode)
 
     if lazybear:
         HH = high.rolling(kc_length).max()
@@ -250,7 +250,7 @@ Calculation:
 
     SQZ_ON  = (BB_LOW > KC_LOW) and (BB_HIGH < KC_HIGH)
     SQZ_OFF = (BB_LOW < KC_LOW) and (BB_HIGH > KC_HIGH)
-    NO_SQZ = !SQZ_ON and !SQZ_OFF
+    SQZ_NO  = !SQZ_ON and !SQZ_OFF
 
 Args:
     high (pd.Series): Series of 'high's

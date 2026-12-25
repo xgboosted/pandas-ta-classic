@@ -81,8 +81,8 @@ Args:
 
 Kwargs:
     lookahead (bool): When False, centered is forced off so no value depends
-        on later bars. Both modes name the column DPO_{length}, so the name
-        does not tell them apart. Default: True
+        on later bars; the column is then DPO_{length}_centered0 instead of
+        DPO_{length}. Default: True
     fillna (value, optional): pd.DataFrame.fillna(value)
     fill_method (value, optional): Type of fill method
 

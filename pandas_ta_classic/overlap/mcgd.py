@@ -93,7 +93,8 @@ Args:
     close (pd.Series): Series of 'close's
     length (int): Indicator's period. Default: 10
     offset (int): Number of periods to offset the result. Default: 0
-    c (float): Multiplier for the denominator, sometimes set to 0.6. Default: 1
+    c (float): Multiplier for the denominator, above 0 and at most 1,
+        sometimes set to 0.6. Default: 1
 
 Kwargs:
     fillna (value, optional): pd.DataFrame.fillna(value)

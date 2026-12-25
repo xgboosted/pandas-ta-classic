@@ -127,6 +127,8 @@ Args:
 
 Kwargs:
     run_length (int, optional): Lookback for long/short run. Default: 2
+    talib (bool, optional): Forwarded to both moving averages.
+        Default: False
     fillna (value, optional): pd.DataFrame.fillna(value)
     fill_method (value, optional): Type of fill method
 

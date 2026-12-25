@@ -70,9 +70,9 @@ def ema(
 
 ema.__doc__ = """Exponential Moving Average (EMA)
 
-The Exponential Moving Average is more responsive moving average compared to the
-Simple Moving Average (SMA).  The weights are determined by alpha which is
-proportional to it's length.  There are several different methods of calculating
+The Exponential Moving Average is a more responsive moving average compared to the
+Simple Moving Average (SMA).  The weights are determined by alpha,
+2 / (length + 1), which shrinks as the length grows.  There are several different methods of calculating
 EMA.  One method uses just the standard definition of EMA and another uses the
 SMA to generate the initial value for the rest of the calculation.
 
@@ -85,7 +85,7 @@ Calculation:
         length=10, adjust=False, sma=True
     if sma:
         sma_nth = close[0:length].sum() / length
-        close[:length - 1] = np.NaN
+        close[:length - 1] = np.nan
         close.iloc[length - 1] = sma_nth
     EMA = close.ewm(span=length, adjust=adjust).mean()
 
@@ -97,7 +97,8 @@ Args:
     offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:
-    adjust (bool, optional): Default: False
+    adjust (bool, optional): If True, divides by the sum of the weights so
+        far, as pandas' ewm(adjust=True) does. Default: False
     sma (bool, optional): If True, uses SMA for initial value. Default: True
     fillna (value, optional): pd.DataFrame.fillna(value)
     fill_method (value, optional): Type of fill method

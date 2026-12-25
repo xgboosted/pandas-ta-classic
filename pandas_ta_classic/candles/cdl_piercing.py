@@ -54,7 +54,25 @@ def cdl_piercing(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series | None:
-    """Candle Pattern: Piercing"""
+    """Candle Pattern: Piercing
+
+    A long black candle, then a long white candle that opens below the
+    first one's low and closes within its real body, above the midpoint.
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with 100 (bullish) / 0, or None.
+
+    Example:
+        >>> result = cdl_piercing(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,

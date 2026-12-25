@@ -94,6 +94,7 @@ Kwargs:
     adjust (bool, optional): Forwarded to each ema(). Default: False
     sma (bool, optional): Forwarded to each ema(): seed it with an SMA.
         Default: True
+    talib (bool, optional): Forwarded to each ema(). Default: False
     fillna (value, optional): pd.DataFrame.fillna(value)
     fill_method (value, optional): Type of fill method
 

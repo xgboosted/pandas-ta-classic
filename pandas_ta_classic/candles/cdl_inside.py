@@ -56,11 +56,11 @@ def cdl_inside(
 
 cdl_inside.__doc__ = """Candle Type: Inside Bar
 
-An Inside Bar is a bar that is engulfed by the prior highs and lows of it's
-previous bar. In other words, the current bar is smaller than it's previous bar.
+An Inside Bar is a bar that is engulfed by the high and low of its previous
+bar. In other words, the current bar is smaller than its previous bar.
 Set asbool=True if you want to know if it is an Inside Bar. Note by default
 asbool=False so this returns 0 if it is not an Inside Bar, scalar (100) if it is
-an Inside Bar and close > open, and -scalar (-100) if it is an Inside Bar but
+an Inside Bar and close >= open, and -scalar (-100) if it is an Inside Bar but
 close < open, as the other candle patterns read. A bar with a missing open,
 high, low or close is not an Inside Bar: it reads 0 (False with asbool=True),
 and the next bar is compared with the last complete bar before it.
@@ -70,7 +70,7 @@ Sources:
 
 Calculation:
     Default Inputs:
-        asbool=False
+        asbool=False, scalar=100
     inside = (high.diff() < 0) & (low.diff() > 0)
 
     if not asbool:

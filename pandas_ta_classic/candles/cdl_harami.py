@@ -55,7 +55,27 @@ def cdl_harami(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series | None:
-    """Candle Pattern: Harami"""
+    """Candle Pattern: Harami
+
+    A long candle, then a short candle whose real body lies inside the
+    first one's. Bullish after a black candle, bearish after a white
+    one.
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with 100 (bullish) / -100 (bearish) / 0, or None; 80 / -80 when one end
+        of the two real bodies is equal.
+
+    Example:
+        >>> result = cdl_harami(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,

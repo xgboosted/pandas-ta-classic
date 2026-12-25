@@ -75,7 +75,6 @@ Kwargs:
 
 Returns:
     pd.Series: New feature generated.
-    None: If close or benchmark is shorter than the window (short-input contract).
-        A missing benchmark raises ValueError; strategy("all") excludes this
+        All NaN when close or benchmark is shorter than the window. A missing benchmark raises ValueError; strategy("all") excludes this
         indicator unless a benchmark= is broadcast.
 """

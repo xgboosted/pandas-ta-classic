@@ -187,8 +187,8 @@ def macd(
 
 macd.__doc__ = """Moving Average Convergence Divergence (MACD)
 
-The MACD is a popular indicator to that is used to identify a security's trend.
-While APO and MACD are the same calculation, MACD also returns two more series
+The MACD is a popular indicator that is used to identify a security's trend.
+While APO with mamode='ema' and MACD are the same calculation, MACD also returns two more series
 called Signal and Histogram. The Signal is an EMA of MACD and the Histogram is
 the difference of MACD and Signal.
 

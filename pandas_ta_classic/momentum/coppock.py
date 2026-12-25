@@ -50,7 +50,7 @@ def coppock(
 coppock.__doc__ = """Coppock Curve (COPC)
 
 Coppock Curve (originally called the "Trendex Model") is a momentum indicator
-is designed for use on a monthly time scale.  Although designed for monthly
+designed for use on a monthly time scale.  Although designed for monthly
 use, a daily calculation over the same period can be made, converting the
 periods to 294-day and 231-day rate of changes, and a 210-day weighted
 moving average.
@@ -61,12 +61,9 @@ Sources:
 Calculation:
     Default Inputs:
         length=10, fast=11, slow=14
-    SMA = Simple Moving Average
-    MAD = Mean Absolute Deviation
-    tp = typical_price = hlc3 = (high + low + close) / 3
-    mean_tp = SMA(tp, length)
-    mad_tp = MAD(tp, length)
-    CCI = (tp - mean_tp) / (c * mad_tp)
+    ROC = Rate of Change
+    WMA = Weighted Moving Average
+    COPC = WMA(ROC(close, fast) + ROC(close, slow), length)
 
 Args:
     close (pd.Series): Series of 'close's

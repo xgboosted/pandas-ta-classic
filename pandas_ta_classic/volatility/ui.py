@@ -76,8 +76,8 @@ Calculation:
 
 Args:
     close (pd.Series): Series of 'close's
-    length (int): The short period.  Default: 14
-    scalar (float): A positive float to scale the bands. Default: 100
+    length (int): The period.  Default: 14
+    scalar (float): How much to magnify. Default: 100
     offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:

@@ -121,8 +121,8 @@ Args:
     minperiod (int): Minimum allowed period. Default: 2
     maxperiod (int): Maximum allowed period. Default: 30
     mamode (int): MA type (TA-Lib convention). Default: 0 (SMA).
-        Only mamode=0 (SMA) is supported natively. All other values
-        require TA-Lib and emit a UserWarning if talib=False.
+        Only mamode=0 (SMA) is supported natively. Any other value
+        needs talib=True with TA-Lib installed and raises ValueError without.
     talib (bool): Use TA-Lib if installed. Default: False
     offset (int): Result offset. Default: 0
 

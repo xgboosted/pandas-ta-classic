@@ -6,7 +6,7 @@ Unlike EMA-seeded RMA (``overlap/rma.py``), this uses the Wilder convention:
     smoothed[t] = smoothed[t-1] * (1 - 1/length) + raw[t]
 
 This is the algorithm used internally by TA-Lib's PLUS_DM, MINUS_DM,
-DX, ADX, ADXR (Wilder-variant RSI), ATR, and NATR.
+DX, ADX and ADXR.
 
 References
 ----------
@@ -52,7 +52,7 @@ def wilder_smooth(raw: Series, length: int) -> Series:
         and so is any longer leading NaN run: the seed is the sum of the
         ``length - 1`` values that follow it, as TA-Lib does for chained input.
     length : int
-        Smoothing period (e.g. 14 for ADX, 5 for Fast Stochastic).
+        Smoothing period (e.g. 14 for ADX).
 
     Returns
     -------

@@ -81,10 +81,10 @@ Sources:
 
 Calculation:
     Default Inputs:
-        length=18, signal=9, scalar=100
+        length=18, signal=9, scalar=100, drift=1
 
-    TRIX = TRIX(close, length, scalar)
-    Signal = EMA(TRIX, signal)
+    TRIX = TRIX(close, length, scalar, drift)
+    Signal = SMA(TRIX, signal)
     Histogram = TRIX - Signal
 
 Args:

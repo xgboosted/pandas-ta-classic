@@ -121,11 +121,12 @@ Args:
         of `length` bars. Default: False
     ddof (int): Delta Degrees of Freedom for the rolling standard deviation.
         Must be 0 <= ddof < length; ignored when full=True. Default: 1
+    offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:
     fillna (value, optional): pd.DataFrame.fillna(value)
     fill_method (value, optional): Type of fill method
 
 Returns:
-    pd.Series: CDL_DOJI column.
+    pd.DataFrame: open, high, low, close Z Score columns.
 """

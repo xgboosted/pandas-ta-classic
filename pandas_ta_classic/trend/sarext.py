@@ -250,7 +250,10 @@ Sources:
 Args:
     high (pd.Series): High price series.
     low (pd.Series): Low price series.
-    startvalue (float): Starting SAR value (0 = use first high/low). Default: 0
+    startvalue (float): Starting SAR value: positive starts long,
+        negative short at its absolute value, and 0 takes the direction from
+        the first directional movement and the SAR from the first high or low.
+        Default: 0
     offsetonreverse (float): Fractional offset added to SAR on reversal. Default: 0
     accelerationinitlong (float): Initial AF for long positions. Default: 0.02
     accelerationlong (float): AF increment for long positions. Default: 0.02

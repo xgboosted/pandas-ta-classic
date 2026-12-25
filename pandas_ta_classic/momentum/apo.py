@@ -68,8 +68,9 @@ def apo(
 apo.__doc__ = """Absolute Price Oscillator (APO)
 
 The Absolute Price Oscillator is an indicator used to measure a security's
-momentum.  It is simply the difference of two Exponential Moving Averages
-(EMA) of two different periods. Note: APO and MACD lines are equivalent.
+momentum.  It is simply the difference of two moving averages of two different
+periods, simple ones (SMA) by default. Note: the APO and MACD lines are
+equivalent with mamode='ema'.
 
 Sources:
     https://ta-lib.org/functions/apo.html
@@ -77,8 +78,8 @@ Sources:
 Calculation:
     Default Inputs:
         fast=12, slow=26
-    SMA = Simple Moving Average
-    APO = SMA(close, fast) - SMA(close, slow)
+    MA = the moving average mamode selects, see help(ta.ma)
+    APO = MA(close, fast) - MA(close, slow)
 
 Args:
     close (pd.Series): Series of 'close's

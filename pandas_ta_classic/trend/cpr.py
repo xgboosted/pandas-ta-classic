@@ -422,11 +422,13 @@ Args:
         Options: 'intraday', 'daily', 'weekly', 'monthly'. Default: 'daily'
     levels (str): Which pivot levels to calculate.
         Options: 'basic' (TC/P/BC), 'standard' (+R1/R2/S1/S2),
-                 'extended' (+R3/R4/S3/S4), 'all'. Default: 'standard'
+                 'extended' (+R3/R4/S3/S4), 'all' (same as 'extended').
+        'fibonacci' has no R4/S4, and 'woodie' stops at R2/S2.
+        Default: 'standard'
     width_analysis (bool): Calculate CPR width metrics. Default: True
     price_position (bool): Calculate price position relative to CPR. Default: True
     virgin_cpr (bool): Detect virgin (untested) CPR levels. Default: False.
-        Not causal -- see the warning below. Forced to False by lookahead=False.
+        Not causal -- see the warning above. Forced to False by lookahead=False.
     offset (int): How many periods to offset the result. Default: 0
 
     Note: ``interval`` was removed; it never had an effect, and passing it

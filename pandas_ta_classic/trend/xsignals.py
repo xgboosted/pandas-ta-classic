@@ -97,7 +97,7 @@ tsignals so it can determine the appropriate Entries and Exits. When 'long' is
 False, it does the same but for the short side.
 
 Example:
-# These are two different outcomes and depends on the indicator and it's
+# These are two different outcomes and depend on the indicator and its
 # characteristics. Please check BOTH outcomes BEFORE making an Issue.
 rsi = df.ta.rsi()
 # Returns tsignal DataFrame when RSI crosses above 20 and then below 80
@@ -109,7 +109,7 @@ Source: Kevin Johnson
 
 Calculation:
     Default Inputs:
-        asbool=False, trade_offset=0, drift=1
+        above=True, long=True, asbool=False, trade_offset=0
         (xa, xb: no defaults — required)
 
     trades = trends.diff().shift(trade_offset).fillna(0).astype(int)
@@ -136,8 +136,8 @@ Args:
     # TSIGNAL Passthrough arguments
     asbool (bool): If True, it converts the Trends, Entries and Exits columns to
         booleans. When boolean, it is also useful for backtesting with
-        vectorbt's Portfolio.from_signal(close, entries, exits) Default: False
-    trade_offset (value): Value used shift the trade entries/exits Use 1 for
+        vectorbt's Portfolio.from_signals(close, entries, exits). Default: False
+    trade_offset (value): Value used to shift the trade entries/exits. Use 1 for
         backtesting and 0 for live. Default: 0
     Note: ``trend_reset`` was removed; it never had an effect, and passing it
     raises TypeError. ``trade_offset`` and ``offset`` are keyword-only.

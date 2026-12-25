@@ -112,7 +112,7 @@ Sources:
 
 Calculation:
     Default Inputs:
-        length=10
+        length=10, fast=2, slow=30, drift=1
 
 Args:
     close (pd.Series): Series of 'close's

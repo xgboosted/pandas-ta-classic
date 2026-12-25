@@ -81,7 +81,6 @@ Calculation:
     Default Inputs:
         length=14, drift=1
     TR = True Range
-    SMA = Simple Moving Average
     tr = TR(high, low, close)
     tr_sum = tr.rolling(length).sum()
 
@@ -95,11 +94,12 @@ Args:
     high (pd.Series): Series of 'high's
     low (pd.Series): Series of 'low's
     close (pd.Series): Series of 'close's
-    length (int): ROC 1 period. Default: 14
+    length (int): The period of the sums. Default: 14
     drift (int): The difference period. Default: 1
     offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:
+    min_periods (int): Minimum observations required. Default: length
     fillna (value, optional): pd.DataFrame.fillna(value)
     fill_method (value, optional): Type of fill method
 

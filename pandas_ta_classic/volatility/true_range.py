@@ -74,7 +74,7 @@ def true_range(
 
 true_range.__doc__ = """True Range
 
-An method to expand a classical range (high minus low) to include
+A method to expand a classical range (high minus low) to include
 possible gap scenarios.
 
 Sources:
@@ -84,8 +84,9 @@ Calculation:
     Default Inputs:
         drift=1
     ABS = Absolute Value
+    MAX = Maximum of the three, bar by bar
     prev_close = close.shift(drift)
-    TRUE_RANGE = ABS([high - low, high - prev_close, low - prev_close])
+    TRUE_RANGE = MAX(ABS([high - low, high - prev_close, low - prev_close]))
 
 Args:
     high (pd.Series): Series of 'high's

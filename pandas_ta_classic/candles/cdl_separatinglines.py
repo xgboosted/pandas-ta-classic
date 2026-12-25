@@ -53,7 +53,26 @@ def cdl_separatinglines(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series | None:
-    """Candle Pattern: Separatinglines"""
+    """Candle Pattern: Separatinglines
+
+    Two candles of opposite color with the same open, the second a belt
+    hold: a long white candle with a very short lower shadow (bullish)
+    or a long black candle with a very short upper shadow (bearish).
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with 100 (bullish) / -100 (bearish) / 0, or None.
+
+    Example:
+        >>> result = cdl_separatinglines(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,

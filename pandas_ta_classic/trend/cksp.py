@@ -68,7 +68,7 @@ def cksp(
 
 cksp.__doc__ = """Chande Kroll Stop (CKSP)
 
-The Tushar Chande and Stanley Kroll in their book
+By Tushar Chande and Stanley Kroll, in their book
 “The New Technical Trader”. It is a trend-following indicator,
 identifying your stop by calculating the average true range of
 the recent market volatility. The indicator defaults to the implementation
@@ -79,7 +79,7 @@ simple moving average.
 
 Sources:
     https://www.tradingview.com/support/solutions/43000589105-chande-kroll-stop/
-    "The New Technical Trader", Wikey 1st ed. ISBN 9780471597803, page 95
+    "The New Technical Trader", Wiley 1st ed. ISBN 9780471597803, page 95
 
 Calculation:
     Default Inputs:
@@ -93,6 +93,8 @@ Calculation:
     SS = SS0.rolling(q).min()
 
 Args:
+    high (pd.Series): Series of 'high's
+    low (pd.Series): Series of 'low's
     close (pd.Series): Series of 'close's
     p (int): ATR and first stop period. Default: 10 in both modes
     x (float): ATR scalar. Default: 1 in TV mode, 3 otherwise

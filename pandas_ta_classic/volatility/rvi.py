@@ -124,15 +124,15 @@ Sources:
 
 Calculation:
     Default Inputs:
-        length=14, scalar=100, refined=None, thirds=None
-    EMA = Exponential Moving Average
+        length=14, scalar=100, refined=False, thirds=False, mamode='ema', drift=1
+    MA = the moving average mamode selects, see help(ta.ma)
     STDEV = Standard Deviation
 
-    UP = STDEV(src, length) IF src.diff() > 0 ELSE 0
-    DOWN = STDEV(src, length) IF src.diff() <= 0 ELSE 0
+    UP = STDEV(src, length) IF src.diff(drift) > 0 ELSE 0
+    DOWN = STDEV(src, length) IF src.diff(drift) < 0 ELSE 0
 
-    UPSUM = EMA(UP, length)
-    DOWNSUM = EMA(DOWN, length)
+    UPSUM = MA(UP, length)
+    DOWNSUM = MA(DOWN, length)
 
     RVI = scalar * (UPSUM / (UPSUM + DOWNSUM))
 
@@ -140,12 +140,13 @@ Args:
     high (pd.Series): Series of 'high's
     low (pd.Series): Series of 'low's
     close (pd.Series): Series of 'close's
-    length (int): The short period. Default: 14
-    scalar (float): A positive float to scale the bands. Default: 100
+    length (int): The period. Default: 14
+    scalar (float): How much to magnify. Default: 100
     refined (bool): Use 'refined' calculation which is the average of
         RVI(high) and RVI(low) instead of RVI(close). Default: False
-    thirds (bool): Average of high, low and close. Default: False
+    thirds (bool): Average of RVI(high), RVI(low) and RVI(close). Default: False
     mamode (str): See ```help(ta.ma)```. Default: 'ema'
+    drift (int): The difference period. Default: 1
     offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:
@@ -153,5 +154,5 @@ Kwargs:
     fill_method (value, optional): Type of fill method
 
 Returns:
-    pd.DataFrame: lower, basis, upper columns.
+    pd.Series: New feature generated.
 """

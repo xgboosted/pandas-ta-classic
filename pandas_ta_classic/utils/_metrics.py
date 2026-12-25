@@ -78,14 +78,14 @@ def calmar_ratio(close: Series, method: str = "percent", years: int = 3) -> floa
 
 def downside_deviation(returns: Series, benchmark_rate: float = 0.0, tf: str = "years") -> float:
     """Downside Deviation for the Sortino ratio.
-    Benchmark rate is assumed to be annualized. Adjusted according for the
+    Benchmark rate is assumed to be annualized. Adjusted for the
     number of periods per year seen in the data.
 
     Args:
         returns (pd.Series): Series of returns
         benchmark_rate (float): Benchmark Rate to use. Default: 0.0
-        tf (str): Time Frame options: 'days', 'weeks', 'months', and 'years'.
-            Default: 'years'
+        tf (str): Time Frame options: 'years', 'months', 'weeks', 'days',
+            'hours', 'minutes' and 'seconds'. Default: 'years'
 
     Returns:
         float: sqrt(sum(min(0, r - T)^2) / n) over the n returns, annualized.
@@ -241,7 +241,7 @@ def optimal_leverage(
     Raises:
         ValueError: ``close`` is None or contains NaN; ``period`` or
             ``capital`` is not a finite number above 0; ``benchmark_rate`` is
-            not a finite number.
+            not a finite number; the returns have a standard deviation of 0.
 
     >>> result = ta.optimal_leverage(close, benchmark_rate=0.0, log=False)
     """
@@ -359,7 +359,7 @@ def sortino_ratio(close: Series, benchmark_rate: float = 0.0, log: bool = False)
 
     Raises:
         ValueError: ``close`` is None or contains NaN; ``benchmark_rate`` is
-            not a finite number.
+            not a finite number above -1.
 
     >>> result = ta.sortino_ratio(close, benchmark_rate=0.0, log=False)
     """
@@ -389,13 +389,14 @@ def volatility(
 
     Args:
         close (pd.Series): Series of 'close's
-        tf (str): Time Frame options: 'days', 'weeks', 'months', and 'years'.
-            Default: 'years'
-        returns (bool): If True, then it replace the close Series with the user
-            defined Series; typically user generated returns or percent returns
-            or log returns. Default: False
+        tf (str): Time Frame options: 'years', 'months', 'weeks', 'days',
+            'hours', 'minutes' and 'seconds'. Default: 'years'
+        returns (bool): If True, then ``close`` already holds returns (percent, log or
+            user generated) and is used as given. Default: False
         log (bool): If True, calculates log_return. Otherwise it calculates
             percent_return. Default: False
+        nearest_day (bool, optional): With tf='years', round the periods per
+            year up to a whole number. Default: False
 
     Raises:
         ValueError: ``close`` is None or contains NaN; with ``returns=True``, the returns

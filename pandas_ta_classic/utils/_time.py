@@ -16,7 +16,7 @@ def df_year_to_date(df: DataFrame) -> DataFrame:
 
 
 def final_time(stime: float) -> str:
-    """Human readable elapsed time. Calculates the final time elasped since
+    """Human readable elapsed time. Calculates the final time elapsed since
     stime and returns a string with microseconds and seconds."""
     _require_input(stime, "final_time", "stime")
     time_diff = perf_counter() - stime

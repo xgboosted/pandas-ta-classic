@@ -51,7 +51,26 @@ def cdl_dojistar(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series | None:
-    """Candle Pattern: Dojistar"""
+    """Candle Pattern: Dojistar
+
+    A long candle, then a doji whose real body gaps away in its
+    direction: down after a black candle (bullish), up after a white one
+    (bearish).
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with 100 (bullish) / -100 (bearish) / 0, or None.
+
+    Example:
+        >>> result = cdl_dojistar(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,

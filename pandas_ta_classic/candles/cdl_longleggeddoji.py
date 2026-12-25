@@ -46,7 +46,24 @@ def cdl_longleggeddoji(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series | None:
-    """Candle Pattern: Longleggeddoji"""
+    """Candle Pattern: Longleggeddoji
+
+    A doji with at least one long shadow.
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with 100 / 0, or None. 100 marks the doji, not a direction.
+
+    Example:
+        >>> result = cdl_longleggeddoji(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,
