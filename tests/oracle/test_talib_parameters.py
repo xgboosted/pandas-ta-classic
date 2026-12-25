@@ -104,6 +104,27 @@ def test_non_default_parameter_runs_natively():
     assert not ta.rsi(close, talib=True).equals(ta.rsi(close, talib=False))  # defaults still use TA-Lib
 
 
+def test_min_periods_below_length_runs_natively():
+    """The sweep above calls midpoint and midprice at length=2, where its candidates
+    hold no valid min_periods but the default, so the ignored option went unseen."""
+    frame = get_sample_data().iloc[:300]
+    for func, series in ((ta.midpoint, [frame.close]), (ta.midprice, [frame.high, frame.low])):
+        native = func(*series, length=10, min_periods=3, talib=False)
+        assert native.first_valid_index() == frame.index[2]
+        assert func(*series, length=10, min_periods=3, talib=True).equals(native)
+
+
+def test_stochrsi_fills_on_the_talib_path():
+    """k=1 is the one call TA-Lib computes, and it returned before apply_fill()."""
+    close = get_sample_data().close.iloc[:300]
+    unfilled = ta.stochrsi(close, k=1, talib=True)
+    assert unfilled.isna().any().all()
+    assert np.array_equal(ta.stochrsi(close, k=1, talib=True, fillna=0).to_numpy(), unfilled.fillna(0).to_numpy())
+    shifted = ta.stochrsi(close, k=1, talib=True, offset=-5)
+    filled = ta.stochrsi(close, k=1, talib=True, offset=-5, fill_method="ffill")
+    assert np.array_equal(filled.to_numpy(), shifted.ffill().to_numpy(), equal_nan=True)
+
+
 def test_macdfix_keeps_its_signal_columns_on_the_talib_path():
     """The sweep above reads the signature, so a `**kwargs` option is invisible to it.
 
