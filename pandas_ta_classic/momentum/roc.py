@@ -56,7 +56,7 @@ It is a pure momentum oscillator that measures the percent change in price with 
 previous price 'n' (or length) periods ago.
 
 Sources:
-    https://www.tradingview.com/wiki/Rate_of_Change_(ROC)
+    https://www.tradingview.com/support/solutions/43000502343-rate-of-change-roc/
 
 Calculation:
     Default Inputs:

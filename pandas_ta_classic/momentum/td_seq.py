@@ -88,7 +88,7 @@ Tom DeMark's Sequential indicator attempts to identify a price point where an
 uptrend or a downtrend exhausts itself and reverses.
 
 Sources:
-    https://tradetrekker.wordpress.com/tdsequential/
+    https://web.archive.org/web/20220921231106/https://tradetrekker.wordpress.com/tdsequential/
 
 Calculation:
     Compare current close price with 4 days ago price, up to 13 days. For the

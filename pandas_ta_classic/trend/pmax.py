@@ -113,7 +113,6 @@ identify trend direction and potential reversal points.
 
 Sources:
     https://www.tradingview.com/script/sU9molfV/
-    https://www.prorealcode.com/prorealtime-indicators/pmax/
 
 Calculation:
     Default Inputs:

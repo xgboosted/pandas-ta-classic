@@ -136,7 +136,7 @@ direction, setting stop loss, identify support and resistance, and/or
 generate buy & sell signals.
 
 Sources:
-    http://www.freebsensetips.com/blog/detail/7/What-is-supertrend-indicator-its-calculation
+    https://ta-lib.org/functions/supertrend.html
 
 Calculation:
     Default Inputs:

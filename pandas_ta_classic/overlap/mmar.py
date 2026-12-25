@@ -58,7 +58,7 @@ multiple EMAs with incrementally increasing periods. It helps identify trend
 strength and direction through the spacing and alignment of the moving averages.
 
 Sources:
-    https://www.tradingview.com/script/a87v7d4L-Madrid-Moving-Average-Ribbon/
+    https://www.tradingview.com/script/1JKqmEKy-Madrid-Moving-Average-Ribbon/
     https://www.forexstrategiesresources.com/trend-following-forex-strategies/
 
 Calculation:

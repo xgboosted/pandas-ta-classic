@@ -61,7 +61,7 @@ The Double Exponential Moving Average attempts to a smoother average with less
 lag than the normal Exponential Moving Average (EMA).
 
 Sources:
-    https://www.tradingtechnologies.com/help/x-study/technical-indicator-definitions/double-exponential-moving-average-dema/
+    https://ta-lib.org/functions/dema.html
 
 Calculation:
     Default Inputs:

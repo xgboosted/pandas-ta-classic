@@ -70,7 +70,7 @@ The Mass Index is a non-directional volatility indicator that utilitizes the
 High-Low Range to identify trend reversals based on range expansions.
 
 Sources:
-    https://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:mass_index
+    https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/mass-index
     mi = sum(ema(high - low, 9) / ema(ema(high - low, 9), 9), length)
 
 Calculation:

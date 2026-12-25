@@ -70,7 +70,7 @@ trix.__doc__ = """Trix (TRIX)
 TRIX is a momentum oscillator to identify divergences.
 
 Sources:
-    https://www.tradingview.com/wiki/TRIX
+    https://www.tradingview.com/support/solutions/43000502331-trix/
 
 Calculation:
     Default Inputs:

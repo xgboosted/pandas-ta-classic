@@ -77,7 +77,7 @@ Attempts to capture the momentum of an asset with overbought at 50 and
 oversold at -50.
 
 Sources:
-    https://www.tradingtechnologies.com/help/x-study/technical-indicator-definitions/chande-momentum-oscillator-cmo/
+    https://ta-lib.org/functions/cmo.html
     https://www.tradingview.com/script/hdrf0fXV-Variable-Index-Dynamic-Average-VIDYA/
 
 Calculation:

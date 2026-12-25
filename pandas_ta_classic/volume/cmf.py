@@ -71,7 +71,7 @@ period in conjunction with Accumulation/Distribution.
 
 Sources:
     https://www.tradingview.com/wiki/Chaikin_Money_Flow_(CMF)
-    https://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:chaikin_money_flow_cmf
+    https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/chaikin-money-flow-cmf
 
 Calculation:
     Default Inputs:

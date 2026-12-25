@@ -78,7 +78,7 @@ view implementation uses the Welles Wilder moving average, the book uses a
 simple moving average.
 
 Sources:
-    https://www.multicharts.com/discussion/viewtopic.php?t=48914
+    https://www.tradingview.com/support/solutions/43000589105-chande-kroll-stop/
     "The New Technical Trader", Wikey 1st ed. ISBN 9780471597803, page 95
 
 Calculation:

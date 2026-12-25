@@ -221,7 +221,7 @@ conversely, when the volatility declines, the distance also decreases. It finds
 sections of the Bollinger Bands® study which fall inside the Keltner's Channels.
 
 Sources:
-    https://tradestation.tradingappstore.com/products/TTMSqueeze
+    https://web.archive.org/web/20210323215015/https://tradestation.tradingappstore.com/products/TTMSqueeze
     https://www.tradingview.com/scripts/lazybear/
     https://tlc.thinkorswim.com/center/reference/Tech-Indicators/studies-library/T-U/TTM-Squeeze
 

@@ -77,7 +77,7 @@ EMA.  One method uses just the standard definition of EMA and another uses the
 SMA to generate the initial value for the rest of the calculation.
 
 Sources:
-    https://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:moving_averages
+    https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/moving-averages-simple-and-exponential
     https://www.investopedia.com/ask/answers/122314/what-exponential-moving-average-ema-formula-and-how-ema-calculated.asp
 
 Calculation:

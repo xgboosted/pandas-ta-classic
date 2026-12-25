@@ -92,7 +92,7 @@ the design of the filter. So two poles uses two prior SSF bars and three poles
 uses three prior SSF bars for their filter calculations.
 
 Sources:
-    http://www.stockspotter.com/files/PredictiveIndicators.pdf
+    https://web.archive.org/web/20210513154615/http://www.stockspotter.com/files/PredictiveIndicators.pdf
     https://www.tradingview.com/script/VdJy0yBJ-Ehlers-Super-Smoother-Filter/
     https://www.mql5.com/en/code/588
     https://www.mql5.com/en/code/589

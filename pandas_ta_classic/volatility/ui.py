@@ -57,7 +57,7 @@ The Ulcer Index by Peter Martin measures the downside volatility with the use of
 the Quadratic Mean, which has the effect of emphasising large drawdowns.
 
 Sources:
-    https://library.tradingtechnologies.com/trade/chrt-ti-ulcer-index.html
+    https://ta-lib.org/functions/ulcer_roll.html
     https://en.wikipedia.org/wiki/Ulcer_index
     http://www.tangotools.com/ui/ui.htm
 

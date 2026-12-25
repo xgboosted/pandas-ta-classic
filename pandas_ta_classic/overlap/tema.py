@@ -60,7 +60,7 @@ tema.__doc__ = """Triple Exponential Moving Average (TEMA)
 A less laggy Exponential Moving Average.
 
 Sources:
-    https://www.tradingtechnologies.com/help/x-study/technical-indicator-definitions/triple-exponential-moving-average-tema/
+    https://ta-lib.org/functions/tema.html
 
 Calculation:
     Default Inputs:

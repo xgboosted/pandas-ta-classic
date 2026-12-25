@@ -76,7 +76,7 @@ Aroon attempts to identify if a security is trending and how strong.
 
 Sources:
     https://www.tradingview.com/wiki/Aroon
-    https://www.tradingtechnologies.com/help/x-study/technical-indicator-definitions/aroon-ar/
+    https://ta-lib.org/functions/aroon.html
 
 Calculation:
     Default Inputs:

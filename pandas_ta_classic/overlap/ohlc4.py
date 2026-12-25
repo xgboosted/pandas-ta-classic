@@ -56,8 +56,8 @@ action across the entire period, giving equal weight to all four OHLC values.
 It's commonly used as a smoother alternative to close prices alone.
 
 Sources:
-    https://www.tradingview.com/support/solutions/43000502001-ohlc4/
-    https://www.investopedia.com/terms/o/ohlc-chart.asp
+    https://ta-lib.org/functions/avgprice.html
+    https://www.investopedia.com/terms/o/ohlcchart.asp
 
 Calculation:
     Default Inputs:

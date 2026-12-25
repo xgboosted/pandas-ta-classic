@@ -125,7 +125,7 @@ Warning:
     receive this one.
 
 Sources:
-    https://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:volume_by_price
+    https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/volume-by-price
     https://www.tradingview.com/wiki/Volume_Profile
     http://www.ranchodinero.com/volume-tpo-essentials/
     https://www.tradingtechnologies.com/blog/2013/05/15/volume-at-price/

@@ -75,7 +75,7 @@ vortex.__doc__ = """Vortex
 Two oscillators that capture positive and negative trend movement.
 
 Sources:
-    https://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:vortex_indicator
+    https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/vortex-indicator
 
 Calculation:
     Default Inputs:

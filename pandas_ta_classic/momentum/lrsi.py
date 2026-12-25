@@ -84,8 +84,8 @@ reduce lag and provide earlier signals. It adapts to price changes more quickly
 than the standard RSI while maintaining smooth oscillations.
 
 Sources:
-    https://www.tradingview.com/script/3p0QrN5C-Laguerre-RSI/
-    https://www.mesasoftware.com/papers/LaguerreFilters.pdf
+    https://www.tradingview.com/script/w0hoT58L-Laguerre-RSI/
+    https://www.mesasoftware.com/papers/Laguerre%20Filters.pdf
 
 Calculation:
     Default Inputs:

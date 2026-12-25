@@ -245,7 +245,7 @@ allows separate acceleration factor settings for long and short positions,
 plus an optional offset applied when a reversal occurs.
 
 Sources:
-    https://mrjbq7.github.io/ta-lib/func_groups/overlap_studies.html
+    https://ta-lib.org/functions/sarext.html
 
 Args:
     high (pd.Series): High price series.

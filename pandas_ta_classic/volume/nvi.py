@@ -70,7 +70,7 @@ The Negative Volume Index is a cumulative indicator that uses volume change in
 an attempt to identify where smart money is active.
 
 Sources:
-    https://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:negative_volume_inde
+    https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/negative-volume-index-nvi
     https://www.motivewave.com/studies/negative_volume_index.htm
 
 Calculation:

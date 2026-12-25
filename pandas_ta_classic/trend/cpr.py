@@ -343,8 +343,8 @@ Warning:
     ``ichimoku`` honour.
 
 Sources:
-    https://tradingqna.com/what-is-central-pivot-range-cpr-how-to-trade-using-it/
-    https://www.incrediblecharts.com/indicators/pivot_point_calculator.php
+    https://ta-lib.org/functions/cpr.html
+    https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/pivot-points
 
 Examples:
     import pandas_ta_classic as ta

@@ -52,7 +52,6 @@ linear regression trend line. It helps identify overbought and oversold conditio
 relative to the trend.
 
 Sources:
-    https://www.tradingview.com/script/CDdh2vTz-Projection-Oscillator/
     Technical Analysis of Stock Trends by Edwards & Magee
 
 Calculation:

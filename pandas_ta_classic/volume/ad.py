@@ -77,7 +77,7 @@ Accumulation/Distribution indicator utilizes the relative position
 of the close to it's High-Low range with volume.  Then it is cumulated.
 
 Sources:
-    https://www.tradingtechnologies.com/help/x-study/technical-indicator-definitions/accumulationdistribution-ad/
+    https://ta-lib.org/functions/ad.html
 
 Calculation:
     CUM = Cumulative Sum

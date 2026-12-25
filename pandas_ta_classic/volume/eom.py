@@ -71,7 +71,7 @@ relationship between price and volume flucuating across a zero line.
 Sources:
     https://www.tradingview.com/wiki/Ease_of_Movement_(EOM)
     https://www.motivewave.com/studies/ease_of_movement.htm
-    https://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:ease_of_movement_emv
+    https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/ease-of-movement-emv
 
 Calculation:
     Default Inputs:

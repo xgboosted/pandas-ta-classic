@@ -83,7 +83,7 @@ Acceleration Bands created by Price Headley plots upper and lower envelope
 bands around a simple moving average.
 
 Sources:
-    https://www.tradingtechnologies.com/help/x-study/technical-indicator-definitions/acceleration-bands-abands/
+    https://ta-lib.org/functions/accbands.html
 
 Calculation:
     Default Inputs:

@@ -72,7 +72,7 @@ momentum.  It is simply the difference of two Exponential Moving Averages
 (EMA) of two different periods. Note: APO and MACD lines are equivalent.
 
 Sources:
-    https://www.tradingtechnologies.com/xtrader-help/x-study/technical-indicator-definitions/absolute-price-oscillator-apo/
+    https://ta-lib.org/functions/apo.html
 
 Calculation:
     Default Inputs:

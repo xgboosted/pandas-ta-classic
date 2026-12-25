@@ -58,8 +58,7 @@ instead of close prices. This provides a measure of the center of the
 price range and is useful for identifying equilibrium levels.
 
 Sources:
-    https://www.tradingview.com/support/solutions/43000594684-midprice/
-    https://ta-lib.org/function.html?name=MIDPRICE
+    https://ta-lib.org/functions/midprice.html
 
 Calculation:
     Default Inputs:

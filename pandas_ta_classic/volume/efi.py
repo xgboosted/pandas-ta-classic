@@ -58,7 +58,7 @@ Elder's Force Index measures the power behind a price movement using price
 and volume as well as potential reversals and price corrections.
 
 Sources:
-    https://www.tradingview.com/wiki/Elder%27s_Force_Index_(EFI)
+    https://www.tradingview.com/support/solutions/43000502259-elder-s-force-index-efi/
     https://www.motivewave.com/studies/elders_force_index.htm
 
 Calculation:

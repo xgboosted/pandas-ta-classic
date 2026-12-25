@@ -51,7 +51,7 @@ The Simple Moving Average is the classic moving average that is the equally
 weighted average over n periods.
 
 Sources:
-    https://www.tradingtechnologies.com/help/x-study/technical-indicator-definitions/simple-moving-average-sma/
+    https://ta-lib.org/functions/sma.html
 
 Calculation:
     Default Inputs:

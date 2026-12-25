@@ -115,7 +115,7 @@ ichimoku.__doc__ = """Ichimoku Kinkō Hyō (ichimoku)
 Developed Pre WWII as a forecasting model for financial markets.
 
 Sources:
-    https://www.tradingtechnologies.com/help/x-study/technical-indicator-definitions/ichimoku-ich/
+    https://ta-lib.org/functions/ichimoku.html
 
 Calculation:
     Default Inputs:

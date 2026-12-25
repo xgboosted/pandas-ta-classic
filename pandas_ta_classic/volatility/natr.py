@@ -80,7 +80,7 @@ natr.__doc__ = """Normalized Average True Range (NATR)
 Normalized Average True Range attempt to normalize the average true range.
 
 Sources:
-    https://www.tradingtechnologies.com/help/x-study/technical-indicator-definitions/normalized-average-true-range-natr/
+    https://ta-lib.org/functions/natr.html
 
 Calculation:
     Default Inputs:
