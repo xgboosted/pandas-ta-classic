@@ -78,7 +78,7 @@ with standard candlestick charts but differ based on the values used
 to create each candle. Instead of using the open, high, low, and close
 like standard candlestick charts, the Heikin-Ashi technique uses a
 modified formula based on two-period averages. This gives the chart a
-smoother appearance, making it easier to spots trends and reversals,
+smoother appearance, making it easier to spot trends and reversals,
 but also obscures gaps and some price data.
 
 Sources:
@@ -86,13 +86,13 @@ Sources:
 
 Calculation:
     HA_OPEN[0] = (open[0] + close[0]) / 2
-    HA_CLOSE = (open[0] + high[0] + low[0] + close[0]) / 4
+    HA_CLOSE = (open + high + low + close) / 4
 
-    for i > 1 in df.index:
-        HA_OPEN = (HA_OPEN[i-1] + HA_CLOSE[i-1]) / 2
+    for i >= 1:
+        HA_OPEN[i] = (HA_OPEN[i-1] + HA_CLOSE[i-1]) / 2
 
-    HA_HIGH = MAX(HA_OPEN, HA_HIGH, HA_CLOSE)
-    HA_LOW = MIN(HA_OPEN, HA_LOW, HA_CLOSE)
+    HA_HIGH = MAX(HA_OPEN, high, HA_CLOSE)
+    HA_LOW = MIN(HA_OPEN, low, HA_CLOSE)
 
     How to Calculate Heikin-Ashi
 
@@ -108,11 +108,12 @@ Args:
     high (pd.Series): Series of 'high's
     low (pd.Series): Series of 'low's
     close (pd.Series): Series of 'close's
+    offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:
     fillna (value, optional): pd.DataFrame.fillna(value)
     fill_method (value, optional): Type of fill method
 
 Returns:
-    pd.DataFrame: ha_open, ha_high,ha_low, ha_close columns.
+    pd.DataFrame: HA_open, HA_high, HA_low, HA_close columns.
 """

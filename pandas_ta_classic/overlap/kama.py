@@ -107,12 +107,12 @@ price swings widen and follow prices from a greater distance. This trend-followi
 can be used to identify the overall trend, time turning points and filter price movements.
 
 Sources:
-    https://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:kaufman_s_adaptive_moving_average
+    https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/kaufmans-adaptive-moving-average-kama
     https://www.tradingview.com/script/wZGOIz9r-REPOST-Indicators-3-Different-Adaptive-Moving-Averages/
 
 Calculation:
     Default Inputs:
-        length=10
+        length=10, fast=2, slow=30, drift=1
 
 Args:
     close (pd.Series): Series of 'close's

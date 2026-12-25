@@ -73,15 +73,16 @@ Sources:
 
 Calculation:
     Default Inputs:
-        length = 28
+        length=28, drift=1
     HCP = Highest Close Price in Period
     LCP = Lowest Close Price in Period
-    Change = abs(Ct - Ct-1)
+    Change = abs(close - close.shift(drift))
     VHF = (HCP - LCP) / RollingSum[length] of Change
 
 Args:
     close (pd.Series): Series of prices (usually close).
     length (int): The period length. Default: 28
+    drift (int): The difference period. Default: 1
     offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:

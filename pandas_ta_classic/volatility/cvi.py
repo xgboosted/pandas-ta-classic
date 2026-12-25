@@ -63,7 +63,7 @@ CVI = 100 * (EMA_HL - EMA_HL[length]) / EMA_HL[length]
 
 Sources:
     Marc Chaikin
-    https://school.stockcharts.com/doku.php?id=technical_indicators:chaikins_volatility
+    https://ta-lib.org/functions/cvi.html
 
 Args:
     high (pd.Series): High price series.

@@ -62,7 +62,7 @@ The Q Stick indicator, developed by Tushar Chande, attempts to quantify and
 identify trends in candlestick charts.
 
 Sources:
-    https://library.tradingtechnologies.com/trade/chrt-ti-qstick.html
+    https://ta-lib.org/functions/qstick.html
 
 Calculation:
     Default Inputs:

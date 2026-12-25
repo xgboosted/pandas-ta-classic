@@ -77,27 +77,31 @@ Attempts to capture the momentum of an asset with overbought at 50 and
 oversold at -50.
 
 Sources:
-    https://www.tradingtechnologies.com/help/x-study/technical-indicator-definitions/chande-momentum-oscillator-cmo/
+    https://ta-lib.org/functions/cmo.html
     https://www.tradingview.com/script/hdrf0fXV-Variable-Index-Dynamic-Average-VIDYA/
 
 Calculation:
     Default Inputs:
-        drift=1, scalar=100
+        length=14, scalar=100, drift=1
 
-    # Same Calculation as RSI except for this step
+    MOM = close.diff(drift)
+    PSUM = SUM of the positive MOM over length
+    NSUM = SUM of the absolute negative MOM over length
+
     CMO = scalar * (PSUM - NSUM) / (PSUM + NSUM)
 
 Args:
     close (pd.Series): Series of 'close's
+    length (int): The period. Default: 14
     scalar (float): How much to magnify. Default: 100
     talib (bool): If TA Lib is installed and talib is True, Returns the TA Lib
-        version. If TA Lib is not installed but talib is True, it runs the Python
-        version TA Lib. Default: False
-    drift (int): The short period. Default: 1
+        version. Without TA Lib, or with another scalar, drift or a length of
+        1, talib=True runs TA Lib's method natively: PSUM and NSUM are RMA
+        averages instead of sums. Default: False
+    drift (int): The difference period. Default: 1
     offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:
-    talib (bool): If True, uses TA-Libs implementation. Otherwise uses EMA version. Default: False
     fillna (value, optional): pd.DataFrame.fillna(value)
     fill_method (value, optional): Type of fill method
 

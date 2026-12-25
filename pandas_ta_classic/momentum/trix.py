@@ -70,22 +70,23 @@ trix.__doc__ = """Trix (TRIX)
 TRIX is a momentum oscillator to identify divergences.
 
 Sources:
-    https://www.tradingview.com/wiki/TRIX
+    https://www.tradingview.com/support/solutions/43000502331-trix/
 
 Calculation:
     Default Inputs:
-        length=18, drift=1
+        length=30, signal=9, scalar=100, drift=1
     EMA = Exponential Moving Average
-    ROC = Rate of Change
+    SMA = Simple Moving Average
     ema1 = EMA(close, length)
     ema2 = EMA(ema1, length)
     ema3 = EMA(ema2, length)
-    TRIX = 100 * ROC(ema3, drift)
+    TRIX = scalar * (ema3 / ema3.shift(drift) - 1)
+    Signal = SMA(TRIX, signal)
 
 Args:
     close (pd.Series): Series of 'close's
     length (int): It's period. Default: 30
-    signal (int): It's period. Default: 9
+    signal (int): The signal period. Default: 9
     scalar (float): How much to magnify. Default: 100
     drift (int): The difference period. Default: 1
     talib (bool): If TA Lib is installed and talib is True, Returns the TA Lib
@@ -100,5 +101,5 @@ Kwargs:
     fill_method (value, optional): Type of fill method
 
 Returns:
-    pd.Series: New feature generated.
+    pd.DataFrame: trix, signal columns.
 """

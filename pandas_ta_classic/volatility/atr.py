@@ -70,7 +70,7 @@ def atr(
 
 atr.__doc__ = """Average True Range (ATR)
 
-Averge True Range is used to measure volatility, especially volatility caused by
+Average True Range is used to measure volatility, especially volatility caused by
 gaps or limit moves.
 
 Sources:
@@ -78,22 +78,12 @@ Sources:
 
 Calculation:
     Default Inputs:
-        length=14, drift=1, percent=False
-    EMA = Exponential Moving Average
-    SMA = Simple Moving Average
-    WMA = Weighted Moving Average
-    RMA = WildeR's Moving Average
+        length=14, mamode='rma', drift=1, percent=False
+    MA = the moving average mamode selects, see help(ta.ma)
     TR = True Range
 
     tr = TR(high, low, close, drift)
-    if 'ema':
-        ATR = EMA(tr, length)
-    elif 'sma':
-        ATR = SMA(tr, length)
-    elif 'wma':
-        ATR = WMA(tr, length)
-    else:
-        ATR = RMA(tr, length)
+    ATR = MA(tr, length)
 
     if percent:
         ATR *= 100 / close

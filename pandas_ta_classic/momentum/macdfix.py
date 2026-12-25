@@ -86,15 +86,16 @@ def macdfix(
 macdfix.__doc__ = """MACD with Fixed Periods (MACDFIX)
 
 MACD calculated with fixed periods: fast=12, slow=26, configurable signal.
-Uses TA-Lib MACDFIX when available (which uses a different EMA initialization
-than MACD), otherwise falls back to MACD(12, 26, signal) with native EMA.
+By default this is macd(12, 26, signal) with the native EMA. With talib=True,
+and TA-Lib installed, it is TA-Lib's MACDFIX, which initializes its EMAs
+differently from MACD.
 
 TA-Lib name: MACDFIX.
 
 Args:
     close (pd.Series): Series of 'close' prices.
     signal (int): Signal period. Default: 9.
-    talib (bool): Use TA-Lib if available. Default: False.
+    talib (bool): Use TA-Lib if installed. Default: False.
     offset (int): Number of periods to offset the result. Default: 0.
 
 Kwargs:
@@ -102,6 +103,8 @@ Kwargs:
         are appended; the TA-Lib path cannot produce them, so talib=True is
         ignored while it is set. The xa, xb, cross_values, xserie, xserie_a,
         xserie_b and cross_series options are forwarded to macd(). Default: False
+    asmode (bool): The AS version of MACD, see help(ta.macd); talib=True is
+        ignored while it is set. Default: False
     fillna (value, optional): pd.DataFrame.fillna(value)
     fill_method (value, optional): Type of fill method
 

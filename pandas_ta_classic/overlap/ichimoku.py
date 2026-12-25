@@ -115,20 +115,20 @@ ichimoku.__doc__ = """Ichimoku Kinkō Hyō (ichimoku)
 Developed Pre WWII as a forecasting model for financial markets.
 
 Sources:
-    https://www.tradingtechnologies.com/help/x-study/technical-indicator-definitions/ichimoku-ich/
+    https://ta-lib.org/functions/ichimoku.html
 
 Calculation:
     Default Inputs:
         tenkan=9, kijun=26, senkou=52
     MIDPRICE = Midprice
-    TENKAN_SEN = MIDPRICE(high, low, close, length=tenkan)
-    KIJUN_SEN = MIDPRICE(high, low, close, length=kijun)
+    TENKAN_SEN = MIDPRICE(high, low, length=tenkan)
+    KIJUN_SEN = MIDPRICE(high, low, length=kijun)
     CHIKOU_SPAN = close.shift(-kijun)
 
     SPAN_A = 0.5 * (TENKAN_SEN + KIJUN_SEN)
     SPAN_A = SPAN_A.shift(kijun)
 
-    SPAN_B = MIDPRICE(high, low, close, length=senkou)
+    SPAN_B = MIDPRICE(high, low, length=senkou)
     SPAN_B = SPAN_B.shift(kijun)
 
 Args:

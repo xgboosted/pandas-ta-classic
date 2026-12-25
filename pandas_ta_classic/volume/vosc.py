@@ -55,7 +55,7 @@ Rising VOSC indicates increasing volume momentum.
 VOSC = 100 * (SMA(volume, fast) - SMA(volume, slow)) / SMA(volume, slow)
 
 Sources:
-    https://school.stockcharts.com/doku.php?id=technical_indicators:volume_oscillator_vo
+    https://docs.motivewave.com/studies/u-v#volume-oscillator
 
 Args:
     volume (pd.Series): Volume series.

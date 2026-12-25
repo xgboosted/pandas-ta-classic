@@ -50,7 +50,7 @@ def median(
 
 median.__doc__ = """Rolling Median
 
-Rolling Median of over 'n' periods. Sibling of a Simple Moving Average.
+Rolling Median over 'n' periods. Sibling of a Simple Moving Average.
 
 Sources:
     https://www.incrediblecharts.com/indicators/median_price.php
@@ -66,6 +66,7 @@ Args:
     offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:
+    min_periods (int): Minimum observations required. Default: length
     fillna (value, optional): pd.DataFrame.fillna(value)
     fill_method (value, optional): Type of fill method
 

@@ -79,7 +79,7 @@ boolean integers. When 'asbool=True', it returns Trends, Entries and Exits as
 boolean values which is helpful when combined with the vectorbt backtesting
 package.
 
-A Trend can be a simple as: 'close' > 'moving average' or something more complex
+A Trend can be as simple as: 'close' > 'moving average' or something more complex
 whose values are boolean or integers (0 or 1).
 
 Examples:
@@ -103,8 +103,8 @@ Args:
         is 0.
     asbool (bool): If True, it converts the Trends, Entries and Exits columns to
         booleans. When boolean, it is also useful for backtesting with
-        vectorbt's Portfolio.from_signal(close, entries, exits) Default: False
-    trade_offset (value): Value used shift the trade entries/exits Use 1 for
+        vectorbt's Portfolio.from_signals(close, entries, exits). Default: False
+    trade_offset (value): Value used to shift the trade entries/exits. Use 1 for
         backtesting and 0 for live. Default: 0
     Note: ``trend_reset`` was removed; it never had an effect, and passing it
     raises TypeError. ``trade_offset`` and ``offset`` are keyword-only.

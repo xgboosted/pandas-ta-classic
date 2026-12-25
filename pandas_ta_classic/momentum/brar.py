@@ -93,11 +93,11 @@ Calculation:
 
     HO_Diff = high - open
     OL_Diff = open - low
-    HCY = high - close[-1]
-    CYL = close[-1] - low
+    HCY = high - close.shift(drift)
+    CYL = close.shift(drift) - low
     HCY[HCY < 0] = 0
     CYL[CYL < 0] = 0
-    AR = scalar * SUM(HO, length) / SUM(OL, length)
+    AR = scalar * SUM(HO_Diff, length) / SUM(OL_Diff, length)
     BR = scalar * SUM(HCY, length) / SUM(CYL, length)
 
 Args:

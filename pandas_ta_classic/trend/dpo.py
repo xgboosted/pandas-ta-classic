@@ -59,7 +59,7 @@ identify cycles.
 Sources:
     https://www.tradingview.com/scripts/detrendedpriceoscillator/
     https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/dpo
-    http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:detrended_price_osci
+    https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/detrended-price-oscillator-dpo
 
 Calculation:
     Default Inputs:
@@ -81,8 +81,8 @@ Args:
 
 Kwargs:
     lookahead (bool): When False, centered is forced off so no value depends
-        on later bars. Both modes name the column DPO_{length}, so the name
-        does not tell them apart. Default: True
+        on later bars; the column is then DPO_{length}_centered0 instead of
+        DPO_{length}. Default: True
     fillna (value, optional): pd.DataFrame.fillna(value)
     fill_method (value, optional): Type of fill method
 

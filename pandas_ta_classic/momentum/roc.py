@@ -51,18 +51,18 @@ def roc(
 
 roc.__doc__ = """Rate of Change (ROC)
 
-Rate of Change is an indicator is also referred to as Momentum (yeah, confusingly).
+Rate of Change is an indicator that is also referred to as Momentum (yeah, confusingly).
 It is a pure momentum oscillator that measures the percent change in price with the
 previous price 'n' (or length) periods ago.
 
 Sources:
-    https://www.tradingview.com/wiki/Rate_of_Change_(ROC)
+    https://www.tradingview.com/support/solutions/43000502343-rate-of-change-roc/
 
 Calculation:
     Default Inputs:
-        length=1
+        length=10, scalar=100
     MOM = Momentum
-    ROC = 100 * MOM(close, length) / close.shift(length)
+    ROC = scalar * MOM(close, length) / close.shift(length)
 
 Args:
     close (pd.Series): Series of 'close's

@@ -77,14 +77,14 @@ similar to MACD histogram, helping identify momentum changes and divergences.
 
 Sources:
     https://www.investopedia.com/terms/t/trix.asp
-    https://school.stockcharts.com/doku.php?id=technical_indicators:trix
+    https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/trix
 
 Calculation:
     Default Inputs:
-        length=18, signal=9, scalar=100
+        length=18, signal=9, scalar=100, drift=1
 
-    TRIX = TRIX(close, length, scalar)
-    Signal = EMA(TRIX, signal)
+    TRIX = TRIX(close, length, scalar, drift)
+    Signal = SMA(TRIX, signal)
     Histogram = TRIX - Signal
 
 Args:

@@ -7,6 +7,7 @@ from collections.abc import Callable
 from typing import Any
 
 from pandas_ta_classic._meta import _MATH_ALIASES, Category
+from pandas_ta_classic.utils._core import declared_options
 from pandas_ta_classic.utils._keywords import accepted_keywords
 
 # Maps function param name → DataFrame column key
@@ -65,7 +66,7 @@ def _accessor_keywords(func: Callable, kwargs: dict[str, Any]) -> frozenset[str]
     keys that name its column, plus df.ta's own. None for a custom indicator
     that takes ``**kwargs``: its own code decides.
     """
-    accepted = accepted_keywords(func, kwargs)
+    accepted = accepted_keywords(func, kwargs, declared_options(func))
     if accepted is None:
         return None
     columns = {_COLUMN_PARAM_TO_COL_KEY[name] for name in accepted & _COLUMN_PARAM_TO_COL_KEY.keys()}

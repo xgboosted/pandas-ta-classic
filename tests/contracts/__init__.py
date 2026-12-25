@@ -38,7 +38,7 @@ import pytest
 
 import pandas_ta_classic as ta
 from pandas_ta_classic._indicator_loader import _find_indicator_func
-from pandas_ta_classic.utils._core import Bound, Declared, Flag, OneOf, declared_params
+from pandas_ta_classic.utils._core import Bound, Declared, Flag, OneOf, declared_options, declared_params
 from pandas_ta_classic.utils._keywords import kwargs_options as _kwargs_options
 from tests.config import get_sample_data
 
@@ -162,7 +162,7 @@ def kwargs_options(indicator: str | typing.Callable) -> frozenset[str]:
     if not callable(func):
         return frozenset()
     func = inspect.unwrap(func)
-    return _kwargs_options(func, frozenset(p for p, d in declared_params(func).items() if d.in_kwargs))
+    return _kwargs_options(func, declared_options(func))
 
 
 def declared_bounds(name: str) -> set[str]:

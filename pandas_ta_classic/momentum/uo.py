@@ -139,12 +139,12 @@ Args:
     high (pd.Series): Series of 'high's
     low (pd.Series): Series of 'low's
     close (pd.Series): Series of 'close's
-    fast (int): The Fast %K period. At most medium, which is at most slow. Default: 7
-    medium (int): The Slow %K period. Default: 14
-    slow (int): The Slow %D period. Default: 28
-    fast_w (float): The Fast %K period. Default: 4.0
-    medium_w (float): The Slow %K period. Default: 2.0
-    slow_w (float): The Slow %D period. Default: 1.0
+    fast (int): The fast period. At most medium, which is at most slow. Default: 7
+    medium (int): The medium period. Default: 14
+    slow (int): The slow period. Default: 28
+    fast_w (float): The weight of the fast average. Default: 4.0
+    medium_w (float): The weight of the medium average. Default: 2.0
+    slow_w (float): The weight of the slow average. Default: 1.0
     talib (bool): If TA Lib is installed and talib is True, Returns the TA Lib
         version. Default: False
     drift (int): The difference period. Default: 1

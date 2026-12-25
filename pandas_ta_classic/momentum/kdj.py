@@ -80,8 +80,8 @@ Sources:
 Calculation:
     Default Inputs:
         length=9, signal=3
-    LL = low for last 9 periods
-    HH = high for last 9 periods
+    LL = low for last length periods
+    HH = high for last length periods
 
     FAST_K = 100 * (close - LL) / (HH - LL)
 
@@ -93,8 +93,8 @@ Args:
     high (pd.Series): Series of 'high's
     low (pd.Series): Series of 'low's
     close (pd.Series): Series of 'close's
-    length (int): Default: 9
-    signal (int): Default: 3
+    length (int): The FAST_K period. Default: 9
+    signal (int): The smoothing period of K and D. Default: 3
     offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:
@@ -102,5 +102,5 @@ Kwargs:
     fill_method (value, optional): Type of fill method
 
 Returns:
-    pd.Series: New feature generated.
+    pd.DataFrame: K, D, J columns.
 """

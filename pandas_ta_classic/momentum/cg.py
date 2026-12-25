@@ -53,6 +53,9 @@ Calculation:
     Default Inputs:
         length=10
 
+    # i counts back from the current bar, which has weight 1
+    CG = -SUM((i + 1) * close[i], i = 0..length - 1) / SUM(close, length)
+
 Args:
     close (pd.Series): Series of 'close's
     length (int): The length of the period. Default: 10

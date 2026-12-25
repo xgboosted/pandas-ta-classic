@@ -1,4 +1,4 @@
-# Stochastic Momentum Index (SMI)
+# SMI Ergodic Indicator (SMI)
 from typing import Annotated, Any
 
 from pandas import DataFrame, Series

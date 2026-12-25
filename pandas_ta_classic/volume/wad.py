@@ -82,7 +82,7 @@ WAD = cumsum(AD_day)
 
 Sources:
     Larry Williams, "How I Made One Million Dollars Last Year Trading Commodities"
-    https://www.investopedia.com/terms/w/williamspctR.asp
+    https://ta-lib.org/functions/wad.html
 
 Args:
     high (pd.Series): High price series.

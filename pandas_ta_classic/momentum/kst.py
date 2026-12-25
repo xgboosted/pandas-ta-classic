@@ -83,7 +83,7 @@ kst.__doc__ = """'Know Sure Thing' (KST)
 The 'Know Sure Thing' is a momentum based oscillator and based on ROC.
 
 Sources:
-    https://www.tradingview.com/wiki/Know_Sure_Thing_(KST)
+    https://www.tradingview.com/support/solutions/43000502329-know-sure-thing-kst/
     https://www.incrediblecharts.com/indicators/kst.php
 
 Calculation:

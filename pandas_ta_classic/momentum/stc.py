@@ -173,12 +173,12 @@ def stc(
 
 stc.__doc__ = """Schaff Trend Cycle (STC)
 
-The Schaff Trend Cycle is an evolution of the popular MACD incorportating two
+The Schaff Trend Cycle is an evolution of the popular MACD incorporating two
 cascaded stochastic calculations with additional smoothing.
 
 The STC returns also the beginning MACD result as well as the result after the
 first stochastic including its smoothing. This implementation has been extended
-for Pandas TA to also allow for separatly feeding any other two moving Averages
+for Pandas TA to also allow for separately feeding any other two moving Averages
 (as ma1 and ma2) or to skip this to feed an oscillator (osc), based on which the
 Schaff Trend Cycle should be calculated.
 
@@ -198,7 +198,7 @@ Sources:
     https://www.prorealcode.com/prorealtime-indicators/schaff-trend-cycle2/
 
 Calculation:
-    STCmacd = Moving Average Convergance/Divergance or Oscillator
+    STCmacd = Moving Average Convergence/Divergence or Oscillator
     STCstoch = Intermediate Stochastic of MACD/Osc.
     2nd Stochastic including filtering with results in the
     STC = Schaff Trend Cycle
@@ -214,7 +214,7 @@ Args:
     tclength (int): SchaffTC Signal-Line length.  Default: 10 (adjust to the half of cycle)
     fast (int): The short period. At most slow.   Default: 12
     slow (int): The long period.   Default: 26
-    factor (float): smoothing factor for last stoch. calculation.   Default: 0.5
+    factor (float): smoothing factor of both stoch. calculations.   Default: 0.5
     offset (int): How many periods to offset the result.  Default: 0
 
 Kwargs:

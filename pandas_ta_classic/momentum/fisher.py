@@ -93,7 +93,7 @@ def fisher(
 fisher.__doc__ = """Fisher Transform (FISHT)
 
 Attempts to identify significant price reversals by normalizing prices over a
-user-specified number of periods. A reversal signal is suggested when the the
+user-specified number of periods. A reversal signal is suggested when the
 two lines cross.
 
 TradingView floors the range of hl2 at 0.001 in price units, so its result
@@ -123,7 +123,7 @@ Calculation:
         v = 0.66 * position[i] + 0.67 * v
         if v < -0.99: v = -0.999
         if v >  0.99: v =  0.999
-        previous = 0.5 * (nplog((1 + v) / (1 - v)) + previous)
+        previous = 0.5 * (np.log((1 + v) / (1 - v)) + previous)
         FISHER.append(previous)
 
     SIGNAL = FISHER.shift(signal)
@@ -140,5 +140,5 @@ Kwargs:
     fill_method (value, optional): Type of fill method
 
 Returns:
-    pd.Series: New feature generated.
+    pd.DataFrame: fisher, signal columns.
 """

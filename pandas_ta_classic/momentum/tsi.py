@@ -123,6 +123,8 @@ Kwargs:
         to the signal MA. Default: False
     sma (bool, optional): Forwarded to each ema() of the TSI line: seed it
         with an SMA. Default: True
+    talib (bool, optional): Forwarded to each ema() of the TSI line, not
+        to the signal MA. Default: False
     fillna (value, optional): pd.DataFrame.fillna(value)
     fill_method (value, optional): Type of fill method
 

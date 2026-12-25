@@ -93,8 +93,9 @@ def cdl_breakaway(
     """Candle Pattern: Breakaway
 
     A 5-candle reversal pattern. Bullish breakaway begins with a long
-    bearish candle, followed by a gap-down and two more bearish candles
-    with successively lower highs/lows, then a bullish candle that
+    bearish candle, followed by a bearish candle that gaps down, a candle of
+    either color and another bearish one, with successively lower
+    highs and lows, then a bullish candle that
     closes inside the initial gap. Bearish breakaway is the mirror.
 
     Args:

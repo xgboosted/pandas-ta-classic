@@ -369,7 +369,7 @@ def crossover(
 ) -> Series:
     """Crossover: series_a crosses above series_b (tulipy: CROSSOVER).
 
-    Returns 1 on bars where series_a crosses from below to above series_b,
+    Returns 1 on bars where series_a goes from at or below to above series_b,
     0 otherwise.  Equivalent to cross(series_a, series_b, above=True).
     """
     _require_input(series_a, "crossover", "series_a")

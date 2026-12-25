@@ -116,7 +116,7 @@ Average Directional Movement is meant to quantify trend strength by measuring
 the amount of movement in a single direction.
 
 Sources:
-    https://www.tradingtechnologies.com/help/x-study/technical-indicator-definitions/average-directional-movement-adx/
+    https://ta-lib.org/functions/adx.html
     TA Lib Correlation: >99%
 
 Calculation:

@@ -93,6 +93,7 @@ def ma(name: str | None = None, source: Series | None = None, **kwargs: Any) -> 
 
     Returns:
         pd.Series: New feature generated.
+        list: The Available MAs, when called without arguments.
     """
     if name is None and source is None:
         return list(_MA_DISPATCH.keys())

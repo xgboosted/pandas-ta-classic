@@ -71,11 +71,15 @@ Calculation:
 Args:
     high (pd.Series): Series of 'high's
     low (pd.Series): Series of 'low's
-    lower_length (int): The short period. Default: 20
-    upper_length (int): The short period. Default: 20
+    lower_length (int): The period of the lower band. Default: 20
+    upper_length (int): The period of the upper band. Default: 20
     offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:
+    lower_min_periods (int): Minimum observations required for the lower band.
+        Default: lower_length
+    upper_min_periods (int): Minimum observations required for the upper band.
+        Default: upper_length
     fillna (value, optional): pd.DataFrame.fillna(value)
     fill_method (value, optional): Type of fill method
 

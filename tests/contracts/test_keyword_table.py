@@ -18,7 +18,7 @@ import pandas as pd
 import pytest
 
 import pandas_ta_classic as ta
-from pandas_ta_classic._indicator_loader import _find_indicator_func
+from pandas_ta_classic._indicator_loader import _accessor_keywords, _find_indicator_func
 from pandas_ta_classic.candles.cdl_pattern import _NATIVE_PATTERNS, ALL_PATTERNS
 from pandas_ta_classic.overlap.ma import _MA_DISPATCH, ma as _ma
 from pandas_ta_classic.utils._core import declared_params
@@ -197,6 +197,21 @@ def test_a_strategy_wide_keyword_reaches_only_the_indicators_that_accept_it(df):
     plain = df.copy()
     plain.ta.strategy(ta.Strategy("plain", ta=[{"kind": "rsi"}, {"kind": "macd"}]), length=7)
     assert {"RSI_7", "MACD_12_26_9"} <= set(plain.columns)
+
+
+@pytest.mark.parametrize("name", INDICATORS)
+def test_strategy_sees_every_option_an_indicator_accepts(name):
+    """The options declared with Options(...) were left out: strategy("volatility", tr=False) raised (#480)."""
+    assert kwargs_options(name) <= _accessor_keywords(_find_indicator_func(name), {})
+
+
+def test_a_strategy_wide_option_reaches_the_indicator_that_declares_it(df):
+    frame = df.copy()
+    # eom has a divisor parameter, so emv ran with its default without a word
+    frame.ta.strategy("volume", divisor=5000)
+    expected = ta.emv(df["high"], df["low"], df["volume"], divisor=5000)
+    pd.testing.assert_series_equal(frame[expected.name], expected)
+    assert not np.allclose(expected, ta.emv(df["high"], df["low"], df["volume"]), equal_nan=True)
 
 
 def test_a_strategy_wide_keyword_no_indicator_accepts_raises(df):

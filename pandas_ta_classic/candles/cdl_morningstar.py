@@ -72,8 +72,8 @@ def cdl_morningstar(
         high: Series of 'high' prices.
         low: Series of 'low' prices.
         close: Series of 'close' prices.
-        penetration: Percentage of penetration within the first candle's
-            real body. Default: 0.3
+        penetration: How far the third candle must close into the first one's
+            real body, as a fraction of it. Default: 0.3
         scalar: Multiplier for output values. Default: 100.
         offset: How many periods to shift the result.
 
