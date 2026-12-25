@@ -92,6 +92,18 @@ class TestTrend:
         expected = (self.close < 0.98 * prior).astype(float).where(prior.notna())
         pd.testing.assert_series_equal(pandas_ta.decreasing(self.close, length=5, percent=2), expected, check_names=False)
 
+    def test_increasing_decreasing_strict_window(self):
+        # strict checks every one-bar step in the window, whatever the drift
+        close = self.close.to_numpy()[:500]
+        for length, drift in ((1, 1), (5, 1), (5, 2), (5, 3), (2, 4)):
+            for func, sign in ((pandas_ta.increasing, 1), (pandas_ta.decreasing, -1)):
+                expected = np.full(close.size, np.nan)
+                for i in range(max(length - 1, drift), close.size):
+                    steps = sign * np.diff(close[i - length + 1 : i + 1])
+                    expected[i] = (steps > 0).all() and sign * (close[i] - close[i - drift]) > 0
+                result = func(Series(close), length=length, strict=True, drift=drift)
+                np.testing.assert_array_equal(result.to_numpy(), expected)
+
     def test_long_run(self):
         with pytest.raises(ValueError, match="long_run\\(\\) requires 'fast' and 'slow' Series"):
             pandas_ta.long_run(None, self.open)
