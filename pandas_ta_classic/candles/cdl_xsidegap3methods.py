@@ -44,7 +44,27 @@ def cdl_xsidegap3methods(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series | None:
-    """Candle Pattern: Upside/Downside Gap Three Methods"""
+    """Candle Pattern: Upside/Downside Gap Three Methods
+
+    Two candles of the same color with a gap between their real bodies
+    in their direction, then a candle of the opposite color that opens
+    within the second real body and closes within the first. The first
+    two give the direction.
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with 100 (bullish) / -100 (bearish) / 0, or None.
+
+    Example:
+        >>> result = cdl_xsidegap3methods(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,

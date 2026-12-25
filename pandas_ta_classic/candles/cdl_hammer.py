@@ -57,7 +57,25 @@ def cdl_hammer(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series | None:
-    """Candle Pattern: Hammer"""
+    """Candle Pattern: Hammer
+
+    A small real body with a long lower shadow and a very short upper
+    shadow, whose body lies below or near the previous low.
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with 100 (bullish) / 0, or None.
+
+    Example:
+        >>> result = cdl_hammer(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,

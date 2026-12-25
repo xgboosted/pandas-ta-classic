@@ -185,9 +185,10 @@ def pascals_triangle(n: int | None = None, *, weighted: bool = False, inverse: b
 
 
 def symmetric_triangle(n: int | None = None, *, weighted: bool = False) -> list[int] | np.ndarray | None:
-    """Symmetric Triangle with n >= 2
+    """Symmetric Triangle with n >= 1
 
-    Returns a numpy array of the nth row of Symmetric Triangle.
+    Returns the nth row of Symmetric Triangle: a list, or a numpy array with
+    weighted=True.
     n=4  => triangle: [1, 2, 2, 1]
          => weighted: [0.16666667 0.33333333 0.33333333 0.16666667]
     """
@@ -310,7 +311,7 @@ def _linear_regression_np(x: Series, y: Series) -> dict:
     if not _is_flat(y):
         # 1st row, 2nd col value corr(x, y)
         r = np.corrcoef(x, y)[0, 1]
-        # |r| == 1 or m == 2 divides by zero; that reads inf by design. A local
+        # |r| == 1 divides by zero; that reads inf by design. A local
         # errstate, not np.seterr: the global setting leaked if anything raised.
         with np.errstate(divide="ignore", invalid="ignore"):
             t = r / np.sqrt((1 - r * r) / (m - 2))

@@ -42,8 +42,8 @@ def tsf(
 tsf.__doc__ = """Time Series Forecast (TSF)
 
 The Time Series Forecast projects prices using linear regression.  It equals
-the linear regression value at the last bar of each window, i.e. the predicted
-next value.  Equivalent to ``linreg(close, length, tsf=True)``.
+the linear regression line of each window extended one bar past its last bar,
+i.e. the predicted next value.  Equivalent to ``linreg(close, length, tsf=True)``.
 
 Sources:
     TA Lib
@@ -57,7 +57,7 @@ Args:
     close (pd.Series): Series of 'close's
     length (int): The period. Default: 14
     talib (bool): If TA Lib is installed and talib is True, Returns the TA Lib
-        version. Default: True
+        version. Default: False
     offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:

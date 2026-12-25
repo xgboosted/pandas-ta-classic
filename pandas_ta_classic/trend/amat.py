@@ -72,7 +72,7 @@ fast and slow moving averages. It generates long and short run signals based on 
 relationship between the two moving averages over a lookback period.
 
 Sources:
-    https://www.tradingview.com/script/nhQe8QJ0-Archer-Moving-Averages-Trends/
+    https://www.tradingview.com/script/w8HQj6kR-Trade-Archer-Moving-Averages-v1/
 
 Calculation:
     Default Inputs:

@@ -139,7 +139,7 @@ Both TA-Lib and tulipy are **fully optional**. They serve different roles:
      - Core indicators — native by default, opt-in via ``talib=True``; also used by ``test_oracle_registry.py`` for parity checks
    * - tulipy
      - **Oracle only**
-     - Never used as computation backend; only ``test_oracle_tulipy.py`` uses it to verify native output
+     - Never used as computation backend; only needed to regenerate the frozen values ``test_oracle_tulipy.py`` compares against
 
 .. _installing ta-lib:
 
@@ -149,7 +149,7 @@ Installing TA-Lib
 TA-Lib has a **dual role**: acceleration backend for core indicators (opt-in via ``talib=True``), and parity oracle. The two behavioural areas affected are:
 
 **Candlestick patterns (CDL family)**
-   All 62 CDL patterns have native Python implementations that are always used. TA-Lib is **never** invoked for CDL patterns — the TA-Lib fallback code path in ``cdl_pattern()`` is only retained for hypothetical future patterns without a native implementation.
+   All 62 CDL patterns have native Python implementations that are always used. TA-Lib is **never** invoked for CDL patterns.
 
 **Core indicators** (``ema``, ``sma``, ``rsi``, ``macd``, ``obv``, ``atr``, etc.)
    The native implementation is used by default. TA-Lib is opt-in — pass ``talib=True`` to any call to use TA-Lib's implementation instead.
@@ -202,11 +202,11 @@ See the `TA-Lib Python README <https://github.com/TA-Lib/ta-lib-python>`_ for pl
 Installing tulipy
 ~~~~~~~~~~~~~~~~~
 
-tulipy is an **oracle-only** library. It is never used as a computation backend — its sole purpose is ``test_oracle_tulipy.py``, which verifies that native indicator output matches tulipy's reference values.
+tulipy is an **oracle-only** library. It is never used as a computation backend, and the test suite does not need it: ``test_oracle_tulipy.py`` compares native output against tulipy values frozen in ``tests/fixtures/tulipy_oracle.json``. Install it only to regenerate that file, on CPython <3.12 (``python -m tests.fixtures.generate_tulipy_oracle`` from the repository root).
 
 .. note::
 
-   Installing tulipy has **no effect** on indicator behaviour or performance at runtime. It only enables the tulipy oracle test suite.
+   Installing tulipy has **no effect** on indicator behaviour or performance at runtime.
 
 Using ``uv``:
 
@@ -220,7 +220,7 @@ Using ``pip``:
 
     pip install tulipy
 
-Or install both oracle libraries at once:
+The ``oracle`` extra installs TA-Lib only:
 
 .. code-block:: bash
 
@@ -230,7 +230,7 @@ Or install both oracle libraries at once:
     # pip
     pip install pandas-ta-classic[oracle]
 
-``test_oracle_registry.py`` is guarded with ``pytest.importorskip`` and skips automatically when TA-Lib is not installed. ``test_oracle_tulipy.py`` compares against tulipy values frozen in ``tests/fixtures/tulipy_oracle.json``, so it runs without tulipy installed.
+``test_oracle_registry.py`` is guarded with ``pytest.importorskip`` and skips automatically when TA-Lib is not installed. ``test_oracle_tulipy.py`` runs without tulipy installed.
 
 Installing Optional Dependencies
 --------------------------------

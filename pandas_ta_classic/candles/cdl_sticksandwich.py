@@ -43,7 +43,25 @@ def cdl_sticksandwich(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series | None:
-    """Candle Pattern: Sticksandwich"""
+    """Candle Pattern: Sticksandwich
+
+    A black candle, a white candle whose low is above the first close,
+    then a black candle that closes at the first close.
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with 100 (bullish) / 0, or None.
+
+    Example:
+        >>> result = cdl_sticksandwich(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,

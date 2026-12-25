@@ -61,7 +61,7 @@ MARKETFI = (High - Low) / Volume
 
 Sources:
     Bill Williams, "Trading Chaos", 1995
-    https://www.investopedia.com/terms/m/marketfacilitationindex.asp
+    https://ta-lib.org/functions/marketfi.html
 
 Args:
     high (pd.Series): High price series.

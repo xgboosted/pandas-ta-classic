@@ -57,7 +57,6 @@ MA is calculated on the previous MA rather than the price. This creates a
 "rainbow" effect that helps visualize trend strength and potential reversals.
 
 Sources:
-    https://www.investopedia.com/articles/trading/06/rainbow.asp
     https://www.prorealcode.com/prorealtime-indicators/rainbow-oscillator/
 
 Calculation:

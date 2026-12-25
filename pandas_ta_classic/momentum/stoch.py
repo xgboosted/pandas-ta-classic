@@ -109,21 +109,21 @@ Sources:
 Calculation:
     Default Inputs:
         k=14, d=3, smooth_k=3
-    SMA = Simple Moving Average
+    SMA = Simple Moving Average (or the one mamode selects)
     LL  = low for last k periods
     HH  = high for last k periods
 
     STOCH = 100 * (close - LL) / (HH - LL)
     STOCHk = SMA(STOCH, smooth_k)
-    STOCHd = SMA(FASTK, d)
+    STOCHd = SMA(STOCHk, d)
 
 Args:
     high (pd.Series): Series of 'high's
     low (pd.Series): Series of 'low's
     close (pd.Series): Series of 'close's
     k (int): The Fast %K period. Default: 14
-    d (int): The Slow %K period. Default: 3
-    smooth_k (int): The Slow %D period. Default: 3
+    d (int): The Slow %D period, the smoothing of STOCHk. Default: 3
+    smooth_k (int): The Slow %K period, the smoothing of STOCH. Default: 3
     mamode (str): See ```help(ta.ma)```. Default: 'sma'
     talib (bool): If TA Lib is installed and talib is True, Returns the TA Lib
         version (SMA smoothing only). Default: False

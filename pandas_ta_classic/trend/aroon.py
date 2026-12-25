@@ -76,11 +76,11 @@ Aroon attempts to identify if a security is trending and how strong.
 
 Sources:
     https://www.tradingview.com/wiki/Aroon
-    https://www.tradingtechnologies.com/help/x-study/technical-indicator-definitions/aroon-ar/
+    https://ta-lib.org/functions/aroon.html
 
 Calculation:
     Default Inputs:
-        length=1, scalar=100
+        length=14, scalar=100
 
     recent_maximum_index(x): return int(np.argmax(x[::-1]))
     recent_minimum_index(x): return int(np.argmin(x[::-1]))
@@ -94,6 +94,8 @@ Calculation:
     AROON_OSC = AROON_UP - AROON_DN
 
 Args:
+    high (pd.Series): Series of 'high's
+    low (pd.Series): Series of 'low's
     length (int): It's period. Default: 14
     scalar (float): How much to magnify. Default: 100
     talib (bool): If TA Lib is installed and talib is True, Returns the TA Lib
@@ -105,5 +107,5 @@ Kwargs:
     fill_method (value, optional): Type of fill method
 
 Returns:
-    pd.DataFrame: aroon_up, aroon_down, aroon_osc columns.
+    pd.DataFrame: aroon_down, aroon_up, aroon_osc columns.
 """

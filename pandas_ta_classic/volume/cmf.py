@@ -66,17 +66,17 @@ def cmf(
 
 cmf.__doc__ = """Chaikin Money Flow (CMF)
 
-Chailin Money Flow measures the amount of money flow volume over a specific
+Chaikin Money Flow measures the amount of money flow volume over a specific
 period in conjunction with Accumulation/Distribution.
 
 Sources:
     https://www.tradingview.com/wiki/Chaikin_Money_Flow_(CMF)
-    https://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:chaikin_money_flow_cmf
+    https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/chaikin-money-flow-cmf
 
 Calculation:
     Default Inputs:
         length=20
-    if 'open':
+    if open_ is given:
         ad = close - open
     else:
         ad = 2 * close - high - low
@@ -91,10 +91,11 @@ Args:
     close (pd.Series): Series of 'close's
     volume (pd.Series): Series of 'volume's
     open_ (pd.Series): Series of 'open's. Default: None
-    length (int): The short period. Default: 20
+    length (int): The period of the sums. Default: 20
     offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:
+    min_periods (int): Minimum observations required. Default: length
     fillna (value, optional): pd.DataFrame.fillna(value)
     fill_method (value, optional): Type of fill method
 

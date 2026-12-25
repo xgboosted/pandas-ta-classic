@@ -94,12 +94,12 @@ Sources:
 
 Calculation:
     Default Inputs:
-        length=30
-    VARIANCE = close.rolling(length).var()
+        length=30, ddof=0
+    VARIANCE = close.rolling(length).var(ddof=ddof)
 
 Args:
     close (pd.Series): Series of 'close's
-    length (int): It's period. Default: 30
+    length (int): It's period, at least 2. Default: 30
     ddof (int): Delta Degrees of Freedom.
                 The divisor used in calculations is N - ddof,
                 where N represents the number of elements. Default: 0
@@ -108,6 +108,7 @@ Args:
     offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:
+    min_periods (int): Minimum observations required. Default: length
     fillna (value, optional): pd.DataFrame.fillna(value)
     fill_method (value, optional): Type of fill method
 

@@ -34,7 +34,8 @@ def get_previous_period_ohlcv(df: DataFrame, timeframe: str = "daily") -> DataFr
         timeframe: 'intraday', 'daily', 'weekly', 'monthly'
 
     Returns:
-        DataFrame with columns: prev_open, prev_high, prev_low, prev_close, prev_volume
+        DataFrame: a copy of ``df`` with prev_open, prev_high, prev_low and
+        prev_close added, and prev_volume when ``df`` has a volume column
     """
     result = df.copy()
 
@@ -124,7 +125,8 @@ def detect_virgin_cpr(high: Series, low: Series, tc: Series, bc: Series, lookfor
         lookforward: Number of periods ahead to check if CPR was tested (default 5)
 
     Returns:
-        Boolean Series: True if CPR remains untested (virgin) in the lookforward period
+        Boolean Series: True if CPR remains untested (virgin) in the lookforward period.
+        The last ``lookforward`` bars have no full period ahead and read False.
     """
     # For each forward offset k, mark bars whose price range at i + k falls
     # inside the CPR range at i. A bar is touched when any offset does; a

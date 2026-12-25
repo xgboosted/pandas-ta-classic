@@ -57,7 +57,26 @@ def cdl_upsidegap2crows(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series | None:
-    """Candle Pattern: Upside Gap Two Crows"""
+    """Candle Pattern: Upside Gap Two Crows
+
+    A long white candle, a short black candle whose real body gaps up,
+    then a black candle that engulfs the second real body and still
+    closes above the first close.
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with -100 (bearish) / 0, or None.
+
+    Example:
+        >>> result = cdl_upsidegap2crows(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,

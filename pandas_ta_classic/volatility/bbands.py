@@ -154,14 +154,10 @@ Sources:
 Calculation:
     Default Inputs:
         length=5, std=2, mamode="sma", ddof=0
-    EMA = Exponential Moving Average
-    SMA = Simple Moving Average
+    MA = the moving average mamode selects, see help(ta.ma)
     STDEV = Standard Deviation
     stdev = STDEV(close, length, ddof)
-    if "ema":
-        MID = EMA(close, length)
-    else:
-        MID = SMA(close, length)
+    MID = MA(close, length)
 
     LOWER = MID - std * stdev
     UPPER = MID + std * stdev
@@ -171,8 +167,9 @@ Calculation:
 
 Args:
     close (pd.Series): Series of 'close's
-    length (int): The short period. Default: 5
-    std (int): The long period. Default: 2
+    length (int): The period. Default: 5
+    std (float): Number of standard deviations between the middle and the
+        outer bands. Default: 2
     ddof (int): Degrees of Freedom to use. Default: 0
     mamode (str): See ```help(ta.ma)```. Default: 'sma'
     talib (bool): If TA Lib is installed and talib is True, Returns the TA Lib

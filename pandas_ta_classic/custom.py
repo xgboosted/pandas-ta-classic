@@ -268,8 +268,8 @@ together with the existing pandas_ta_classic functions just like if they were pa
 pandas_ta_classic.
 
 If you at some late point would like to push them into the pandas_ta_classic library
-you can do so very easily by following the step by step instruction here
-https://github.com/xgboosted/pandas-ta-classic/issues.
+you can do so very easily by following the contributor guide:
+https://github.com/xgboosted/pandas-ta-classic/blob/main/CONTRIBUTING.md
 
 A brief example of usage:
 
@@ -278,7 +278,7 @@ A brief example of usage:
 >>> import pandas_ta_classic as ta
 
 2. Create an empty directory on your machine where you want to work with your
-indicators. Invoke pandas_ta_classic.custom.import_dir once to pre-populate it with
+indicators. Invoke pandas_ta_classic.custom.create_dir once to pre-populate it with
 sub-folders for all available indicator categories, e.g.:
 
 >>> import os

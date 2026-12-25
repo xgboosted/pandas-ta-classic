@@ -88,22 +88,17 @@ Sources:
 
 Calculation:
     Default Inputs:
-        length=20, scalar=2, mamode=None, tr=True
+        length=20, scalar=2, mamode='ema', tr=True
     TR = True Range
-    SMA = Simple Moving Average
-    EMA = Exponential Moving Average
+    MA = the moving average mamode selects, see help(ta.ma)
 
     if tr:
         RANGE = TR(high, low, close)
     else:
         RANGE = high - low
 
-    if mamode == "ema":
-        BASIS = sma(close, length)
-        BAND = sma(RANGE, length)
-    elif mamode == "sma":
-        BASIS = sma(close, length)
-        BAND = sma(RANGE, length)
+    BASIS = MA(close, length)
+    BAND = MA(RANGE, length)
 
     LOWER = BASIS - scalar * BAND
     UPPER = BASIS + scalar * BAND
@@ -112,14 +107,14 @@ Args:
     high (pd.Series): Series of 'high's
     low (pd.Series): Series of 'low's
     close (pd.Series): Series of 'close's
-    length (int): The short period.  Default: 20
+    length (int): The period.  Default: 20
     scalar (float): A positive float to scale the bands. Default: 2
     mamode (str): See ```help(ta.ma)```. Default: 'ema'
     offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:
-    tr (bool): When True, it uses True Range for calculation. When False, use a
-        high - low as it's range calculation. Default: True
+    tr (bool): When True, it uses True Range for calculation. When False, use
+        high - low as its range calculation. Default: True
     fillna (value, optional): pd.DataFrame.fillna(value)
     fill_method (value, optional): Type of fill method
     Any option the chosen MA reads (adjust and sma for 'ema', min_periods

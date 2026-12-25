@@ -103,14 +103,14 @@ Sources:
 
 Calculation:
     Default Inputs:
-    length=20, drift=1, mamode=EMA, long=2, short=0.5
-    EMA = Exponential Moving Average
+        length=20, long=2, short=0.5, mamode='ema', drift=1
+    MA = the moving average mamode selects, see help(ta.ma)
 
     thermoL = (low.shift(drift) - low).abs()
     thermoH = (high - high.shift(drift)).abs()
 
     thermo = np.where(thermoH > thermoL, thermoH, thermoL)
-    thermo_ma = ema(thermo, length)
+    thermo_ma = MA(thermo, length)
 
     thermo_long = thermo < (thermo_ma * long)
     thermo_short = thermo > (thermo_ma * short)
@@ -120,9 +120,9 @@ Calculation:
 Args:
     high (pd.Series): Series of 'high's
     low (pd.Series): Series of 'low's
-    long(int): The buy factor
-    short(float): The sell factor
-    length (int): The  period. Default: 20
+    long (float): The buy factor. Default: 2
+    short (float): The sell factor. Default: 0.5
+    length (int): The period. Default: 20
     mamode (str): See ```help(ta.ma)```. Default: 'ema'
     drift (int): The diff period. Default: 1
     offset (int): How many periods to offset the result. Default: 0

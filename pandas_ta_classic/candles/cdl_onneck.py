@@ -53,7 +53,25 @@ def cdl_onneck(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series | None:
-    """Candle Pattern: Onneck"""
+    """Candle Pattern: Onneck
+
+    A long black candle, then a white candle that opens below the first
+    one's low and closes at about that low.
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with -100 (bearish) / 0, or None.
+
+    Example:
+        >>> result = cdl_onneck(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,

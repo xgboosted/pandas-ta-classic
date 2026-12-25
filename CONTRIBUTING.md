@@ -202,7 +202,7 @@ def indicator_name(close: pd.Series, length: Annotated[int, Bound(gt=0)] = 20, o
 #### Python Style Guide
 - Follow PEP 8
 - Use Black for formatting: `black pandas_ta_classic/` (line-length=150, skip-string-normalization)
-- Use Ruff for linting: `ruff check .` (ruff's default rules plus `ICN`, configured in `pyproject.toml`)
+- Use Ruff for linting: `ruff check .` (ruff's default rules plus `ICN`, `RUF001`-`RUF003` and `PLE2502`, configured in `pyproject.toml`)
 - Use type hints for all functions
 - Maximum line length: 150 characters (Black config)
 - f-strings preferred over `.format()` or `%`-formatting
@@ -323,7 +323,6 @@ Follow **Release Process** in [AGENTS.md](AGENTS.md#release-process): choose the
 
 See [GitHub Issues](https://github.com/xgboosted/pandas-ta-classic/issues) for the full list. Current priority areas:
 
-- Lazy loading
 - Plugin system improvements
 
 Contributions in these areas are especially welcome. Check the issues list for anything tagged `good first issue` or `help wanted`.
@@ -356,7 +355,7 @@ Contributors are recognized in:
 
 - [Pandas Documentation](https://pandas.pydata.org/docs/)
 - [NumPy Documentation](https://numpy.org/doc/)
-- [TA-Lib Documentation](https://ta-lib.org/doc/)
+- [TA-Lib Documentation](https://ta-lib.org/functions/)
 - [Technical Analysis Concepts](https://www.investopedia.com/technical-analysis-4689657)
 
 ## Questions?

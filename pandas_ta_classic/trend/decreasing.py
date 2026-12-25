@@ -76,7 +76,7 @@ for False as float64, NaN until the compared bars exist.
 
 Calculation:
     if strict:
-        decreasing = all(i > j for i, j in zip(close[-length:], close[1:]))
+        decreasing = all(close.shift(x) < close.shift(x + 1) for x in range(max(length - 1, 1)))
     else:
         decreasing = close < close.shift(length)  # close.shift(length) * (1 - percent / 100) with percent
 
@@ -86,12 +86,13 @@ Calculation:
 Args:
     close (pd.Series): Series of 'close's
     length (int): It's period. Default: 1
-    strict (bool): If True, checks if the series is continuously decreasing over the period. Default: False
-    percent (float): Percent as an integer: the close must fall by more than this
+    strict (bool): If True, checks if the series is continuously decreasing over the last length bars. Default: False
+    percent (float): In percent, 5 for 5%: the close must fall by more than this
         percent over the period (at each step with 'strict'). Default: None
     asint (bool): Return 1.0 / 0.0 (float64, NaN until the compared bars
         exist) instead of booleans (False there). Default: True
-    drift (int): The difference period. Default: 1
+    drift (int): The difference period of 'strict'; not used without it.
+        Default: 1
     offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:

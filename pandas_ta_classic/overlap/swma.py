@@ -61,11 +61,11 @@ Calculation:
 
     def weights(w):
         def _compute(x):
-            return np.dot(w * x)
+            return np.dot(w, x)
         return _compute
 
-    triangle = utils.symmetric_triangle(length - 1)
-    SWMA = close.rolling(length)_.apply(weights(triangle), raw=True)
+    triangle = utils.symmetric_triangle(length, weighted=True)
+    SWMA = close.rolling(length).apply(weights(triangle), raw=True)
 
 Args:
     close (pd.Series): Series of 'close's

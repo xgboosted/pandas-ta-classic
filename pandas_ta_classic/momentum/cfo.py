@@ -52,7 +52,8 @@ def cfo(
 cfo.__doc__ = """Chande Forecast Oscillator (CFO)
 
 The Forecast Oscillator calculates the percentage difference between the actual
-price and the Time Series Forecast (the endpoint of a linear regression line).
+price and the Time Series Forecast (a linear regression line
+extended one bar past the window).
 
 Sources:
     https://www.fmlabs.com/reference/default.htm?url=ForecastOscillator.htm
@@ -62,11 +63,11 @@ Calculation:
         length=9, scalar=100
     LINREG = Linear Regression
 
-    CFO = scalar * (close - LINERREG(length, tdf=True)) / close
+    CFO = scalar * (close - LINREG(close, length, tsf=True)) / close
 
 Args:
     close (pd.Series): Series of 'close's
-    length (int): The period. Default: 9
+    length (int): The period, at least 2. Default: 9
     scalar (float): How much to magnify. Default: 100
     offset (int): How many periods to offset the result. Default: 0
 

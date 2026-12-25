@@ -75,7 +75,7 @@ volume into the calculation. It uses Volume Weighted Moving Averages (VWMA)
 instead of EMAs to give more weight to periods with higher volume.
 
 Sources:
-    https://www.tradingview.com/script/NUs1Y5V7-Volume-Weighted-MACD/
+    https://www.tradingview.com/script/PHRFdHIH-VW-MACD/
     Technical Analysis Using Multiple Timeframes by Brian Shannon
 
 Calculation:

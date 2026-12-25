@@ -84,8 +84,8 @@ reduce lag and provide earlier signals. It adapts to price changes more quickly
 than the standard RSI while maintaining smooth oscillations.
 
 Sources:
-    https://www.tradingview.com/script/3p0QrN5C-Laguerre-RSI/
-    https://www.mesasoftware.com/papers/LaguerreFilters.pdf
+    https://www.tradingview.com/script/w0hoT58L-Laguerre-RSI/
+    https://www.mesasoftware.com/papers/Laguerre%20Filters.pdf
 
 Calculation:
     Default Inputs:
@@ -105,7 +105,8 @@ Calculation:
 
 Args:
     close (pd.Series): Series of 'close's
-    length (int): It's period. Default: 14
+    length (int): Used in the column name only: gamma alone sets the
+        smoothing. Default: 14
     gamma (float): Laguerre filter coefficient (0 to 1). Default: 0.5
     offset (int): How many periods to offset the result. Default: 0
 

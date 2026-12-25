@@ -94,7 +94,7 @@ def tos_stdevall(
     return df
 
 
-tos_stdevall.__doc__ = """TD Ameritrade's Think or Swim Standard Deviation All (TOS_STDEV)
+tos_stdevall.__doc__ = """TD Ameritrade's Think or Swim Standard Deviation All (TOS_STDEVALL)
 
 A port of TD Ameritrade's Think or Swim Standard Deviation All indicator which
 returns the standard deviation of data for the entire plot or for the interval
@@ -126,7 +126,8 @@ Calculation:
 
 Args:
     close (pd.Series): Series of 'close's
-    length (int): Bars from current bar. Default: None
+    length (int): Bars from current bar, at least 3; None takes the whole
+        series. Default: None
     stds (list): List of Standard Deviations in increasing order from the
                  central Linear Regression line. Default: [1,2,3]
     ddof (int): Delta Degrees of Freedom.
@@ -140,5 +141,5 @@ Kwargs:
 
 Returns:
     pd.DataFrame: Central LR, Pairs of Lower and Upper LR Lines based on
-        mulitples of the standard deviation. Default: returns 7 columns.
+        multiples of the standard deviation. Default: returns 7 columns.
 """

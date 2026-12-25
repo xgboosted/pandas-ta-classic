@@ -17,6 +17,7 @@ Available Metrics
 * *Jensen's Alpha*: **jensens_alpha**
 * *Log Max Drawdown*: **log_max_drawdown**
 * *Max Drawdown*: **max_drawdown**
+* *Optimal Leverage*: **optimal_leverage**
 * *Pure Profit Score*: **pure_profit_score**
 * *Sharpe Ratio*: **sharpe_ratio**
 * *Sortino Ratio*: **sortino_ratio**
@@ -35,11 +36,12 @@ Annualisation
 
 ``cagr``, ``calmar_ratio``, ``sortino_ratio``, ``downside_deviation``,
 ``volatility`` and ``sharpe_ratio(use_cagr=True)`` measure the series' span
-in calendar time from its index (``total_time``): a year is 365.25 days, and
-``volatility`` annualises by the number of bars per calendar year actually in
-the data. ``sharpe_ratio`` and ``optimal_leverage`` instead annualise by a
-fixed ``period`` of bars per year, ``252`` by default (trading days); pass
-another ``period`` for other bar sizes.
+in calendar time from its index (``total_time``): a year is 365.25 days.
+``volatility``, ``downside_deviation`` and ``sortino_ratio`` annualise by the
+number of intervals between returns per calendar year actually in the data.
+``sharpe_ratio`` and ``optimal_leverage`` instead annualise by a fixed
+``period`` of bars per year, ``252`` by default (trading days); pass another
+``period`` for other bar sizes.
 
 Invalid input
 ~~~~~~~~~~~~~

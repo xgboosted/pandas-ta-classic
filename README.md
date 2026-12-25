@@ -15,7 +15,7 @@
 [![Downloads](https://img.shields.io/pypi/dm/pandas-ta-classic?style=flat)](https://pypistats.org/packages/pandas-ta-classic)
 [![Stars](https://img.shields.io/github/stars/xgboosted/pandas-ta-classic?style=flat)](https://github.com/xgboosted/pandas-ta-classic/stargazers)
 [![Forks](https://img.shields.io/github/forks/xgboosted/pandas-ta-classic?style=flat)](https://github.com/xgboosted/pandas-ta-classic/forks)
-[![Dependents](https://img.shields.io/librariesio/dependents/pypi/pandas-ta-classic?style=flat)](https://libraries.io/pypi/pandas-ta-classic/dependents)
+[![Dependents](https://img.shields.io/badge/dependents-GitHub-blue?style=flat)](https://github.com/xgboosted/pandas-ta-classic/network/dependents)
 [![Contributors](https://img.shields.io/github/contributors/xgboosted/pandas-ta-classic?style=flat)](https://github.com/xgboosted/pandas-ta-classic/graphs/contributors)
 
 ![Example Chart](https://raw.githubusercontent.com/xgboosted/pandas-ta-classic/main/docs/images/TA_Chart.png)
@@ -177,10 +177,9 @@ df.ta.strategy(ta.CommonStrategy) # Runs commonly used indicators
 - [**Examples**](https://github.com/xgboosted/pandas-ta-classic/tree/main/examples) - Jupyter notebooks with real examples
 
 **Reference Documentation:**
-- [**Usage Guide**](https://xgboosted.github.io/pandas-ta-classic/usage.html) - Programming conventions and basic usage
 - [**Strategy System**](https://xgboosted.github.io/pandas-ta-classic/strategies.html) - Bulk indicator processing, with opt-in multiprocessing 
 - [**Indicators Reference**](https://xgboosted.github.io/pandas-ta-classic/indicators.html) - Complete list of 245 indicators plus 62 CDL patterns (305 unique total)
-- [**DataFrame API**](https://xgboosted.github.io/pandas-ta-classic/dataframe_api.html) - Properties and methods reference
+- [**DataFrame API**](https://xgboosted.github.io/pandas-ta-classic/dataframe_api.html) - Programming conventions, properties and methods reference
 - [**Performance Metrics**](https://xgboosted.github.io/pandas-ta-classic/performance.html) - Backtesting and performance analysis
 
 ## Python Version Support
@@ -225,7 +224,7 @@ pip install tulipy && python -m tests.fixtures.generate_tulipy_oracle
 
 > **Note:** `test_oracle_registry.py` skips automatically (`pytest.importorskip`) when TA-Lib is not installed. `test_oracle_tulipy.py` runs on every Python version against the committed `tulipy_oracle.json` snapshot (skips only if that fixture is missing) — it does **not** require tulipy installed. Neither is required for normal use. Installing TA-Lib additionally enables C-library acceleration for core indicators via `talib=True`.
 
-**Performance boost:** Install `numba` to compile the recursive indicators' loops. Measured with `tools/bench_indicators.py`, run with numba and with `NUMBA_DISABLE_JIT=1`: on 100,000 bars RSX is 200× faster, HWMA 63×, SSF 49×, Supertrend 31×, PSAR 18×, MCGD 7× and QQE 5×; on 5,000 bars the same indicators gain 2–75×. Both paths agree to 1e-12 relative (`tests/indicators/test_numba_parity.py`).
+**Performance boost:** Install `numba` to compile the recursive indicators' loops. Measured with `tools/bench_indicators.py`, run with numba and with `NUMBA_DISABLE_JIT=1`: on 100,000 bars RSX is 200× faster, HWMA 63×, SSF 49×, Supertrend 31×, PSAR 7×, MCGD 7× and QQE 5×; on 5,000 bars the same indicators gain 2–75×. Both paths agree to 1e-12 relative (`tests/indicators/test_numba_parity.py`).
 - Using `uv`: `uv pip install pandas-ta-classic[performance]`
 - Using `pip`: `pip install pandas-ta-classic[performance]`
 

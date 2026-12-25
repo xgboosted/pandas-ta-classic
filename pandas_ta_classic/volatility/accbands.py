@@ -83,32 +83,26 @@ Acceleration Bands created by Price Headley plots upper and lower envelope
 bands around a simple moving average.
 
 Sources:
-    https://www.tradingtechnologies.com/help/x-study/technical-indicator-definitions/acceleration-bands-abands/
+    https://ta-lib.org/functions/accbands.html
 
 Calculation:
     Default Inputs:
-        length=10, c=4
-    EMA = Exponential Moving Average
-    SMA = Simple Moving Average
+        length=20, c=4, mamode='sma'
+    MA = the moving average mamode selects, see help(ta.ma)
     HL_RATIO = c * (high - low) / (high + low)
     LOW = low * (1 - HL_RATIO)
     HIGH = high * (1 + HL_RATIO)
 
-    if 'ema':
-        LOWER = EMA(LOW, length)
-        MID = EMA(close, length)
-        UPPER = EMA(HIGH, length)
-    else:
-        LOWER = SMA(LOW, length)
-        MID = SMA(close, length)
-        UPPER = SMA(HIGH, length)
+    LOWER = MA(LOW, length)
+    MID = MA(close, length)
+    UPPER = MA(HIGH, length)
 
 Args:
     high (pd.Series): Series of 'high's
     low (pd.Series): Series of 'low's
     close (pd.Series): Series of 'close's
     length (int): It's period. Default: 20
-    c (int): Multiplier. Default: 4
+    c (float): Multiplier. Default: 4
     mamode (str): See ```help(ta.ma)```. Default: 'sma'
     offset (int): How many periods to offset the result. Default: 0
 

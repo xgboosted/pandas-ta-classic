@@ -60,7 +60,7 @@ use it as a breakout system for longer term trades. Long if greater than 3.0 and
 short if less than -3.0.
 
 Sources:
-    https://library.tradingtechnologies.com/trade/chrt-ti-pretty-good-oscillator.html
+    https://web.archive.org/web/20241004174701/https://library.tradingtechnologies.com/trade/chrt-ti-pretty-good-oscillator.html
 
 Calculation:
     Default Inputs:
