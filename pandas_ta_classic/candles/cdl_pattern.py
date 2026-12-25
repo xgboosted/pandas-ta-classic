@@ -149,7 +149,9 @@ def cdl_pattern(
 
     if name is None or name == "all":
         name = ALL_PATTERNS
-    name = [name] if isinstance(name, str) else list(name)
+    if type(name) is str:
+        name = [name]
+    name = list(name)
     if not name:
         raise ValueError("cdl_pattern() name selects no pattern; pass a pattern name, a list of them, or 'all'")
     # a misspelled name used to be logged and skipped, returning nothing
