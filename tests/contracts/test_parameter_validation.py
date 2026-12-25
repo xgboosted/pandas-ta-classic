@@ -19,7 +19,7 @@ from pandas import Series, Timedelta
 import pandas_ta_classic as ta
 from pandas_ta_classic._indicator_loader import _find_indicator_func
 from pandas_ta_classic.utils import _metrics
-from pandas_ta_classic.utils._core import declared_params
+from pandas_ta_classic.utils._core import declared_options, declared_params
 from pandas_ta_classic.utils._keywords import _KWARGS_OPTIONS, _MA_OPTIONS, accepted_keywords
 from pandas_ta_classic.utils._signals import attach_signals
 from tests.config import get_sample_data
@@ -670,7 +670,7 @@ def _option_cases():
         if "mamode" in params:
             for mamode in ta.ma():
                 # only the options this indicator accepts with this mamode: any other raises TypeError up front
-                accepted = accepted_keywords(getattr(ta, name), {"mamode": mamode})
+                accepted = accepted_keywords(getattr(ta, name), {"mamode": mamode}, declared_options(getattr(ta, name)))
                 forwarded = (_MA_OPTIONS.get(mamode, frozenset()) & accepted) - {"mamode"}
                 cases += [(name, {"mamode": mamode}, option) for option in sorted(forwarded)]
     return cases
