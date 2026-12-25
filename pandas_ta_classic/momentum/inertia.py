@@ -60,7 +60,7 @@ def _inertia_rvi_mode(close, high, low, rvi_length, scalar, refined, thirds, mam
 
 @nan_on_short_input
 def inertia(
-    close: Series | None = None,
+    close: Series,
     high: Series | None = None,
     low: Series | None = None,
     length: Annotated[int, Bound(gt=1)] = 20,
@@ -81,9 +81,6 @@ def inertia(
     close = verify_series(close, _length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     if refined or thirds:
         # Not given at all is a caller error: both modes are defined over
         # high/low, and returning None made inertia(close, refined=True) look
@@ -93,17 +90,11 @@ def inertia(
             raise ValueError(f"inertia() {mode}=True needs both high and low")
         high = verify_series(high, _length)
         low = verify_series(low, _length)
-        if high is None or low is None:
-            return None
 
     # Calculate Result
     _mode, rvi_ = _inertia_rvi_mode(close, high, low, rvi_length, scalar, refined, thirds, mamode)
 
-    if rvi_ is None:
-        return None
     inertia = linreg(rvi_, length=length)
-    if inertia is None:
-        return None
 
     # Offset
     inertia = apply_offset(inertia, offset)

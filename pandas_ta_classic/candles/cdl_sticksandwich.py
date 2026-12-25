@@ -57,7 +57,7 @@ def cdl_sticksandwich(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with 100 (bullish) / 0, or None.
+        A Series with 100 (bullish) / 0.
 
     Example:
         >>> result = cdl_sticksandwich(df.open, df.high, df.low, df.close)

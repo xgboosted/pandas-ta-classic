@@ -188,16 +188,6 @@ def sweep_cases():
     return cases
 
 
-def declined(result, source: pd.DataFrame) -> bool:
-    """True when the accessor echoed the source frame instead of a result.
-
-    An indicator that returns None because the prefix is shorter than its
-    warm-up gets the input DataFrame back from the accessor; that is not a
-    leak, just too little data.
-    """
-    return isinstance(result, pd.DataFrame) and list(result.columns) == list(source.columns)
-
-
 def prefix_deviation(full, prefix):
     """Compare two results on their shared index; return a reason or None.
 
@@ -234,12 +224,7 @@ def frames():
 
 
 def direct_call(source: pd.DataFrame, name: str, kwargs: dict):
-    """Call the plain indicator function, bypassing the DataFrame accessor.
-
-    The accessor turns a None result into the source frame
-    (AnalysisIndicators._post_process), so the function is the only place a
-    None contract can be observed.
-    """
+    """Call the plain indicator function, bypassing the DataFrame accessor."""
     func = getattr(ta, name)
     columns = {p: source[c] for p, c in COLUMNS.items() if p in inspect.signature(func).parameters}
     return func(**columns, **kwargs)
@@ -255,12 +240,8 @@ def deviations(frames, name: str, kwargs: dict) -> list[str]:
     df, prefixes = frames
     found = []
     full = call(df, name, kwargs)
-    if full is None or declined(full, df):
-        return found
     for cut, source in prefixes.items():
         prefix = call(source, name, kwargs)
-        if prefix is None or declined(prefix, source):
-            continue
         deviation = prefix_deviation(full, prefix)
         if deviation is not None:
             found.append(f"cut={cut}: {deviation}")
@@ -330,27 +311,43 @@ def test_indicator_without_causal_mode_declines(frames, name):
 
     df.ta.strategy(..., lookahead=False) forwards the keyword to every
     indicator, so silently ignoring it hands a caller who asked for
-    backtest-safe output a column that is not.
+    backtest-safe output a column that is not. It used to warn and return None.
     """
     df, _ = frames
-    with pytest.warns(UserWarning, match="no causal mode"):
-        assert direct_call(df, name, {"lookahead": False}) is None
+    with pytest.raises(ValueError, match=rf"^{name}\(\) has no causal mode"):
+        direct_call(df, name, {"lookahead": False})
 
 
 @pytest.mark.parametrize("name", sorted(n for n in LOOKAHEAD_RULES if not has_causal_mode(n)))
 def test_accessor_appends_nothing_when_declining(frames, name):
-    """Through the accessor the declined result must not add columns.
-
-    The accessor hands back the source frame rather than None (see
-    AnalysisIndicators._post_process); what matters here is that nothing
-    forward-looking is appended.
-    """
+    """Through the accessor the refusal raises too, and appends no column."""
     df, _ = frames
     working = df.copy()
     before = list(working.columns)
-    with pytest.warns(UserWarning, match="no causal mode"):
+    with pytest.raises(ValueError, match="no causal mode"):
         getattr(working.ta, name)(lookahead=False, append=True)
     assert list(working.columns) == before
+
+
+@pytest.mark.parametrize("name", sorted(n for n in LOOKAHEAD_RULES if not has_causal_mode(n)))
+def test_strategy_wide_lookahead_false_leaves_them_out(frames, name):
+    """strategy(lookahead=False) skips an indicator with no causal mode, with a warning, and runs the rest."""
+    df, _ = frames
+    working = df.copy()
+    strategy = ta.Strategy("Causal", [{"kind": name}, {"kind": "sma", "length": 10}])
+    with pytest.warns(UserWarning, match=rf"^strategy\(\): {name}\(\) has no causal mode, so lookahead=False leaves it out") as caught:
+        working.ta.strategy(strategy, lookahead=False)
+    assert [w.filename for w in caught if "no causal mode" in str(w.message)] == [__file__]
+    assert list(working.columns) == [*df.columns, "SMA_10"]
+
+
+@pytest.mark.parametrize("name", sorted(n for n in LOOKAHEAD_RULES if not has_causal_mode(n)))
+def test_a_strategy_entrys_own_lookahead_false_raises(frames, name):
+    """An entry's own keyword is a direct request, so the refusal stops the run instead of dropping the entry."""
+    df, _ = frames
+    strategy = ta.Strategy("Causal", [{"kind": "sma", "length": 10}, {"kind": name, "lookahead": False}])
+    with pytest.raises(ValueError, match=rf"{name}\(\) has no causal mode"):
+        df.copy().ta.strategy(strategy)
 
 
 # --- the exemptions have to reach the reader too ----------------------------

@@ -1,5 +1,4 @@
 # TOS Standard Deviation All (TOS_STDEVALL)
-import warnings
 from itertools import pairwise
 from typing import Any
 
@@ -24,19 +23,14 @@ def tos_stdevall(
     # Validate Arguments
     # `lookahead=False` asks for output a bar could have produced in real time.
     # There is no such mode here -- the regression is fitted over the whole
-    # window -- so decline instead of handing back forward-looking values under
+    # window -- so refuse instead of handing back forward-looking values under
     # a keyword that promises the opposite.
     if not _bool_param(kwargs.get("lookahead"), True, "lookahead"):
-        warnings.warn(
+        raise ValueError(
             "tos_stdevall() has no causal mode: one linear regression is fitted over the whole window, so every point depends on later bars. "
-            "Returning None because lookahead=False was requested.",
-            UserWarning,
-            stacklevel=2,
+            "Drop lookahead=False, or use a rolling stdev() or linreg() instead."
         )
-        return None
 
-    if close is None:
-        return None
     if stds is None:
         stds = [1, 2, 3]
     elif not (isinstance(stds, list) and stds):
@@ -60,9 +54,6 @@ def tos_stdevall(
 
     # A linear fit needs at least two points.
     close = verify_series(close, max(length, 2))
-
-    if close is None:
-        return None
 
     # Calculate Result
     X = src_index = close.index
@@ -106,8 +97,8 @@ Warning:
     appended. Use it to describe a series, not to generate signals: a backtest
     driven by it will be optimistic. There is no lookahead=False mode; for a
     causal alternative use a rolling stdev() or linreg(). Passing
-    lookahead=False emits a UserWarning and returns None, so a pipeline that
-    asks for backtest-safe output does not silently receive this one.
+    lookahead=False raises ValueError, so a pipeline that asks for
+    backtest-safe output does not silently receive this one.
 
 Sources:
     https://tlc.thinkorswim.com/center/reference/thinkScript/Functions/Statistical/StDevAll

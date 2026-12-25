@@ -319,8 +319,8 @@ class TestRvgiHistogram:
 # ---------------------------------------------------------------------------
 
 
-class TestPslNoneGuard:
-    """psl(close, open_=too_short_series) must return None, not crash."""
+class TestPslInputValidation:
+    """psl() rejects an open_ that is not a Series, and runs with or without one."""
 
     def test_psl_open_non_series_raises(self):
         """A non-Series open_ is rejected by verify_series, not used or crashed on.

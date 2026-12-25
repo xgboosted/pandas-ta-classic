@@ -481,8 +481,6 @@ _FLAT_SERIES_CALLS = [(n, kwargs) for n in INDICATORS if n not in _NO_SIGNAL_ON_
 def test_no_column_is_all_nan_on_a_flat_series(name: str, kwargs: dict, frames) -> None:
     """A flat series is degenerate input, not missing data."""
     result = _call(name, frames["flat"], **kwargs)
-    if result is None:
-        pytest.skip(f"{name} returns None for this input")
     for column, values in output_columns(result).items():
         if _starts_with(column, _SPARSE_COLUMN_PREFIXES):
             continue
@@ -612,8 +610,6 @@ def test_no_column_is_infinite_on_a_degenerate_window(name: str, label: str, fra
     """
     pin(request, _KNOWN_EXCEPTIONS, ("inf", name, label))
     result = _call(name, frames[label])
-    if result is None:
-        pytest.skip(f"{name} returns None for this input")
     for column, values in output_columns(result).items():
         numeric = pd.to_numeric(values, errors="coerce").to_numpy(dtype=float)
         assert not np.isinf(numeric).any(), f"{column}: {int(np.isinf(numeric).sum())} infinite values on the {label} frame"
@@ -674,8 +670,6 @@ def test_a_degenerate_window_does_not_inflate_the_output(name: str, label: str, 
     """
     result = _call(name, frames[label])
     control = _call(name, frames[f"{label}:control"])
-    if result is None or control is None:
-        pytest.skip(f"{name} returns None for this input")
 
     control_columns = output_columns(control)
     for column, values in output_columns(result).items():
@@ -714,8 +708,6 @@ def test_a_degenerate_window_does_not_bleed_nan(name: str, label: str, frames, r
     pin(request, _KNOWN_EXCEPTIONS, ("bleed", name, label))
     result = _call(name, frames[label])
     control = _call(name, frames[f"{label}:control"])
-    if result is None or control is None:
-        pytest.skip(f"{name} returns None for this input")
 
     control_columns = output_columns(control)
     for column, values in output_columns(result).items():
@@ -1079,8 +1071,6 @@ def test_no_column_carries_an_epsilon_scale_value(name: str, label: str, frames)
     columns legitimately converge on a constant and pass through 1e-13.
     """
     result = _call(name, frames[label])
-    if result is None:
-        pytest.skip(f"{name} returns None for this input")
     for column, values in output_columns(result).items():
         numeric = pd.to_numeric(values, errors="coerce")
         tiny = numeric[_epsilon_scale(numeric)]

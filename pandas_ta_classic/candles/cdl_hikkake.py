@@ -88,7 +88,7 @@ def cdl_hikkake(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with pattern signals, or None.
+        A Series with pattern signals.
 
     Example:
         >>> result = cdl_hikkake(df.open, df.high, df.low, df.close)
