@@ -54,8 +54,6 @@ def mavp(
     # length a function of the total number of bars, so appending data changed
     # already reported values.  There is no causal way to invent a schedule
     # from the series itself, so the caller has to supply one.
-    #
-    # Omitting it is a TypeError from the signature, which type checkers catch.
     close = verify_series(close, maxperiod)
     periods = verify_series(periods)
     offset = get_offset(offset)

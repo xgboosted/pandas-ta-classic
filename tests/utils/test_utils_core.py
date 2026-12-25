@@ -432,9 +432,7 @@ class TestRequiredUtilityInputs:
 
     These helpers called a pandas method on it and failed with
     ``'NoneType' object has no attribute 'diff'`` (or ``index``, ``copy``,
-    ``size``), naming neither. The metrics that answer None with NaN, and the
-    signal helpers that answer it with None, are a separate contract and are
-    not listed here.
+    ``size``), naming neither.
     """
 
     def test_signals_names_a_missing_indicator(self):

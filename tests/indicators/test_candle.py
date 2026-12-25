@@ -72,6 +72,11 @@ class TestCandle:
         with pytest.raises(ValueError, match=r"^cdl_pattern\(\) name selects no pattern"):
             pandas_ta.cdl_pattern(self.open, self.high, self.low, self.close, name=[])
 
+        # The check for unknown names used an iterator up, so no pattern was left to run.
+        names = iter(["doji", "inside"])
+        from_iterator = pandas_ta.cdl_pattern(self.open, self.high, self.low, self.close, name=names)
+        pd.testing.assert_frame_equal(from_iterator, result)
+
     def test_every_listed_pattern_has_an_implementation(self):
         """ALL_PATTERNS is hand-maintained; the modules are discovered.
 

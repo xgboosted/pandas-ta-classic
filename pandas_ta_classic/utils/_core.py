@@ -602,8 +602,7 @@ def nan_on_short_input(fn: Callable) -> Callable:
                 where[name] = _resolve_param(name, spec, val, spec.default)
         return (), {**arguments, **bag}
 
-    # Parameters without a default: None for one of them is no input at all, and
-    # raises (it returned None, which df.ta then dropped without a word)
+    # Parameters without a default: None for one of them is no input at all, and raises
     required = [
         (index, p.name)
         for index, p in enumerate(sig.parameters.values())
