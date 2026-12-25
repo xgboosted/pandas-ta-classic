@@ -67,7 +67,7 @@ def cdl_onneck(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with -100 (bearish) / 0, or None.
+        A Series with -100 (bearish) / 0.
 
     Example:
         >>> result = cdl_onneck(df.open, df.high, df.low, df.close)

@@ -56,9 +56,6 @@ def mavp(
     # from the series itself, so the caller has to supply one.
     #
     # Omitting it is a TypeError from the signature, which type checkers catch.
-    # The explicit guard below is still reachable: the accessor wrapper fills
-    # missing required arguments with None (_indicator_loader._make_ta_wrapper),
-    # so without it df.ta.mavp() would quietly return the source DataFrame.
     close = verify_series(close, maxperiod)
     periods = verify_series(periods)
     offset = get_offset(offset)
