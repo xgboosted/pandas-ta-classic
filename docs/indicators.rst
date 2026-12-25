@@ -30,7 +30,7 @@ is the zero-row case of the same rule.
 
 No indicator returns ``None``. A required input passed as ``None`` is no
 input at all, so ``ta.rsi(None)`` raises ``ValueError`` naming the parameter;
-it returned ``None``, which ``df.ta`` dropped without a word.
+it used to return ``None``.
 
 Inputs of different lengths are aligned on the index labels they share, so a
 benchmark with a longer history or a volume series that starts later works as
@@ -224,9 +224,11 @@ generators. Using one to drive entries or exits will inflate backtest results.
    ``tos_stdevall()`` and ``vp()`` have no causal mode to switch to, so they
    refuse: they raise ``ValueError`` rather than hand back forward-looking
    values under a keyword that promises the opposite.
-   ``df.ta.strategy("all", lookahead=False)`` leaves those two out, with a
-   ``UserWarning`` for each, so it produces a set of columns you can actually
-   backtest — the non-causal ones are absent.
+   ``df.ta.strategy("all", lookahead=False)`` leaves ``tos_stdevall()`` out,
+   with a ``UserWarning``, and never runs ``vp()``, so it produces a set of
+   columns you can actually backtest. A custom ``Strategy`` run with
+   ``lookahead=False`` leaves out either one with a warning; an entry's own
+   ``"lookahead": False`` for one of them raises.
 
 This list is enforced, not just documented. ``tests/contracts/test_lookahead.py`` evaluates
 every registered indicator over the full series and over two shorter prefixes and
