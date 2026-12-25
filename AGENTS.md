@@ -131,7 +131,7 @@ After each coding session, execute the code/module in local venv and troubleshoo
 ## Formatting and Linting
 
 - **black** — formatter: `line-length=150`, `skip-string-normalization = true` (keep quotes as-is). CI runs `black --check --diff pandas_ta_classic/`. Apply locally with `black pandas_ta_classic/`. Black owns formatting.
-- **ruff** — linter only (ruff format is disabled; black owns formatting). Gate: `ruff check .` over the whole repo, using ruff's default rule set plus `ICN` from `[tool.ruff.lint]` (`numpy` is always `np.`, never `from numpy import`). The `>=` pin floats, so new default rules are adopted, not suppressed: fix the code. Library code has no per-file ignores; an unavoidable exception gets an inline `# noqa: <rule>` with a reason. Advisory: `ruff check pandas_ta_classic --extend-select C901,E501 --exit-zero`.
+- **ruff** — linter only (ruff format is disabled; black owns formatting). Gate: `ruff check .` over the whole repo, using ruff's default rule set plus `ICN` (`numpy` is always `np.`, never `from numpy import`) and `RUF001`-`RUF003` and `PLE2502` (no confusable or bidirectional characters) from `[tool.ruff.lint]`. The `>=` pin floats, so new default rules are adopted, not suppressed: fix the code. Library code has no per-file ignores; an unavoidable exception gets an inline `# noqa: <rule>` with a reason. Advisory: `ruff check pandas_ta_classic --extend-select C901,E501 --exit-zero`.
 - **`--select` replaces the configured rule set, it does not add to it.** The gate is a bare `ruff check .`, which reads `[tool.ruff.lint]`. A command such as `ruff check --select E9,F63,F7,F82` silently skips every other rule (`F403`, `E402`, `ICN`, `UP`, `I`, ...); those four are already part of the default set.
 - **pre-commit runs the same gates as CI, with the same tools.** `pre-commit install` installs commit and push hooks: black, ruff and the `core.pyi` regeneration run on commit, `make typecheck` runs on push. Every hook is `repo: local` with `language: system`, so it runs the black and ruff that `pip install -e ".[lint]"` installed; there is no hook `rev` to keep in step with `pyproject.toml`. The `ruff-check` hook reads `[tool.ruff.lint]` with no `--select` and no package-only `files:` filter. Black stays package-only in pre-commit, matching CI's `black --check pandas_ta_classic/`.
 - **Generated `core.pyi`** goes through **gen → `ruff check --fix` → black**, so the stub matches lint-fixed source. That pipeline lives in three places that must stay identical: the CI `code-quality` job (followed by `git diff --exit-code`), the `gen-core-stub` hook in `.pre-commit-config.yaml`, and any manual regeneration. Changing `tools/gen_core_stub.py` or the pipeline means updating all three.
@@ -269,7 +269,7 @@ Each indicator lives in its own module under `pandas_ta_classic/<category>/<indi
 
 ### TA-Lib / Numba Integration
 
-- Indicators with TA-Lib counterparts: set `_talib_module = True` and use `Imports["talib"]` or `verify_series()` helper
+- Indicators with TA-Lib counterparts: declare `talib: Annotated[bool, Flag()] = False` and call TA-Lib only under `if Imports["talib"] and talib` plus the conditions of Correctness Rule 6; import `talib` inside that branch
 - Numba acceleration: use `@njit` decorator from `pandas_ta_classic.utils._njit` on hot-loop functions
 - Oracle tests compare native output against TA-Lib when available
 
@@ -328,7 +328,7 @@ python -c "import pandas_ta_classic; print(pandas_ta_classic.version)"
 # Formatting check
 black --check --diff pandas_ta_classic/
 
-# Linting (blocking gate: ruff default rules + ICN)
+# Linting (blocking gate: ruff default rules + extend-select in pyproject.toml)
 ruff check .
 
 # Type checking (blocking gate)

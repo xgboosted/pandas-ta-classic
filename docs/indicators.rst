@@ -245,7 +245,7 @@ Candlestick patterns for identifying market sentiment and potential reversals.
 The **category count is 5** because dynamic discovery tracks callable indicator entries,
 while the **62 native CDL patterns** are selectable names handled by ``cdl_pattern()``.
 
-All 62 CDL patterns have native Python implementations. The dispatch order inside ``cdl_pattern()`` is: **native first → TA-Lib → ``ImportError``** (an unknown name raises ``ValueError``). Because every pattern in ``ALL_PATTERNS`` has a native implementation, the TA-Lib branch is never reached in practice. Patterns are accessible via ``df.ta.cdl_pattern(name=...)``, or for ``doji`` and ``inside`` specifically via their dedicated accessor methods.
+All 62 CDL patterns have native Python implementations, and ``cdl_pattern()`` never uses TA-Lib. An unknown name raises ``ValueError``. Patterns are accessible via ``df.ta.cdl_pattern(name=...)``, or for ``doji`` and ``inside`` specifically via their dedicated accessor methods.
 
 .. code-block:: python
 
@@ -261,9 +261,6 @@ All 62 CDL patterns have native Python implementations. The dispatch order insid
     # Dedicated accessor methods (only these two have them)
     result = df.ta.cdl_doji()
     result = df.ta.cdl_inside()
-
-.. note::
-   Native implementations take priority in ``cdl_pattern()``'s dispatch chain. TA-Lib is only used as a fallback for any pattern that lacks a native implementation — which is none of the 62 patterns in ``ALL_PATTERNS``.
 
 Available patterns:
 
@@ -461,7 +458,7 @@ Momentum and oscillator indicators for measuring the speed of price changes:
 * *Linear Regression RSI*: **lrsi**
 * *Moving Average Convergence Divergence*: **macd**
 * *MACD Extended*: **macdext** (MACD with controllable MA type per line; MA types: 0=SMA, 1=EMA, 2=WMA, 3=DEMA, 4=TEMA, 5=TRIMA, 6=KAMA, 7=MAMA, 8=T3; 6 and 7 need TA-Lib, ``talib=True``)
-* *MACD Fixed*: **macdfix** (MACD with fixed 12/26 periods; only signal period is configurable; uses TA-Lib ``MACDFIX`` when available)
+* *MACD Fixed*: **macdfix** (MACD with fixed 12/26 periods; only signal period is configurable; ``talib=True`` uses TA-Lib's ``MACDFIX``)
 * *Momentum*: **mom**
 * *Pretty Good Oscillator*: **pgo**
 * *Projection Oscillator*: **po**
@@ -691,7 +688,7 @@ Rolling aggregation operators:
 * *Rolling Minimum*: **rolling_min** — rolling minimum over a window
 * *Rolling Sum*: **rolling_sum** — rolling sum over a window
 
-Mathematical transforms (wrapping NumPy / SciPy math, TA-Lib ``MATH TRANSFORM`` and ``MATH OPERATORS`` group, and tulipy equivalents):
+Mathematical transforms (wrapping NumPy math, TA-Lib ``MATH TRANSFORM`` and ``MATH OPERATORS`` group, and tulipy equivalents):
 
 * *Inverse Sine*: **asin**
 * *Inverse Cosine*: **acos**
@@ -726,10 +723,10 @@ Tulipy extras (NumPy wrappers):
 * *To Degrees*: **todeg** — convert radians to degrees
 * *To Radians*: **torad** — convert degrees to radians
 
-Utility / signal functions (accessible directly or via ``df.ta``):
+Utility / signal functions (called as ``ta.crossover(a, b)`` and ``ta.lag(close)``, not via ``df.ta``):
 
-* *Crossover*: **crossover** (returns Boolean Series that is True on the bar where ``a`` crosses above ``b``)
-* *Lag*: **lag** (returns a Series offset by ``n`` periods; equivalent to tulipy ``lag``)
+* *Crossover*: **crossover** (returns 1 on the bar where ``a`` crosses above ``b``, 0 otherwise; ``asint=False`` returns booleans)
+* *Lag*: **lag** (returns a Series shifted back by ``period`` bars, default 1; equivalent to tulipy ``lag``)
 
 .. seealso::
 

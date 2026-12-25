@@ -6,7 +6,7 @@
 pip install manifoldbt
 ```
 
-> **License note:** `manifoldbt` is proprietary software distributed as binary wheels only. It is not an optional dependency of `pandas-ta-classic` and is not installed by any extra; check its license terms before use.
+> **License note:** `manifoldbt` is distributed as binary wheels only: its Python package is Apache-2.0, its compiled engine is proprietary. It is not an optional dependency of `pandas-ta-classic` and is not installed by any extra; check its license terms before use.
 
 ---
 

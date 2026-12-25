@@ -55,8 +55,8 @@ jobs:
     
     - name: Run Ruff linting
       run: |
-        # Blocking gate over the whole repo: ruff's default rule set plus ICN,
-        # configured in pyproject's [tool.ruff.lint].
+        # Blocking gate over the whole repo: ruff's default rule set plus the
+        # extend-select in pyproject's [tool.ruff.lint].
         ruff check .
         # Advisory only: complexity and line length, never fails the build
         ruff check pandas_ta_classic --extend-select C901,E501 --exit-zero
