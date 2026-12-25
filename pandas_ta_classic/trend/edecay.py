@@ -13,7 +13,7 @@ def edecay(
     length: Annotated[int, Bound(gt=0)] = 5,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Exponential Decay (EDECAY)
 
     Multiplicative exponential decay that floors at the current close.
@@ -22,9 +22,6 @@ def edecay(
     """
     close = verify_series(close, length)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     factor = 1.0 - 1.0 / length
     arr = close.to_numpy(float)

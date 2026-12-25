@@ -17,14 +17,11 @@ def wma(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Weighted Moving Average (WMA)"""
     # Validate Arguments
     close = verify_series(close, length)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     if Imports["talib"] and talib and asc:  # TA-Lib WMA has no descending weights

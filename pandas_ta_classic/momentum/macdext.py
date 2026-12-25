@@ -33,7 +33,7 @@ def macdext(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: MACD Extended (MACDEXT)
 
     MACD with independently controllable MA types for fast, slow, and signal
@@ -44,9 +44,6 @@ def macdext(
     _windows_in_order("macdext", fast=fast, slow=slow)
     close = verify_series(close, slow + signal)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     if Imports["talib"] and talib and fast > 1:

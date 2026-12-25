@@ -46,7 +46,7 @@ def cdl_highwave(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Highwave
 
     A short real body with a very long upper and a very long lower
@@ -61,7 +61,7 @@ def cdl_highwave(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with 100 (white candle) / -100 (black candle) / 0, or None.
+        A Series with 100 (white candle) / -100 (black candle) / 0.
 
     Example:
         >>> result = cdl_highwave(df.open, df.high, df.low, df.close)

@@ -43,12 +43,8 @@ def _bbands_native(close, length, std, ddof, mamode, kwargs):
         *None* when any intermediate result is unavailable.
     """
     standard_deviation = stdev(close=close, length=length, ddof=ddof)
-    if standard_deviation is None:
-        return None
     deviations = std * standard_deviation
     mid = ma(mamode, close, length=length, **kwargs)
-    if mid is None:
-        return None
     lower = mid - deviations
     upper = mid + deviations
     return lower, mid, upper
@@ -64,15 +60,13 @@ def bbands(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Bollinger Bands (BBANDS)"""
     # Validate arguments
     ddof = _pos_int(ddof, 0, "ddof", gt=None, ge=0, lt=length)
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
     # The fill is for bbands' own output; the inner moving average must not fill
     # its warm-up, or a dema/hma/t3/tema/zlma mid turns that warm-up into band values.
     fill_kwargs = {key: kwargs.pop(key) for key in ("fillna", "fill_method") if key in kwargs}
@@ -89,8 +83,6 @@ def bbands(
         upper, mid, lower = BBANDS(close, length, std, std, tal_ma(mamode))
     else:
         result = _bbands_native(close, length, std, ddof, mamode, kwargs)
-        if result is None:
-            return None
         lower, mid, upper = result
 
     # A window whose closes are all equal has a standard deviation of exactly

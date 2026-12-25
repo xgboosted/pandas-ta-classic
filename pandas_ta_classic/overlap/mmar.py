@@ -14,14 +14,11 @@ def mmar(
     length: Annotated[int, Bound(gt=0)] = 10,
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(step=Bound(gt=0, default=5, integer=True), num_ribbons=Bound(gt=0, default=6, integer=True))],
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Madrid Moving Average Ribbon (MMAR)"""
     # Validate arguments
     close = verify_series(close, length)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     # Create ribbon of EMAs with incremental periods
@@ -32,8 +29,6 @@ def mmar(
     for i in range(num_ribbons):
         period = length + (i * step)
         ema_value = ema(close, length=period)
-        if ema_value is None:
-            return None
         ribbons[f"MMAR_{period}"] = ema_value
 
     # Create DataFrame

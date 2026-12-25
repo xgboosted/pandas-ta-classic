@@ -101,7 +101,7 @@ def jma(
     phase: Annotated[float, Bound()] = 0,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Jurik Moving Average (JMA)"""
     # Validate Arguments
     _length = int(_pos_float(length, 7, "length"))  # float lengths are truncated, as before
@@ -109,8 +109,6 @@ def jma(
         phase = 0  # keep the JMA_7_0 column name for an explicit 0.0
     close = verify_series(close, _length)
     offset = get_offset(offset)
-    if close is None:
-        return None
 
     # Static variables
     sum_length = 10

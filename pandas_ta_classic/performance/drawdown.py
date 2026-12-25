@@ -9,12 +9,10 @@ from pandas_ta_classic.utils._core import _nan_where_not_positive, nan_on_short_
 
 
 @nan_on_short_input
-def drawdown(close: Series, offset: int | None = None, **kwargs: Any) -> DataFrame | None:
+def drawdown(close: Series, offset: int | None = None, **kwargs: Any) -> DataFrame:
     """Indicator: Drawdown (DD)"""
     # Validate Arguments
     close = verify_series(close)
-    if close is None:
-        return None
     offset = get_offset(offset)
 
     # Calculate Result

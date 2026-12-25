@@ -67,7 +67,7 @@ def cdl_ladderbottom(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Ladder Bottom
 
     A 5-candle bullish reversal pattern. Three consecutive black candles
@@ -84,7 +84,7 @@ def cdl_ladderbottom(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with +100 (bullish) / 0, or None.
+        A Series with +100 (bullish) / 0.
 
     Example:
         >>> result = cdl_ladderbottom(df.open, df.high, df.low, df.close)

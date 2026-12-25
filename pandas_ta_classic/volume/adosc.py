@@ -39,7 +39,7 @@ def adosc(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Accumulation/Distribution Oscillator"""
     # Validate Arguments
     _windows_in_order("adosc", fast=fast, slow=slow)
@@ -49,9 +49,6 @@ def adosc(
     close = verify_series(close, _length)
     volume = verify_series(volume, _length)
     offset = get_offset(offset)
-
-    if high is None or low is None or close is None or volume is None:
-        return None
 
     # Calculate Result
     if Imports["talib"] and talib and open_ is None and fast > 1:

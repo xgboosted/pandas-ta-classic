@@ -15,7 +15,7 @@ def avolume(
     length: Annotated[int, Bound(gt=0)] = 20,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Annualised Historical Volatility (tulipy: VOLATILITY)
 
     Standard deviation of logarithmic returns, scaled by sqrt(252) to
@@ -27,9 +27,6 @@ def avolume(
     """
     close = verify_series(close, length + 1)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     log_returns = np.log(close / close.shift(1))
     result = log_returns.rolling(length).std(ddof=0) * np.sqrt(252)

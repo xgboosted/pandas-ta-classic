@@ -16,15 +16,12 @@ def hvol(
     annualization: Annotated[float, Bound(gt=0)] = 252,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Historical Volatility (HVOL)"""
     # Validate Arguments
     # Annualization factor: 252 for daily, 52 for weekly, 12 for monthly
     close = verify_series(close, length + 1)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     log_returns = np.log(close / close.shift(1))

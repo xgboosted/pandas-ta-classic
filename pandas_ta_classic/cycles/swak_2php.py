@@ -35,14 +35,11 @@ def swak_2php(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Swiss Army Knife Two-Pole High-Pass Filter (SWAK_2PHP)"""
     # Validate Arguments
     close = verify_series(close)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     # TA-Lib takes a length up to 10000; a longer one computes natively.

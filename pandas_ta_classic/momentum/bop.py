@@ -23,7 +23,7 @@ def bop(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Balance of Power (BOP)"""
     # Validate Arguments
     open_ = verify_series(open_)
@@ -31,9 +31,6 @@ def bop(
     low = verify_series(low)
     close = verify_series(close)
     offset = get_offset(offset)
-
-    if open_ is None or high is None or low is None or close is None:
-        return None
 
     # Calculate Result
     # TA-Lib cannot express a non-default scalar; run natively instead of ignoring it

@@ -24,21 +24,16 @@ def psl(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Psychological Line (PSL)"""
     # Validate Arguments
     close = verify_series(close, length)
     drift = get_drift(drift)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     if open_ is not None:
         open_ = verify_series(open_)
-        if open_ is None:
-            return None
         diff = np.sign(close - open_)
     else:
         diff = np.sign(close.diff(drift))

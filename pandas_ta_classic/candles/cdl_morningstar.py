@@ -64,7 +64,7 @@ def cdl_morningstar(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Morning Star
 
     Args:

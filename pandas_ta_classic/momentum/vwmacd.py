@@ -17,16 +17,13 @@ def vwmacd(
     signal: Annotated[int, Bound(gt=0)] = 9,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Volume Weighted MACD (VWMACD)"""
     # Validate arguments
     _windows_in_order("vwmacd", fast=fast, slow=slow)
     close = verify_series(close, max(fast, slow, signal))
     volume = verify_series(volume, max(fast, slow, signal))
     offset = get_offset(offset)
-
-    if close is None or volume is None:
-        return None
 
     # Calculate Result
     # Volume weighted moving averages

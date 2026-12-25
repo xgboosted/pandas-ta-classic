@@ -58,7 +58,7 @@ def pmax(
     mamode: Annotated[str, OneOf(tuple(ma()))] = 'ema',
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: PMAX (Price Max)"""
     # Validate arguments
     high = verify_series(high, length)
@@ -66,19 +66,12 @@ def pmax(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     # Calculate ATR
     atr_value = atr(high, low, close, length=length)
-    if atr_value is None:
-        return None
 
     # Calculate moving average of close
     ma_value = ma(mamode, close, length=length)
-    if ma_value is None:
-        return None
 
     # Calculate PMAX bands
     pmax_up = ma_value - (multiplier * atr_value)

@@ -14,15 +14,12 @@ def rainbow(
     length: Annotated[int, Bound(gt=0)] = 2,
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(num_ribbons=Bound(gt=0, default=10, integer=True))],
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Rainbow Charts"""
     # Validate arguments
     num_ribbons = kwargs.pop("num_ribbons")
     close = verify_series(close, length * num_ribbons)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     # Create rainbow of SMAs

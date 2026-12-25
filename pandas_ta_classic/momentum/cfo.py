@@ -21,19 +21,14 @@ def cfo(
     scalar: Annotated[float, Bound()] = 100,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Chande Forecast Oscillator (CFO)"""
     # Validate Arguments
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Finding linear regression of Series
     _linreg = linreg(close, length=length, tsf=True)
-    if _linreg is None:
-        return None
     cfo = scalar * (close - _linreg)
     cfo /= close
 

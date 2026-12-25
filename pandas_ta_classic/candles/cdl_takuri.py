@@ -46,7 +46,7 @@ def cdl_takuri(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Takuri
 
     A dragonfly doji with a very long lower shadow: a doji with a very
@@ -61,7 +61,7 @@ def cdl_takuri(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with 100 (bullish) / 0, or None.
+        A Series with 100 (bullish) / 0.
 
     Example:
         >>> result = cdl_takuri(df.open, df.high, df.low, df.close)

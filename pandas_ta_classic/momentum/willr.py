@@ -17,7 +17,7 @@ def willr(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Williams' Percent R (WILLR)"""
     # Validate arguments
     min_periods = _pos_int(kwargs.get("min_periods"), length, "min_periods", gt=None, ge=0, lt=length + 1)
@@ -26,9 +26,6 @@ def willr(
     low = verify_series(low, _length)
     close = verify_series(close, _length)
     offset = get_offset(offset)
-
-    if high is None or low is None or close is None:
-        return None
 
     # Calculate Result
     if Imports["talib"] and talib and min_periods == length and length > 1:

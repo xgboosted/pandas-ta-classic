@@ -19,7 +19,7 @@ def asi(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Wilder Accumulative Swing Index (ASI)"""
     # Validate Arguments
     open_ = verify_series(open_, 2)
@@ -27,9 +27,6 @@ def asi(
     low = verify_series(low, 2)
     close = verify_series(close, 2)
     offset = get_offset(offset)
-
-    if open_ is None or high is None or low is None or close is None:
-        return None
 
     # Calculate Result
     if Imports["talib"] and talib:

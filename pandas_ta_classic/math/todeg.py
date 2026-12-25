@@ -8,11 +8,9 @@ from pandas_ta_classic.utils._core import nan_on_short_input
 
 
 @nan_on_short_input
-def todeg(close: Series, offset: int | None = None, **kwargs: Any) -> Series | None:
+def todeg(close: Series, offset: int | None = None, **kwargs: Any) -> Series:
     """Vector Degrees conversion (tulipy: TODEG). Converts radians to degrees."""
     close = verify_series(close)
-    if close is None:
-        return None
     offset = get_offset(offset)
     result = close.apply(np.degrees)
     result = apply_offset(result, offset)

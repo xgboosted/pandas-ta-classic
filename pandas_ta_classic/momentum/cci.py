@@ -21,16 +21,13 @@ def cci(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Commodity Channel Index (CCI)"""
     # Validate Arguments
     high = verify_series(high, length)
     low = verify_series(low, length)
     close = verify_series(close, length)
     offset = get_offset(offset)
-
-    if high is None or low is None or close is None:
-        return None
 
     # Calculate Result
     if Imports["talib"] and talib and c == 0.015 and length > 1:
@@ -41,8 +38,6 @@ def cci(
         typical_price = hlc3(high=high, low=low, close=close)
         mean_typical_price = sma(typical_price, length=length, talib=False)
         mad_typical_price = mad(typical_price, length=length)
-        if mean_typical_price is None or mad_typical_price is None:
-            return None
 
         # A window whose bars share a typical price has a mean absolute
         # deviation of 0, so this divides 0/0. TA-Lib reads 0.0 there; see

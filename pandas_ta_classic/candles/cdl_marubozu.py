@@ -46,7 +46,7 @@ def cdl_marubozu(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Marubozu
 
     A long real body with a very short upper and a very short lower
@@ -61,7 +61,7 @@ def cdl_marubozu(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with 100 (white candle) / -100 (black candle) / 0, or None.
+        A Series with 100 (white candle) / -100 (black candle) / 0.
 
     Example:
         >>> result = cdl_marubozu(df.open, df.high, df.low, df.close)

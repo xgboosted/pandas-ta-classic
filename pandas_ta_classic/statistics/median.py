@@ -14,25 +14,21 @@ def median(
     length: Annotated[int, Bound(gt=0)] = 30,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Median"""
     # Validate Arguments
     min_periods = _pos_int(kwargs.get("min_periods"), length, "min_periods", gt=None, ge=1, lt=length + 1)
     close = verify_series(close, max(length, min_periods))
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Pure numpy for cross-version determinism.
     values = close.values.astype(np.float64)
     n = len(values)
     result_arr = np.full(n, np.nan, dtype=np.float64)
-    if n >= length:
-        windows = np.lib.stride_tricks.sliding_window_view(values, length)
-        result_arr[length - 1 :] = np.median(windows, axis=1)
+    windows = np.lib.stride_tricks.sliding_window_view(values, length)
+    result_arr[length - 1 :] = np.median(windows, axis=1)
     if min_periods < length:
-        for pos in range(min_periods - 1, min(length - 1, n)):
+        for pos in range(min_periods - 1, length - 1):
             result_arr[pos] = np.median(values[: pos + 1])
     median = Series(result_arr, index=close.index, dtype=np.float64)
 

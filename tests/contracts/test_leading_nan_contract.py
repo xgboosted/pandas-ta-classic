@@ -44,7 +44,7 @@ def test_leading_nan_run_does_not_change_the_result(name, pad, clean):
     padded = _padded(clean, pad)
     expected = _call(name, clean)
     got = _call(name, padded)
-    assert got is not None and len(got) == len(padded), f"{name}: result has {None if got is None else len(got)} rows for {len(padded)}"
+    assert len(got) == len(padded), f"{name}: result has {len(got)} rows for {len(padded)}"
     got = got.iloc[pad:]
     assert list(got.columns) == list(expected.columns)
     x, y = got.to_numpy(float, na_value=np.nan), expected.to_numpy(float, na_value=np.nan)

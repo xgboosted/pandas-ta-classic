@@ -23,16 +23,13 @@ def accbands(
     mamode: Annotated[str, OneOf(tuple(ma()))] = 'sma',
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Acceleration Bands (ACCBANDS)"""
     # Validate arguments
     high = verify_series(high, length)
     low = verify_series(low, length)
     close = verify_series(close, length)
     offset = get_offset(offset)
-
-    if high is None or low is None or close is None:
-        return None
 
     # Calculate Result
     # The range is the numerator here and high + low is the divisor, which no
@@ -47,14 +44,8 @@ def accbands(
     _lower, _upper = _nan_where_not_positive("accbands", high + low, _lower, _upper)
 
     lower = ma(mamode, _lower, length=length)
-    if lower is None:
-        return None
     mid = ma(mamode, close, length=length)
-    if mid is None:
-        return None
     upper = ma(mamode, _upper, length=length)
-    if upper is None:
-        return None
 
     # Offset
     lower, mid, upper = apply_offset([lower, mid, upper], offset)

@@ -23,15 +23,12 @@ def decreasing(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Decreasing"""
     # Validate Arguments
     close = verify_series(close, length)
     drift = get_drift(drift)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     close_ = (1 - 0.01 * percent) * close if percent else close

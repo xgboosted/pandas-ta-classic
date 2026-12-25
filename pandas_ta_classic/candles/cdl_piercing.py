@@ -53,7 +53,7 @@ def cdl_piercing(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Piercing
 
     A long black candle, then a long white candle that opens below the
@@ -68,7 +68,7 @@ def cdl_piercing(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with 100 (bullish) / 0, or None.
+        A Series with 100 (bullish) / 0.
 
     Example:
         >>> result = cdl_piercing(df.open, df.high, df.low, df.close)

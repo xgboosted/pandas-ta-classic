@@ -24,15 +24,12 @@ def pvi(
     initial: Annotated[int, Bound(gt=0)] = 1000,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Positive Volume Index (PVI)"""
     # Validate arguments
     close = verify_series(close, length)
     volume = verify_series(volume, length)
     offset = get_offset(offset)
-
-    if close is None or volume is None:
-        return None
 
     # Calculate Result
     signed_volume = signed_series(volume, 1)

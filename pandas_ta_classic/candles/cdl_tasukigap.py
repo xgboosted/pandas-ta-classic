@@ -63,7 +63,7 @@ def cdl_tasukigap(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Tasuki Gap
 
     Two candles with a gap between their real bodies, up to a white
@@ -80,7 +80,7 @@ def cdl_tasukigap(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with 100 (bullish) / -100 (bearish) / 0, or None.
+        A Series with 100 (bullish) / -100 (bearish) / 0.
 
     Example:
         >>> result = cdl_tasukigap(df.open, df.high, df.low, df.close)

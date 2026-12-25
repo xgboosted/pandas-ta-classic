@@ -28,7 +28,7 @@ def atr(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(percent=Flag(False))],
-) -> Series | None:
+) -> Series:
     """Indicator: Average True Range (ATR)"""
     # Validate arguments
     high = verify_series(high, length)
@@ -36,9 +36,6 @@ def atr(
     close = verify_series(close, length)
     drift = get_drift(drift)
     offset = get_offset(offset)
-
-    if high is None or low is None or close is None:
-        return None
 
     # Calculate Result
     # TA-Lib cannot express a non-default drift; run natively instead of ignoring it
@@ -49,8 +46,6 @@ def atr(
     else:
         tr = true_range(high=high, low=low, close=close, drift=drift)
         atr = ma(mamode, tr, length=length)
-        if atr is None:
-            return None
 
     percentage = kwargs.pop("percent")
     if percentage:

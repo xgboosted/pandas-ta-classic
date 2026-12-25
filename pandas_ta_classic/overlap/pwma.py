@@ -19,14 +19,11 @@ def pwma(
     length: Annotated[int, Bound(gt=0)] = 10,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Pascals Weighted Moving Average (PWMA)"""
     # Validate Arguments
     close = verify_series(close, length)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     triangle = pascals_triangle(n=length - 1, weighted=True)

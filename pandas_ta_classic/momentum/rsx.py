@@ -71,14 +71,11 @@ def rsx(
     length: Annotated[int, Bound(gt=0)] = 14,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | DataFrame | None:
+) -> Series | DataFrame:
     """Indicator: Relative Strength Xtra (inspired by Jurik RSX)"""
     # Validate arguments
     close = verify_series(close, length)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     m = close.size

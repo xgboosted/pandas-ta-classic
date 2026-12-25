@@ -15,22 +15,17 @@ def fosc(
     length: Annotated[int, Bound(gt=1)] = 14,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Forecast Oscillator (FOSC)"""
     # Validate Arguments
     close = verify_series(close, length)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     # The forecast for this bar is the previous bar's TSF (its regression line
     # one step ahead), as in TA-Lib's FOSC and Tulip's fosc. The same bar's TSF
     # made fosc equal cfo (#344).
     forecast = linreg(close, length=length, tsf=True)
-    if forecast is None:
-        return None
     forecast = forecast.shift(1)
 
     fosc_ = 100 * (close - forecast) / close

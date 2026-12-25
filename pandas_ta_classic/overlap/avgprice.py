@@ -17,7 +17,7 @@ def avgprice(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Average Price (AVGPRICE)
 
     Equal to (Open + High + Low + Close) / 4.  Alias for ohlc4.
@@ -28,9 +28,6 @@ def avgprice(
     low = verify_series(low)
     close = verify_series(close)
     offset = get_offset(offset)
-
-    if open_ is None or high is None or low is None or close is None:
-        return None
 
     if Imports["talib"] and talib:
         from talib import AVGPRICE

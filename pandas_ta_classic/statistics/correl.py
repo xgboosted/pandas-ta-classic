@@ -14,7 +14,7 @@ def correl(
     length: Annotated[int, Bound(gt=1)] = 30,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Pearson Correlation Coefficient"""
     # Validate Arguments
     min_periods = _pos_int(kwargs.get("min_periods"), length, "min_periods", gt=None, ge=0, lt=length + 1)
@@ -24,9 +24,6 @@ def correl(
         raise ValueError("correl() requires a 'benchmark' Series; it has no default")
     benchmark = verify_series(benchmark, max(length, min_periods))
     offset = get_offset(offset)
-
-    if close is None or benchmark is None:
-        return None
 
     # Calculate Result
     result = close.rolling(length, min_periods=min_periods).corr(benchmark)

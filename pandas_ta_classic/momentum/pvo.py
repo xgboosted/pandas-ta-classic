@@ -17,15 +17,12 @@ def pvo(
     scalar: Annotated[float, Bound()] = 100,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Percentage Volume Oscillator (PVO)"""
     # Validate Arguments
     _windows_in_order("pvo", fast=fast, slow=slow)
     volume = verify_series(volume, max(fast, slow, signal))
     offset = get_offset(offset)
-
-    if volume is None:
-        return None
 
     # Calculate Result
     fastma = ema(volume, length=fast)

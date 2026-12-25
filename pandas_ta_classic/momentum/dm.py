@@ -26,16 +26,13 @@ def dm(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: DM"""
     # Validate Arguments
     high = verify_series(high, length)
     low = verify_series(low, length)
     drift = get_drift(drift)
     offset = get_offset(offset)
-
-    if high is None or low is None:
-        return None
 
     # TA-Lib cannot express a non-default drift, mamode; run natively instead of ignoring it
     if Imports["talib"] and talib and mamode == "rma" and drift == 1:
@@ -53,11 +50,7 @@ def dm(
             neg = wilder_smooth(neg_, length)
         else:
             pos = ma(mamode, pos_, length=length)
-            if pos is None:
-                return None
             neg = ma(mamode, neg_, length=length)
-            if neg is None:
-                return None
 
     # Offset
     pos, neg = apply_offset([pos, neg], offset)

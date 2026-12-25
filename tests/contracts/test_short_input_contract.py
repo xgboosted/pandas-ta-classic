@@ -21,8 +21,8 @@ Two tables pin the two outcomes on a 3-row OHLCV frame:
     bars; the ones that need more (``doji``, window 10) are skipped rather than
     returned as columns.
 
-A required Series passed as ``None`` is no input rather than short input: a
-Series gives ``None``, an input in ``_NONE_RAISES`` raises ``ValueError``.
+A required Series passed as ``None`` is no input rather than short input: it
+raises ``ValueError`` naming the parameter. No indicator returns ``None``.
 """
 
 from __future__ import annotations
@@ -36,6 +36,7 @@ import pandas as pd
 import pytest
 
 import pandas_ta_classic as ta
+from pandas_ta_classic.utils._core import _positive_inputs, nan_on_short_input, skip_leading_nan
 from tests.assertions import assert_all_nan
 from tests.config import get_sample_data
 from tests.contracts import INDICATORS, inputs, spy
@@ -380,15 +381,14 @@ def test_short_series_passed_through_kwargs_still_returns_all_nan(extra: str) ->
 def test_short_input_returns_result(name: str) -> None:
     """No window (or a window <= 3 rows), so a real result comes back."""
     result = _call(name)
-    assert result is not None, f"{name} now returns None on {_N_SHORT} rows"
-    assert isinstance(result, (pd.Series, pd.DataFrame, tuple))
+    assert isinstance(result, (pd.Series, pd.DataFrame))
 
 
 def test_cdl_pattern_skips_uncomputable_subpatterns() -> None:
     """``cdl_pattern`` drops sub-patterns it cannot compute rather than raising.
 
-    ``cdl_doji`` needs 10 rows; on a 3-row frame it returns ``None`` and used to
-    trigger ``AttributeError: 'NoneType' object has no attribute 'name'``.
+    ``cdl_doji`` needs 10 rows, so a 3-row frame is too short for it; its
+    ``None`` used to trigger ``AttributeError: 'NoneType' object has no attribute 'name'``.
     """
     result = _call("cdl_pattern")
     assert isinstance(result, pd.DataFrame)
@@ -434,29 +434,107 @@ def _required_series() -> list[tuple[str, str]]:
     ]
 
 
-# Inputs no OHLCV column can stand for (another indicator's output, a window
-# schedule): None for them raises, and the error names the parameter (#276).
-_NONE_RAISES = {
-    ("long_run", "fast"),
-    ("long_run", "slow"),
-    ("short_run", "fast"),
-    ("short_run", "slow"),
-    ("mavp", "periods"),
-    ("tsignals", "trend"),
-    ("xsignals", "signal"),
+@pytest.mark.parametrize(("name", "param"), _required_series(), ids=lambda value: value)
+def test_a_missing_required_series_raises(name: str, param: str) -> None:
+    """``None`` for a required Series is no input at all: the call raises, naming the parameter (it returned ``None``)."""
+    kwargs = inputs(name, spy(60))
+    kwargs[param] = None
+    with pytest.raises(ValueError, match=rf"^{name}\(\) requires '{param}', got None$"):
+        getattr(ta, name)(**kwargs)
+
+
+def _close_with(rows: int, *, lead: int = 0, gap: bool = False, negative: bool = False) -> pd.Series:
+    close = spy(60)["close"].iloc[:rows].copy()
+    close.iloc[:lead] = np.nan
+    if gap:
+        close.iloc[30] = np.nan
+    if negative:
+        close.iloc[30] = -1.0
+    return close
+
+
+_NONE_PATHS = {
+    "plain": ([], _close_with(60)),
+    "leading NaN": ([skip_leading_nan("close")], _close_with(60, lead=5)),
+    "all NaN": ([skip_leading_nan("close")], _close_with(60, lead=60)),
+    "interior NaN": ([skip_leading_nan("close", interior=True)], _close_with(60, gap=True)),
+    "price at or below zero": ([_positive_inputs("close")], _close_with(60, negative=True)),
+    "empty input": ([], _close_with(0)),
 }
 
 
-@pytest.mark.parametrize(("name", "param"), _required_series(), ids=lambda value: value)
-def test_a_missing_required_series_returns_none(name: str, param: str) -> None:
-    """``None`` for a required Series is no input at all: the result is ``None``; an input in ``_NONE_RAISES`` raises, naming it."""
-    kwargs = inputs(name, spy(60))
-    kwargs[param] = None
-    if (name, param) in _NONE_RAISES:
-        with pytest.raises(ValueError, match=rf"^{name}\(\) requires .*'{param}'"):
-            getattr(ta, name)(**kwargs)
-    else:
-        assert getattr(ta, name)(**kwargs) is None
+@pytest.mark.filterwarnings(r"ignore:stub\(\) reads NaN on 1 bar:UserWarning")
+@pytest.mark.parametrize(("decorators", "close"), _NONE_PATHS.values(), ids=_NONE_PATHS.keys())
+def test_a_body_that_returns_none_raises(decorators: list, close: pd.Series) -> None:
+    """No indicator returns ``None``: a body that still does raises, naming itself, on every path the
+    decorators take, instead of handing it on (``df.ta`` dropped it) or failing on it with another error."""
+
+    def stub(close, length=3, **kwargs):
+        return None
+
+    for decorator in decorators:
+        stub = decorator(stub)
+    stub = nan_on_short_input(stub)
+
+    with pytest.raises(TypeError, match=r"^stub\(\) returned None; an indicator returns a Series or DataFrame$"):
+        stub(close)
+
+
+def test_an_inner_indicator_that_returns_none_raises_naming_itself() -> None:
+    """An inner call's ``None`` is not passed on to the outer body, where ``pd.concat`` would drop it without a word."""
+
+    @nan_on_short_input
+    def inner(close, length=3, **kwargs):
+        return None
+
+    @nan_on_short_input
+    def outer(close, length=3, **kwargs):
+        return pd.concat([close, inner(close)], axis=1)
+
+    with pytest.raises(TypeError, match=r"^inner\(\) returned None"):
+        outer(_close_with(60))
+
+
+def test_an_inner_indicator_names_its_missing_input() -> None:
+    """A required input an outer body passes on as ``None`` raises in the inner call, naming that indicator."""
+
+    @nan_on_short_input
+    def inner(source, length=3, **kwargs):
+        return source.rolling(length).mean()
+
+    @nan_on_short_input
+    def outer(close, length=3, **kwargs):
+        return inner(None)
+
+    with pytest.raises(ValueError, match=r"^inner\(\) requires 'source', got None$"):
+        outer(_close_with(60))
+
+
+def test_ma_names_its_own_missing_source() -> None:
+    """The user called ``ma()``, whose input is ``source``: the error named ``sma()`` and ``close``."""
+    for name in ("sma", "ema"):
+        with pytest.raises(ValueError, match=r"^ma\(\) requires 'source', got None$"):
+            ta.ma(name, None, length=5)
+
+
+def test_aroon_on_length_bars_is_short_input() -> None:
+    """aroon's window spans ``length + 1`` bars: on ``length`` bars there is nothing to fill, as for any
+    short input, and ``fillna=0`` returned 0.0 there."""
+    df = get_sample_data().iloc[:15]
+    short = ta.aroon(df["high"].iloc[:14], df["low"].iloc[:14], length=14, fillna=0)
+    assert list(short.columns) == ["AROOND_14", "AROONU_14", "AROONOSC_14"]
+    assert short.isna().all().all()
+    assert ta.aroon(df["high"], df["low"], length=14, fillna=0).notna().all().all()
+
+
+def test_aobv_run_length_longer_than_the_input_returns_all_nan() -> None:
+    """``run_length`` is a window like the others: one longer than the input leaves no column with values."""
+    df = get_sample_data().iloc[:100]
+    result = ta.aobv(df["close"], df["volume"], run_length=101)
+    assert list(result.columns) == ["OBV", "OBV_min_2", "OBV_max_2", "OBVe_4", "OBVe_12", "AOBV_LR_101", "AOBV_SR_101"]
+    assert result.index.equals(df.index)
+    assert result.isna().all().all()
+    assert ta.aobv(df["close"], df["volume"], run_length=100)["OBV"].notna().all()
 
 
 @pytest.mark.parametrize("length", [60_000, 600_000])
@@ -470,17 +548,37 @@ def test_window_longer_than_first_probe_still_returns_all_nan(length: int) -> No
     assert result.isna().all()
 
 
-# The two tests below each pin a `None` branch in utils/_core.py that a mutation
-# run showed no test reached: removing the branch failed nothing, although the
-# code would then call `.reindex` on None.
+@pytest.mark.parametrize(("name", "length"), [("sma", 10**7), ("t3", 400_000)])
+def test_a_window_too_long_to_probe_raises(name: str, length: int) -> None:
+    """The all-NaN result's shape is learnt by running the indicator on synthetic rows, at most 2,000,000;
+    past that it returned None. The error names what failed: a chain of windows (t3) gives up below
+    a third of that limit, so the length alone does not explain it."""
+    close = _short_frame()["close"]
+    with pytest.raises(ValueError, match=rf"^{name}\(\) input is shorter than its window, and it does not run on 2,000,000 rows either"):
+        getattr(ta, name)(close, length=length)
+
+
+@pytest.mark.parametrize(("name", "column"), [("t3", "T3_200_0.7"), ("rainbow", "RAINBOW_1_length200")])
+def test_chain_of_windows_longer_than_the_probe_returns_all_nan(name: str, column: str) -> None:
+    """t3's six EMAs need about six windows of rows, more than the 3 * length + 10 the shape-learning
+    call was given, so t3(length=200) and rainbow(length=200) on 100 rows returned None."""
+    close = get_sample_data()["close"].iloc[:100]
+    result = getattr(ta, name)(close, length=200)
+    frame = result.to_frame() if isinstance(result, pd.Series) else result
+    assert frame.columns[0] == column
+    assert frame.index.equals(close.index)
+    assert frame.isna().all().all()
+
+
+# In the two tests below the input is long enough, but what is left of it for an
+# inner stage is not: that stage's _ShortInput has to end the whole call.
 
 
 def test_inner_stage_too_short_for_its_window_returns_all_nan() -> None:
-    """``_on_valid_rows`` passes on a None from its smoothing stage.
+    """A smoothing stage in ``_on_valid_rows`` that is too short ends the whole call.
 
     On 15 rows the 14-bar raw stochastic has 2 valid bars, fewer than
-    ``smooth_k=3``, so the smoothing stage returns None and the caller gets
-    all NaN on its own index.
+    ``smooth_k=3``, so the caller gets all NaN on its own index.
     """
     index = pd.date_range("2020-01-01", periods=15)
     close = pd.Series(np.linspace(100, 130, 15) + np.sin(np.arange(15)), index=index)
@@ -492,10 +590,10 @@ def test_inner_stage_too_short_for_its_window_returns_all_nan() -> None:
 
 
 def test_leading_nan_run_leaving_too_few_rows_returns_all_nan() -> None:
-    """``skip_leading_nan`` passes on a None from the trimmed call.
+    """A call that ``skip_leading_nan`` trims below its window ends the whole call.
 
-    25 leading NaN leave 10 rows for a 30-bar window: the trimmed call returns
-    None, and the caller gets all NaN on its own index.
+    25 leading NaN leave 10 rows for a 30-bar window, so the caller gets all
+    NaN on its own index.
     """
     index = pd.date_range("2020-01-01", periods=35)
     close = pd.Series(np.r_[np.full(25, np.nan), np.arange(1.0, 11.0)], index=index)

@@ -56,15 +56,12 @@ def stochrsi(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Stochastic RSI Oscillator (STOCHRSI)"""
     # Validate arguments
     close = verify_series(close, max(length, rsi_length, k, d))
     offset = get_offset(offset)
     _ma_windows(mamode, k=k, d=d)
-
-    if close is None:
-        return None
 
     # TA-Lib STOCHRSI folds the %K range and its smoothing into one period
     # (fastk_period), so it can only express the native path when k == 1 (no
@@ -82,8 +79,6 @@ def stochrsi(
 
     # Calculate Result
     rsi_ = rsi(close, length=rsi_length)
-    if rsi_ is None:
-        return None
     lowest_rsi = rsi_.rolling(length).min()
     highest_rsi = rsi_.rolling(length).max()
 
@@ -96,11 +91,7 @@ def stochrsi(
     stoch = (100 * (rsi_ - lowest_rsi) / rsi_range).mask(degenerate_zero(rsi_range), 0.0)
 
     stochrsi_k = ma(mamode, stoch, length=k)
-    if stochrsi_k is None:
-        return None
     stochrsi_d = ma(mamode, stochrsi_k, length=d)
-    if stochrsi_d is None:
-        return None
 
     # Offset
     stochrsi_k, stochrsi_d = apply_offset([stochrsi_k, stochrsi_d], offset)

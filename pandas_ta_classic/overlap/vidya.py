@@ -30,15 +30,12 @@ def vidya(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Variable Index Dynamic Average (VIDYA)"""
     # Validate Arguments
     drift = get_drift(drift)
     close = verify_series(close, length + drift - 1)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     def _cmo(source: Series, n: int, d: int) -> Series:
         """Chande Momentum Oscillator (CMO) - Inlined to avoid circular import

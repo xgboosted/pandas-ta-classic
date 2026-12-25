@@ -19,7 +19,7 @@ def stdev(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Standard Deviation"""
     # Validate Arguments
     ddof = _pos_int(ddof, 0, "ddof", gt=None, ge=0, lt=length)
@@ -27,9 +27,6 @@ def stdev(
     min_periods = _pos_int(kwargs.pop("min_periods", None), length, "min_periods", gt=None, ge=1, lt=length + 1)
     close = verify_series(close, max(length, min_periods))
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     # TA-Lib cannot express a non-default ddof; run natively instead of ignoring it
@@ -39,8 +36,6 @@ def stdev(
         stdev = STDDEV(close, length)
     else:
         _variance = variance(close=close, length=length, ddof=ddof, min_periods=min_periods, talib=False)
-        if _variance is None:
-            return None
         stdev = _variance.apply(np.sqrt)
 
     # Offset

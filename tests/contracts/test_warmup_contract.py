@@ -41,15 +41,12 @@ def frame():
 
 
 def _call(name, df):
-    out = call(name, df)
-    return None if out is None else out.apply(pd.to_numeric, errors="coerce")
+    return call(name, df).apply(pd.to_numeric, errors="coerce")
 
 
 def _columns(name, df):
-    """{column: float array} for one indicator, or {} when it returns nothing."""
+    """{column: float array} for one indicator."""
     out = _call(name, df)
-    if out is None:
-        return {}
     return {col: out[col].to_numpy(dtype="float64", na_value=np.nan) for col in out.columns}
 
 

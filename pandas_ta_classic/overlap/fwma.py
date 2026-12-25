@@ -20,14 +20,11 @@ def fwma(
     asc: Annotated[bool, Flag()] = True,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Fibonacci's Weighted Moving Average (FWMA)"""
     # Validate Arguments
     close = verify_series(close, length)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     fibs = fibonacci(n=length, weighted=True)

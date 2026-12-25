@@ -83,12 +83,10 @@ def hwc(
     channel_eval: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Holt-Winter Channel"""
     # Validate Arguments
     close = verify_series(close)
-    if close is None:
-        return None
     offset = get_offset(offset)
 
     # Calculate Result

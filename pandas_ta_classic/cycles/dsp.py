@@ -14,20 +14,15 @@ def dsp(
     length: Annotated[int, Bound(gt=0)] = 14,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Detrended Synthetic Price (DSP)"""
     # Validate arguments
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
     # Calculate EMA
     ema_value = ema(close, length=length)
-    if ema_value is None:
-        return None
 
     # Detrend by subtracting EMA
     dsp = close - ema_value

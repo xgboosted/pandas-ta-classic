@@ -15,15 +15,12 @@ def stderr(
     ddof: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Standard Error (STDERR)"""
     # Validate Arguments
     ddof = _pos_int(ddof, 1, "ddof", gt=None, ge=0, lt=length)
     close = verify_series(close, length)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     stderr_ = close.rolling(length).std(ddof=ddof) / np.sqrt(length)

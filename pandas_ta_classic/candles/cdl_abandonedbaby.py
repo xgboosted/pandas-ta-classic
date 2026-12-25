@@ -86,7 +86,7 @@ def cdl_abandonedbaby(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Abandoned Baby
 
     Args:

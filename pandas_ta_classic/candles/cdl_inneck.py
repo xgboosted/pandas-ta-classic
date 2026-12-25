@@ -52,7 +52,7 @@ def cdl_inneck(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Inneck
 
     A long black candle, then a white candle that opens below the first
@@ -67,7 +67,7 @@ def cdl_inneck(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with -100 (bearish) / 0, or None.
+        A Series with -100 (bearish) / 0.
 
     Example:
         >>> result = cdl_inneck(df.open, df.high, df.low, df.close)

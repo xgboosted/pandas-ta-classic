@@ -43,7 +43,7 @@ def cdl_xsidegap3methods(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Upside/Downside Gap Three Methods
 
     Two candles of the same color with a gap between their real bodies
@@ -60,7 +60,7 @@ def cdl_xsidegap3methods(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with 100 (bullish) / -100 (bearish) / 0, or None.
+        A Series with 100 (bullish) / -100 (bearish) / 0.
 
     Example:
         >>> result = cdl_xsidegap3methods(df.open, df.high, df.low, df.close)

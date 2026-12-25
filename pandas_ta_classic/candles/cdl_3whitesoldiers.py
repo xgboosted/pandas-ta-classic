@@ -81,7 +81,7 @@ def cdl_3whitesoldiers(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Three Advancing White Soldiers
 
     A 3-candle bullish reversal pattern. Three consecutive white
@@ -99,7 +99,7 @@ def cdl_3whitesoldiers(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with +100 (bullish) / 0, or None.
+        A Series with +100 (bullish) / 0.
 
     Example:
         >>> result = cdl_3whitesoldiers(df.open, df.high, df.low, df.close)

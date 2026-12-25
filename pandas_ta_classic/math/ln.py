@@ -8,11 +8,9 @@ from pandas_ta_classic.utils._core import nan_on_short_input
 
 
 @nan_on_short_input
-def ln(close: Series, offset: int | None = None, **kwargs: Any) -> Series | None:
+def ln(close: Series, offset: int | None = None, **kwargs: Any) -> Series:
     """Vector Log Natural (TA-Lib: LN)."""
     close = verify_series(close)
-    if close is None:
-        return None
     offset = get_offset(offset)
     result = close.apply(np.log)
     result = apply_offset(result, offset)

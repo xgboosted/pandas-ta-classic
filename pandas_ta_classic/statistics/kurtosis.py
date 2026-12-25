@@ -21,7 +21,7 @@ def kurtosis(
     length: Annotated[int, Bound(gt=3)] = 30,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Kurtosis"""
     # Validate Arguments
     # Excess kurtosis divides by (n - 2)(n - 3), so it is undefined below four
@@ -32,9 +32,6 @@ def kurtosis(
     close = verify_series(close, max(length, min_periods))
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Pure numpy rolling excess kurtosis (Fisher) for cross-version determinism.
     m2, m4 = np_rolling_moments(close.values, length, 2, 4, min_periods=min_periods)
     # n_eff[i] is the actual window size used at position i.  When
@@ -43,7 +40,7 @@ def kurtosis(
     n_eff: np.ndarray | np.float64
     if min_periods < length:
         n_eff = np.full(len(close), np.float64(length))
-        for pos in range(min_periods - 1, min(length - 1, len(close))):
+        for pos in range(min_periods - 1, length - 1):
             n_eff[pos] = pos + 1
     else:
         n_eff = np.float64(length)

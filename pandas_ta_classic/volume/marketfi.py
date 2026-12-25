@@ -19,16 +19,13 @@ def marketfi(
     volume: Series,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Market Facilitation Index (MARKETFI)"""
     # Validate Arguments
     high = verify_series(high)
     low = verify_series(low)
     volume = verify_series(volume)
     offset = get_offset(offset)
-
-    if high is None or low is None or volume is None:
-        return None
 
     # Calculate Result
     # The range is the numerator, so non_zero_range() only ever reported

@@ -228,7 +228,7 @@ def apply_fill(
     return series
 
 
-def _on_valid_rows(series: Series, smooth: Callable[[Series], Series | None]) -> Series | None:
+def _on_valid_rows(series: Series, smooth: Callable[[Series], Series]) -> Series:
     """Run *smooth* over *series* from its first valid row on, on *series*'s index.
 
     Smoothing only the valid rows keeps a leading NaN run from seeding the
@@ -237,13 +237,12 @@ def _on_valid_rows(series: Series, smooth: Callable[[Series], Series | None]) ->
     ``apply_fill`` has run, so those rows never see ``fillna``. The result is
     therefore reindexed onto *series*'s index before it is returned.
 
-    Returns None when *smooth* does.
+    Valid rows too few for *smooth*'s window raise :class:`_ShortInput`, as any
+    short input inside an indicator does.
     """
     valid = series.notna().to_numpy()
     start = int(valid.argmax()) if valid.any() else 0
     result = smooth(series.iloc[start:])
-    if result is None:
-        return None
     return pad_positions(result, series.index, np.arange(start, series.size))
 
 
@@ -341,21 +340,26 @@ def leading_nan_rows(*series: Series) -> int:
     return int(hits[0]) if hits.size else finite.size
 
 
+def _call(fn: Callable, *args: Any, **kwargs: Any) -> Any:
+    """``fn(*args, **kwargs)``, raising TypeError naming *fn* if it returns None: a short input raises
+    _ShortInput, so a None is a bug in the indicator, and df.ta would drop it without a word."""
+    result = fn(*args, **kwargs)
+    if result is None:
+        raise TypeError(f"{fn.__name__}() returned None; an indicator returns a Series or DataFrame")
+    return result
+
+
 def _all_nan_like(result: Any) -> Any:
     """*result* with every value NaN, keeping its index, columns, name and category.
 
     An input with no finite row has nothing to report; a recursion seeded from
     the first bar had published its seed (rsx 50.0, mfi 0.0, nvi 1000) instead.
     """
-    if result is None:
-        return None
     if isinstance(result, Series):
         empty: Series | DataFrame = Series(np.nan, index=result.index, name=result.name)
     else:
         empty = DataFrame(np.nan, index=result.index, columns=result.columns)
-    for attr in ("name", "category"):
-        if hasattr(result, attr):
-            setattr(empty, attr, getattr(result, attr))
+    empty.name, empty.category = result.name, result.category
     return empty
 
 
@@ -384,33 +388,29 @@ def skip_leading_nan(*names: str, interior: bool = False) -> Callable:
             bound = sig.bind_partial(*args, **kwargs)
             primary = [bound.arguments.get(n) for n in names]
             if not all(isinstance(s, Series) for s in primary) or len({s.size for s in primary}) != 1:
-                return fn(*args, **kwargs)
+                return _call(fn, *args, **kwargs)
             size = primary[0].size
             rows: Any
             if interior:
                 finite = np.isfinite(np.vstack([s.to_numpy(dtype=float) for s in primary])).all(axis=0)
                 if finite.all():
-                    return fn(*args, **kwargs)
+                    return _call(fn, *args, **kwargs)
                 if not finite.any():
-                    return _all_nan_like(fn(*args, **kwargs))
+                    return _all_nan_like(_call(fn, *args, **kwargs))
                 rows = np.flatnonzero(finite)
             else:
                 start = leading_nan_rows(*primary)
                 if start == 0:
-                    return fn(*args, **kwargs)
+                    return _call(fn, *args, **kwargs)
                 if start == size:
-                    return _all_nan_like(fn(*args, **kwargs))
+                    return _all_nan_like(_call(fn, *args, **kwargs))
                 rows = slice(start, None)
             for key, value in bound.arguments.items():
                 if isinstance(value, Series) and value.size == size:
                     bound.arguments[key] = value.iloc[rows]
-            result = fn(*bound.args, **bound.kwargs)
-            if result is None:
-                return None
+            result = _call(fn, *bound.args, **bound.kwargs)
             padded = pad_positions(result, primary[0].index, np.arange(size)[rows])
-            for attr in ("name", "category"):
-                if hasattr(result, attr):
-                    setattr(padded, attr, getattr(result, attr))
+            padded.name, padded.category = result.name, result.category
             return padded
 
         return wrapper
@@ -419,15 +419,24 @@ def skip_leading_nan(*names: str, interior: bool = False) -> Callable:
 
 
 # Name of the outermost nan_on_short_input call, None outside any indicator:
-# only the outermost indicator call converts a short-input None into an all-NaN
-# result, so indicators calling each other internally keep seeing None and their
-# early returns still work. apply_fill and the parameter checks (_pos_int, _bool_param,
-# _str_param, ...) name it in their errors, because the user passed the option to that
-# indicator, not to the inner one that applies it.
+# inside it, verify_series raises _ShortInput for a short input, and only the
+# outermost call turns that into an all-NaN result, so an inner indicator's short
+# input ends the whole computation. apply_fill and the parameter checks (_pos_int,
+# _bool_param, _str_param, ...) name it in their errors, because the user passed the
+# option to that indicator, not to the inner one that applies it.
 _OUTER_INDICATOR: contextvars.ContextVar[str | None] = contextvars.ContextVar("pandas_ta_classic_outer_indicator", default=None)
 _PROBE_ROWS = 1000
 _PROBE_MAX_ROWS = 50_000
 _PROBE_HARD_MAX_ROWS = 2_000_000
+
+
+class _ShortInput(Exception):
+    """An input shorter than the window, inside an indicator call.
+
+    ``verify_series`` raises it there instead of returning None, so no indicator
+    body has to test for None. The outermost :func:`nan_on_short_input` catches it
+    and returns the all-NaN result; it never reaches the caller.
+    """
 
 
 def _bound_series(arguments: dict) -> list[Series]:
@@ -435,8 +444,8 @@ def _bound_series(arguments: dict) -> list[Series]:
 
     Series inside the **kwargs bag (stc's ma1/ma2/osc, the signal helpers'
     xserie) are left out on purpose: every indicator that takes one also needs a
-    named Series, so without one the call returns None either way, and
-    ``_probe_inputs`` replaces the **kwargs Series itself.
+    named Series, which a call cannot leave out (None for it raises ValueError),
+    and ``_probe_inputs`` replaces the **kwargs Series itself.
     """
     return [value for value in arguments.values() if isinstance(value, Series)]
 
@@ -486,9 +495,7 @@ def _nan_like(template: Any, index: Any, rows: int) -> Any:
         out: Any = DataFrame(np.nan, index=target, columns=template.columns, dtype=float)
     else:
         out = Series(np.nan, index=target, name=template.name, dtype=float)
-    for attr in ("name", "category"):
-        if hasattr(template, attr):
-            setattr(out, attr, getattr(template, attr))
+    out.name, out.category = template.name, template.category
     return out
 
 
@@ -532,12 +539,16 @@ def nan_on_short_input(fn: Callable) -> Callable:
     ``close.rolling(50).mean()`` on 10 rows returns 10 NaNs; an indicator did
     the same job by returning None, which silently dropped the column in
     ``df.ta.<indicator>(append=True)`` and turned into someone else's error
-    downstream. When the outermost call returns None although Series were
-    passed, the call is repeated on long synthetic data of the same shape to
-    learn the output's name, columns and category, and an all-NaN result with
-    the caller's index is returned. An empty Series skips the first call and
-    gets the same all-NaN (zero-row) result. A None that the synthetic call
-    reproduces (a required input missing) stays None.
+    downstream. When a short input raises :class:`_ShortInput` inside the
+    outermost call, the call is repeated on long synthetic data of the same
+    shape to learn the output's name, columns and category, and an all-NaN
+    result with the caller's index is returned. An empty Series skips the
+    first call and gets the same all-NaN (zero-row) result.
+
+    No call returns None: a required parameter passed as None raises
+    ValueError naming it, on every call, inner ones too, and the return
+    annotations, which mypy checks, leave the indicator body no None to return
+    (_call() raises TypeError for one that does).
     """
     sig = inspect.signature(fn)
     # The keyword check runs here because this is the one place that knows a call is
@@ -587,16 +598,30 @@ def nan_on_short_input(fn: Callable) -> Callable:
                 where[name] = _resolve_param(name, spec, val, spec.default)
         return (), {**arguments, **bag}
 
+    # Parameters without a default: None for one of them is no input at all, and raises
+    required = [
+        (index, p.name)
+        for index, p in enumerate(sig.parameters.values())
+        if p.default is inspect.Parameter.empty and p.kind in (inspect.Parameter.POSITIONAL_OR_KEYWORD, inspect.Parameter.KEYWORD_ONLY)
+    ]
+
+    def require(args: tuple, kwargs: dict) -> None:
+        for index, name in required:
+            if (args[index] if index < len(args) else kwargs.get(name, _UNSET)) is None:
+                raise ValueError(f"{fn.__name__}() requires {name!r}, got None")
+
     @functools.wraps(fn)
     def wrapper(*args: Any, **kwargs: Any) -> Any:
         if _OUTER_INDICATOR.get() is not None:
             args, kwargs = resolve(args, kwargs)
-            return fn(*args, **kwargs)
+            require(args, kwargs)
+            return _call(fn, *args, **kwargs)
         if static is not None:
             check_keywords(fn, static, sig, args, kwargs)
         token = _OUTER_INDICATOR.set(fn.__name__)
         try:
             args, kwargs = resolve(args, kwargs)
+            require(args, kwargs)
             # An empty Series is shorter than any window, but indicators that read
             # bar 0 (obv, psar, hwma, ...) raised IndexError on it instead of
             # returning None, so go straight to the all-NaN result.
@@ -605,14 +630,15 @@ def nan_on_short_input(fn: Callable) -> Callable:
                 logger.warning(f"[X] Series has 0 rows; {fn.__name__}() result is all NaN.")
             else:
                 _require_shared_index(fn.__name__, sig, args, kwargs)
-                result = fn(*args, **kwargs)
-                if result is not None:
-                    return result
+                try:
+                    return _call(fn, *args, **kwargs)
+                except _ShortInput:
+                    pass
             bound = sig.bind(*args, **kwargs)
             series = {k: v for k, v in bound.arguments.items() if isinstance(v, Series)}
             all_series = _bound_series(bound.arguments)
-            if not all_series:
-                return None
+            if not all_series:  # verify_series raised for a Series it was given, so one is bound
+                raise TypeError(f"{fn.__name__}() got no Series argument")
             # results align to close, like a normal result; otherwise to the first Series
             first = series.get("close", all_series[0])
             numbers = [
@@ -622,21 +648,27 @@ def nan_on_short_input(fn: Callable) -> Callable:
             ]
             # Long enough for any window the caller asked for. The first try is capped so a large
             # non-window number (eom's divisor) cannot request millions of rows; only when that is
-            # still too short for the window (sma(length=60000)) is it retried at the full length.
+            # still too short for the window (sma(length=60000)) is it retried at the full length, and then
+            # on four times as many rows each time: a chain of windows (t3's six EMAs) needs more than one.
             needed = max([_PROBE_ROWS] + [int(3 * abs(v)) + 10 for v in numbers if math.isfinite(v)])
             original = dict(bound.arguments)
-            template = None
-            # ponytail: windows past _PROBE_HARD_MAX_ROWS / 3 still come back None; raise the limit if one matters
-            for rows in dict.fromkeys((min(_PROBE_MAX_ROWS, needed), min(needed, _PROBE_HARD_MAX_ROWS))):
+            rows = min(_PROBE_MAX_ROWS, needed)
+            while True:
                 bound.arguments.update(_probe_inputs(original, rows))
                 with warnings.catch_warnings():  # the caller's call already warned; the probe must not repeat it
                     warnings.simplefilter("ignore")
-                    template = fn(*bound.args, **bound.kwargs)
-                if template is not None:
-                    break
-            if template is None or isinstance(template, tuple):
-                return fn(*args, **kwargs) if empty else None
-            return _nan_like(template, first.index, rows)
+                    try:
+                        template = _call(fn, *bound.args, **bound.kwargs)
+                    except _ShortInput:
+                        if rows >= _PROBE_HARD_MAX_ROWS:
+                            break
+                        rows = min(_PROBE_HARD_MAX_ROWS, max(needed, 4 * rows))
+                        continue
+                return _nan_like(template, first.index, rows)
+            raise ValueError(
+                f"{fn.__name__}() input is shorter than its window, and it does not run on "
+                f"{_PROBE_HARD_MAX_ROWS:,} rows either, so the shape of its all-NaN result cannot be learnt"
+            )
         finally:
             _OUTER_INDICATOR.reset(token)
 
@@ -749,9 +781,9 @@ def _positive_inputs(*names: str) -> Callable:
                         bars = max(bars, int(bad.sum()))
                         bound.arguments[name] = value.mask(bad)
             if not bars:
-                return fn(*args, **kwargs)
+                return _call(fn, *args, **kwargs)
             _warn_not_positive(fn.__name__, bars)
-            return fn(*bound.args, **bound.kwargs)
+            return _call(fn, *bound.args, **bound.kwargs)
 
         return wrapper
 
@@ -872,8 +904,9 @@ def verify_series(series: Series, min_length: float | None = None) -> Series | N
     finite number >= 0 is applied, a float or a numpy number as well as an int.
     Anything else (NaN, inf, a negative number, a bool, a string) raises
     ValueError.
-    Indicators wrapped in :func:`nan_on_short_input` turn the short-input None
-    into an all-NaN result for their callers.
+    Inside an indicator wrapped in :func:`nan_on_short_input`, a short Series
+    raises :class:`_ShortInput` instead, which the outermost call turns into
+    an all-NaN result.
 
     Anything else -- a list, a numpy array, a DataFrame -- is a caller error
     and raises TypeError, so the mistake surfaces where it was made rather than
@@ -895,6 +928,8 @@ def verify_series(series: Series, min_length: float | None = None) -> Series | N
     if series is not None and isinstance(series, Series):
         if has_length and series.size < min_length:
             logger.warning(f"[X] Series has {series.size} rows but indicator requires" f" at least {min_length}; the result is all NaN.")
+            if _OUTER_INDICATOR.get() is not None:
+                raise _ShortInput
             return None
         # kind "b": bool[pyarrow] is not numeric to pandas, while the nullable boolean is
         if isinstance(series.dtype, ExtensionDtype) and (is_numeric_dtype(series.dtype) or series.dtype.kind == "b"):
@@ -956,12 +991,11 @@ def _sliding_argextreme(series: Series, length: int, argfunc: Any, reverse: bool
     arr = series.to_numpy(dtype=float)
     m = arr.shape[0]
     result = np.full(m, np.nan)
-    if length <= m:
-        windows = np.lib.stride_tricks.sliding_window_view(arr, length)
-        if reverse:
-            windows = windows[:, ::-1]
-        # argmax/argmin take a NaN for the extreme, so a window holding a missing
-        # bar pointed at the gap (maxindex jumped from 1 to 29). rolling.apply
-        # gives NaN for such a window; so does this.
-        result[length - 1 :] = np.where(np.isnan(windows).any(axis=1), np.nan, argfunc(windows, axis=1))
+    windows = np.lib.stride_tricks.sliding_window_view(arr, length)
+    if reverse:
+        windows = windows[:, ::-1]
+    # argmax/argmin take a NaN for the extreme, so a window holding a missing
+    # bar pointed at the gap (maxindex jumped from 1 to 29). rolling.apply
+    # gives NaN for such a window; so does this.
+    result[length - 1 :] = np.where(np.isnan(windows).any(axis=1), np.nan, argfunc(windows, axis=1))
     return Series(result, index=series.index)

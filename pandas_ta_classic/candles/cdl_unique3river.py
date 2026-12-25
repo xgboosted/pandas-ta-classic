@@ -55,7 +55,7 @@ def cdl_unique3river(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Unique Three River
 
     A long black candle, a black candle with a lower low that closes
@@ -71,7 +71,7 @@ def cdl_unique3river(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with 100 (bullish) / 0, or None.
+        A Series with 100 (bullish) / 0.
 
     Example:
         >>> result = cdl_unique3river(df.open, df.high, df.low, df.close)

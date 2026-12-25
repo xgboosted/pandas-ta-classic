@@ -25,16 +25,13 @@ def thermo(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Elders Thermometer (THERMO)"""
     # Validate arguments
     high = verify_series(high, length)
     low = verify_series(low, length)
     drift = get_drift(drift)
     offset = get_offset(offset)
-
-    if high is None or low is None:
-        return None
 
     # Calculate Result
     thermoL = (low.shift(drift) - low).abs()
@@ -45,8 +42,6 @@ def thermo(
     thermo.index = high.index
 
     thermo_ma = ma(mamode, thermo, length=length)
-    if thermo_ma is None:
-        return None
 
     # Create signals
     thermo_long = thermo < (thermo_ma * long)

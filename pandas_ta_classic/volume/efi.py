@@ -23,7 +23,7 @@ def efi(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Elder's Force Index (EFI)"""
     # Validate arguments
     close = verify_series(close, length)
@@ -31,14 +31,9 @@ def efi(
     drift = get_drift(drift)
     offset = get_offset(offset)
 
-    if close is None or volume is None:
-        return None
-
     # Calculate Result
     pv_diff = close.diff(drift) * volume
     efi = ma(mamode, pv_diff, length=length)
-    if efi is None:
-        return None
 
     # Offset
     efi = apply_offset(efi, offset)

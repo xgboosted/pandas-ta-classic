@@ -16,14 +16,11 @@ def hma(
     length: Annotated[int, Bound(gt=1)] = 10,  # the half-length WMA needs length >= 2
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Hull Moving Average (HMA)"""
     # Validate Arguments
     close = verify_series(close, length)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     half_length = int(length / 2)
@@ -31,11 +28,7 @@ def hma(
 
     wmaf = wma(close=close, length=half_length)
     wmas = wma(close=close, length=length)
-    if wmaf is None or wmas is None:
-        return None
     hma = wma(close=2 * wmaf - wmas, length=sqrt_length)
-    if hma is None:
-        return None
 
     # Offset
     hma = apply_offset(hma, offset)

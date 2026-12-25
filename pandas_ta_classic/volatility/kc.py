@@ -26,16 +26,13 @@ def kc(
     mamode: Annotated[str, OneOf(tuple(ma()))] = 'ema',
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(tr=Flag(True))],
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Keltner Channels (KC)"""
     # Validate arguments
     high = verify_series(high, length)
     low = verify_series(low, length)
     close = verify_series(close, length)
     offset = get_offset(offset)
-
-    if high is None or low is None or close is None:
-        return None
 
     # Calculate Result
     use_tr = kwargs.pop("tr")
@@ -48,11 +45,7 @@ def kc(
     # go to both MAs, as in bbands; kc accepted and ignored them (#340).
     ma_kwargs = {key: kwargs[key] for key in _MA_OPTIONS.get(mamode, ()) if key in kwargs}
     basis = ma(mamode, close, length=length, **ma_kwargs)
-    if basis is None:
-        return None
     band = ma(mamode, range_, length=length, **ma_kwargs)
-    if band is None:
-        return None
 
     lower = basis - scalar * band
     upper = basis + scalar * band

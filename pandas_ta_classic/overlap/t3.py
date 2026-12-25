@@ -18,7 +18,7 @@ def t3(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(adjust=Flag(False), sma=Flag(True))],
-) -> Series | None:
+) -> Series:
     """Indicator: T3"""
     # Validate Arguments
     close = verify_series(close, length)
@@ -28,9 +28,6 @@ def t3(
     # ema's options, forwarded to every ema() of the chain; TA-Lib cannot express them
     adjust = kwargs.get("adjust")
     seed_sma = kwargs.get("sma")
-
-    if close is None:
-        return None
 
     # Calculate Result
     if Imports["talib"] and talib and not adjust and seed_sma:
@@ -44,8 +41,6 @@ def t3(
         c4 = a**3 + 3 * a**2 + 3 * a + 1
 
         emas = _ema_chain(close, length, 6, **kwargs)
-        if emas is None or len(emas) < 6:
-            return None
         _, _, e3, e4, e5, e6 = emas
         t3 = c1 * e6 + c2 * e5 + c3 * e4 + c4 * e3
 

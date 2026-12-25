@@ -168,7 +168,7 @@ def sarext(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Parabolic SAR Extended (SAREXT)"""
     # Validate Arguments
     high = verify_series(high, 2)
@@ -180,9 +180,6 @@ def sarext(
     af_short = accelerationshort
     max_af_short = accelerationmaxshort
     offset = get_offset(offset)
-
-    if high is None or low is None:
-        return None
 
     # Calculate Result
     if Imports["talib"] and talib:

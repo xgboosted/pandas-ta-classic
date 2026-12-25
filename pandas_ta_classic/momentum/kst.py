@@ -29,16 +29,13 @@ def kst(
     signal: Annotated[int, Bound(gt=0)] = 9,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: 'Know Sure Thing' (KST)"""
     # Validate arguments
 
     _length = max(roc1, roc2, roc3, roc4, sma1, sma2, sma3, sma4, signal)
     close = verify_series(close, _length)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     rocma1 = roc(close, roc1).rolling(sma1).mean()

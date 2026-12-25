@@ -58,6 +58,10 @@ _UTC_ISO = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?\+00:00")
 # Accessor methods removed in 0.9.0; their messages live in utils._REMOVED_MESSAGES.
 _ACCESSOR_REMOVED = frozenset({"constants", "ticker"})
 
+# Indicators with no causal mode: lookahead=False raises in them, so a strategy-wide
+# lookahead=False leaves them out (with a warning) instead of failing the whole run.
+_NO_CAUSAL_MODE = frozenset({"tos_stdevall", "vp"})
+
 _EXCHANGE_REMOVED = (
     "df.ta.exchange was removed in 0.9.0: last_run is a UTC datetime now; convert it "
     "with df.ta.last_run.astimezone(zoneinfo.ZoneInfo('America/New_York')) or another time zone"
@@ -573,10 +577,8 @@ class AnalysisIndicators(PandasObject):
         return self._df
 
     # Private DataFrame Methods
-    def _add_prefix_suffix(self, result=None, **kwargs) -> None:
+    def _add_prefix_suffix(self, result, **kwargs) -> None:
         """Add prefix and/or suffix to the result columns"""
-        if result is None:
-            return
         prefix = suffix = ""
         delimiter = kwargs.setdefault("delimiter", "_")
 
@@ -590,13 +592,11 @@ class AnalysisIndicators(PandasObject):
         else:
             result.columns = [prefix + column + suffix for column in result.columns]
 
-    def _append(self, result=None, **kwargs) -> None:
+    def _append(self, result, **kwargs) -> None:
         """Appends a Pandas Series or DataFrame columns to self._df."""
         if not _bool_param(kwargs.get("append"), False, "append"):
             return
         df = self._df
-        if df is None or result is None:
-            return
         if "col_names" in kwargs and not isinstance(kwargs["col_names"], tuple):
             kwargs["col_names"] = (kwargs["col_names"],)
         # Appending column by column fragments the frame, and pandas says so once
@@ -631,8 +631,6 @@ class AnalysisIndicators(PandasObject):
     def _get_column(self, series):
         """Attempts to get the correct series or 'column' and return it."""
         df = self._df
-        if df is None:
-            return
 
         # Explicitly passing a pd.Series to override default.
         if isinstance(series, pd.Series):
@@ -1147,6 +1145,9 @@ class AnalysisIndicators(PandasObject):
             accepted = None if _custom_kinds([kind]) else _accessor_keywords(self._indicator_function(kind), {**entry_kwargs, **kwargs})
             shared = {k: v for k, v in kwargs.items() if accepted is None or k in accepted}
             used.update(shared)
+            if kind in _NO_CAUSAL_MODE and "lookahead" in shared and not _bool_param(shared["lookahead"], True, "lookahead"):
+                warn(f"strategy(): {kind}() has no causal mode, so lookahead=False leaves it out.", UserWarning, stacklevel=2)
+                continue
             tasks.append((i, kind, params, {**entry_kwargs, **shared}))
         unused = sorted(set(kwargs) - used - _ACCESSOR_KEYWORDS)
         if unused:

@@ -72,16 +72,13 @@ def supertrend(
     multiplier: Annotated[float, Bound(gt=0)] = 3.0,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Supertrend"""
     # Validate Arguments
     high = verify_series(high, length)
     low = verify_series(low, length)
     close = verify_series(close, length)
     offset = get_offset(offset)
-
-    if high is None or low is None or close is None:
-        return None
 
     # Calculate Results
     from pandas_ta_classic.volatility.atr import atr
@@ -90,8 +87,6 @@ def supertrend(
 
     hl2_ = hl2(high, low)
     _atr = atr(high, low, close, length)
-    if _atr is None:
-        return None
     matr = multiplier * _atr
     upperband = hl2_ + matr
     lowerband = hl2_ - matr

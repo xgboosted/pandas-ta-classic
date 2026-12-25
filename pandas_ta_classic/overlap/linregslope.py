@@ -15,7 +15,7 @@ def linregslope(
     talib: bool | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Linear Regression Slope (LINEARREG_SLOPE)
 
     The slope of the linear regression line.
@@ -23,9 +23,6 @@ def linregslope(
     """
     close = verify_series(close, length)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Only the fill reaches linreg(): its mode flags (slope, intercept, angle, ...)
     # would otherwise change which line this function returns.

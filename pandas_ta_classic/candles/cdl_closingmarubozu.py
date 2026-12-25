@@ -48,7 +48,7 @@ def cdl_closingmarubozu(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Closingmarubozu
 
     A long candle that closes at or near its extreme: a white candle
@@ -64,7 +64,7 @@ def cdl_closingmarubozu(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with 100 (bullish) / -100 (bearish) / 0, or None.
+        A Series with 100 (bullish) / -100 (bearish) / 0.
 
     Example:
         >>> result = cdl_closingmarubozu(df.open, df.high, df.low, df.close)

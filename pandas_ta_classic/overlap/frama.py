@@ -42,7 +42,7 @@ def frama(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Fractal Adaptive Moving Average (FRAMA)"""
     # Validate Arguments
     if length % 2:
@@ -50,9 +50,6 @@ def frama(
     high = verify_series(high, length + 1)
     low = verify_series(low, length + 1)
     offset = get_offset(offset)
-
-    if high is None or low is None:
-        return None
 
     # Calculate Result
     if Imports["talib"] and talib:

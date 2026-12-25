@@ -65,7 +65,7 @@ def cdl_eveningdojistar(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Evening Doji Star
 
     Args:

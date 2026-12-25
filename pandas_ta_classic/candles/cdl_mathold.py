@@ -82,7 +82,7 @@ def cdl_mathold(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Mat Hold
 
     A 5-candle bullish continuation pattern. Begins with a long white
@@ -102,7 +102,7 @@ def cdl_mathold(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with +100 (bullish) / 0, or None.
+        A Series with +100 (bullish) / 0.
 
     Example:
         >>> result = cdl_mathold(df.open, df.high, df.low, df.close, penetration=0.5)

@@ -24,14 +24,12 @@ def true_range(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: True Range"""
     # Validate arguments
     high = verify_series(high)
     low = verify_series(low)
     close = verify_series(close)
-    if high is None or low is None or close is None:
-        return None
     drift = get_drift(drift)
     offset = get_offset(offset)
 

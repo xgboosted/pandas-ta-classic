@@ -88,8 +88,8 @@ def _options(name: str) -> tuple[list[str], dict[str, dict]]:
 
 # Paths with no result to check, with the reason.
 NO_RESULT = {
-    ("tos_stdevall", "lookahead=False"): "no causal mode: returns None with a UserWarning, by design",
-    ("vp", "lookahead=False"): "no causal mode: returns None with a UserWarning, by design",
+    ("tos_stdevall", "lookahead=False"): "no causal mode: lookahead=False raises ValueError, by design",
+    ("vp", "lookahead=False"): "no causal mode: lookahead=False raises ValueError, by design",
 }
 OPTIONS = {name: _options(name) for name in INDICATORS if name not in NOT_OHLCV}
 PATHS = {name: paths for name, (ints, paths) in OPTIONS.items() if ints}

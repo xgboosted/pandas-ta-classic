@@ -48,7 +48,7 @@ def cdl_belthold(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Belthold
 
     A long candle that opens at or near its extreme: a white candle with
@@ -64,7 +64,7 @@ def cdl_belthold(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with 100 (bullish) / -100 (bearish) / 0, or None.
+        A Series with 100 (bullish) / -100 (bearish) / 0.
 
     Example:
         >>> result = cdl_belthold(df.open, df.high, df.low, df.close)

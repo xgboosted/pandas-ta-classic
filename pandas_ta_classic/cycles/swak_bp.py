@@ -36,7 +36,7 @@ def swak_bp(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Swiss Army Knife Band-Pass Filter (SWAK_BP)"""
     # Validate Arguments
     # TA-Lib's range: length from 5 and delta from 0.05 (both declared), delta up to 0.5 (Bound has no <=).
@@ -44,9 +44,6 @@ def swak_bp(
         raise ValueError(f"swak_bp() delta must be <= 0.5, got {delta}")
     close = verify_series(close)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     # TA-Lib takes a length up to 2000; a longer one computes natively.

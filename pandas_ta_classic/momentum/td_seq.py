@@ -33,12 +33,10 @@ def td_seq(
     asint: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(show_all=Flag(True))],
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Tom Demark Sequential (TD_SEQ)"""
     # Validate arguments
     close = verify_series(close)
-    if close is None:
-        return None
     offset = get_offset(offset)
     show_all = kwargs.pop("show_all")
 
@@ -57,9 +55,8 @@ def td_seq(
     down_seq = calc_td(close, "down", show_all)
 
     if asint:
-        if up_seq.hasnans and down_seq.hasnans:
-            up_seq.fillna(0, inplace=True)
-            down_seq.fillna(0, inplace=True)
+        up_seq.fillna(0, inplace=True)
+        down_seq.fillna(0, inplace=True)
         up_seq = up_seq.astype(int)
         down_seq = down_seq.astype(int)
 

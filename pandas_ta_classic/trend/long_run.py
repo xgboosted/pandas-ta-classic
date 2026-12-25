@@ -17,17 +17,12 @@ def long_run(
     length: Annotated[int, Bound(gt=0)] = 2,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Long Run"""
     # Validate Arguments
-    if fast is None or slow is None:
-        raise ValueError("long_run() requires 'fast' and 'slow' Series; they have no default")
     fast = verify_series(fast, length)
     slow = verify_series(slow, length)
     offset = get_offset(offset)
-
-    if fast is None or slow is None:
-        return None
 
     # Calculate Result
     pb = increasing(fast, length, asint=False) & decreasing(slow, length, asint=False)  # potential bottom or bottom

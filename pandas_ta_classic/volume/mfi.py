@@ -29,7 +29,7 @@ def mfi(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Money Flow Index (MFI)"""
     # Validate arguments
     high = verify_series(high, length)
@@ -38,9 +38,6 @@ def mfi(
     volume = verify_series(volume, length)
     drift = get_drift(drift)
     offset = get_offset(offset)
-
-    if high is None or low is None or close is None or volume is None:
-        return None
 
     # Calculate Result
     # TA-Lib cannot express a non-default drift; run natively instead of ignoring it

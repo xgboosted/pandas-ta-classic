@@ -16,14 +16,11 @@ def ht_sine(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Hilbert Transform - SineWave"""
     # Validate Arguments
     close = verify_series(close)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     if Imports["talib"] and talib:

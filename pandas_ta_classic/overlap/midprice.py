@@ -16,7 +16,7 @@ def midprice(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Midprice"""
     # Validate arguments
     min_periods = _pos_int(kwargs.get("min_periods"), length, "min_periods", gt=None, ge=0, lt=length + 1)
@@ -24,9 +24,6 @@ def midprice(
     high = verify_series(high, _length)
     low = verify_series(low, _length)
     offset = get_offset(offset)
-
-    if high is None or low is None:
-        return None
 
     # Calculate Result
     if Imports["talib"] and talib and length > 1:

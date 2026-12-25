@@ -19,15 +19,12 @@ def rsi(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | DataFrame | None:
+) -> Series | DataFrame:
     """Indicator: Relative Strength Index (RSI)"""
     # Validate arguments
     close = verify_series(close, length)
     drift = get_drift(drift)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     # TA-Lib cannot express a non-default drift, scalar; run natively instead of ignoring it

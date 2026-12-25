@@ -19,7 +19,7 @@ def cksp(
     tvmode: Annotated[bool, Flag()] = True,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Chande Kroll Stop (CKSP)"""
     # Validate Arguments
     # TV defaults=(10,1,9), book defaults = (10,3,20); tvmode decides which, so validate it first
@@ -30,16 +30,12 @@ def cksp(
     high = verify_series(high, _length)
     low = verify_series(low, _length)
     close = verify_series(close, _length)
-    if high is None or low is None or close is None:
-        return None
 
     offset = get_offset(offset)
     mamode = "rma" if tvmode is True else "sma"
 
     # Calculate Result
     atr_ = atr(high=high, low=low, close=close, length=p, mamode=mamode)
-    if atr_ is None:
-        return None
 
     long_stop_ = high.rolling(p).max() - x * atr_
     long_stop = long_stop_.rolling(q).max()
