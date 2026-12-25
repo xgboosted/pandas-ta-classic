@@ -49,7 +49,26 @@ def cdl_belthold(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series:
-    """Candle Pattern: Belthold"""
+    """Candle Pattern: Belthold
+
+    A long candle that opens at or near its extreme: a white candle with
+    a very short lower shadow (bullish) or a black candle with a very
+    short upper shadow (bearish).
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with 100 (bullish) / -100 (bearish) / 0.
+
+    Example:
+        >>> result = cdl_belthold(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,

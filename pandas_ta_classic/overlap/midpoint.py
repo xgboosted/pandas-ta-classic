@@ -52,8 +52,7 @@ center of the price range and can be used to detect potential support and
 resistance levels.
 
 Sources:
-    https://www.tradingview.com/support/solutions/43000594683-midpoint/
-    https://ta-lib.org/function.html?name=MIDPOINT
+    https://ta-lib.org/functions/midpoint.html
 
 Calculation:
     Default Inputs:

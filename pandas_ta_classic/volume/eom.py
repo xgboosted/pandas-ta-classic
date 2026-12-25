@@ -63,12 +63,12 @@ def eom(
 eom.__doc__ = """Ease of Movement (EOM)
 
 Ease of Movement is a volume based oscillator that is designed to measure the
-relationship between price and volume flucuating across a zero line.
+relationship between price and volume fluctuating across a zero line.
 
 Sources:
     https://www.tradingview.com/wiki/Ease_of_Movement_(EOM)
     https://www.motivewave.com/studies/ease_of_movement.htm
-    https://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:ease_of_movement_emv
+    https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/ease-of-movement-emv
 
 Calculation:
     Default Inputs:
@@ -85,7 +85,8 @@ Args:
     low (pd.Series): Series of 'low's
     close (pd.Series): Series of 'close's
     volume (pd.Series): Series of 'volume's
-    length (int): The short period. Default: 14
+    length (int): The period of the SMA. Default: 14
+    divisor (float): Scales the volume. Default: 100000000
     drift (int): The diff period. Default: 1
     offset (int): How many periods to offset the result. Default: 0
 

@@ -77,17 +77,18 @@ Sources:
 
 Calculation:
     Default Inputs:
-        length=10, mamode=EMA
-    EMA = Exponential Moving Average
+        length=10, mamode='ema'
+    MA = the moving average mamode selects
     lag = int(0.5 * (length - 1))
 
     SOURCE = 2 * close - close.shift(lag)
-    ZLMA = MA(kind=mamode, SOURCE, length)
+    ZLMA = MA(SOURCE, length)
 
 Args:
     close (pd.Series): Series of 'close's
     length (int): It's period. Default: 10
-    mamode (str): Options: 'ema', 'hma', 'sma', 'wma'. Default: 'ema'
+    mamode (str): Options: 'dema', 'ema', 'hma', 'linreg', 'rma', 'sma',
+        'swma', 't3', 'tema', 'trima', 'vidya', 'wma'. Default: 'ema'
     offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:

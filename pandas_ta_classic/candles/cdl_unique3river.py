@@ -56,7 +56,26 @@ def cdl_unique3river(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series:
-    """Candle Pattern: Unique Three River"""
+    """Candle Pattern: Unique Three River
+
+    A long black candle, a black candle with a lower low that closes
+    above the first close and opens no higher than the first open, then
+    a short white candle that opens above the second low.
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with 100 (bullish) / 0.
+
+    Example:
+        >>> result = cdl_unique3river(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,

@@ -64,8 +64,8 @@ up with ease on low volume; lower values indicate the opposite.
 
 Formula:
     midpoint  = (High + Low) / 2
-    distance  = midpoint - prev(midpoint)
-    box_ratio = Volume / (High - Low)
+    distance  = midpoint - midpoint.shift(drift)
+    box_ratio = (Volume / divisor) / (High - Low)
     EMV       = distance / box_ratio
 
 See ta.eom for the SMA-smoothed version.
@@ -79,6 +79,7 @@ Args:
     offset (int): Periods to offset. Default: 0
 
 Kwargs:
+    divisor (float): Scales the volume, as in tulipy. Default: 10000
     fillna (value, optional): pd.DataFrame.fillna(value)
     fill_method (value, optional): Type of fill method
 

@@ -105,12 +105,12 @@ Sources:
 
 Calculation:
     Default Inputs:
-        fast=12, slow=26
-    SMA = Simple Moving Average
+        fast=12, slow=26, signal=9, scalar=100, mamode='sma'
+    MA = the moving average mamode selects, see help(ta.ma)
     EMA = Exponential Moving Average
-    fast_sma = SMA(close, fast)
-    slow_sma = SMA(close, slow)
-    PPO = 100 * (fast_sma - slow_sma) / slow_sma
+    fast_ma = MA(close, fast)
+    slow_ma = MA(close, slow)
+    PPO = scalar * (fast_ma - slow_ma) / slow_ma
     Signal = EMA(PPO, signal)
     Histogram = PPO - Signal
 

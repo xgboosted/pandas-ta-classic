@@ -62,10 +62,10 @@ Sources:
 
 Calculation:
     Default Inputs:
-        fast=12, slow=26, signal=9
+        fast=12, slow=26, signal=9, scalar=100
     EMA = Exponential Moving Average
 
-    PVO = (EMA(volume, fast) - EMA(volume, slow)) / EMA(volume, slow)
+    PVO = scalar * (EMA(volume, fast) - EMA(volume, slow)) / EMA(volume, slow)
     Signal = EMA(PVO, signal)
     Histogram = PVO - Signal
 

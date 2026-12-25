@@ -56,7 +56,7 @@ A weighted moving average where the shape of the weights are triangular and the
 greatest weight is in the middle of the period.
 
 Sources:
-    https://www.tradingtechnologies.com/help/x-study/technical-indicator-definitions/triangular-moving-average-trima/
+    https://ta-lib.org/functions/trima.html
     tma = sma(sma(src, ceil(length / 2)), floor(length / 2) + 1)  # Tradingview
     trima = sma(sma(x, n), n)  # Tradingview
 

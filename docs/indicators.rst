@@ -30,7 +30,7 @@ is the zero-row case of the same rule.
 
 No indicator returns ``None``. A required input passed as ``None`` is no
 input at all, so ``ta.rsi(None)`` raises ``ValueError`` naming the parameter;
-it returned ``None``, which ``df.ta`` dropped without a word.
+it used to return ``None``.
 
 Inputs of different lengths are aligned on the index labels they share, so a
 benchmark with a longer history or a volume series that starts later works as
@@ -224,9 +224,11 @@ generators. Using one to drive entries or exits will inflate backtest results.
    ``tos_stdevall()`` and ``vp()`` have no causal mode to switch to, so they
    refuse: they raise ``ValueError`` rather than hand back forward-looking
    values under a keyword that promises the opposite.
-   ``df.ta.strategy("all", lookahead=False)`` leaves those two out, with a
-   ``UserWarning`` for each, so it produces a set of columns you can actually
-   backtest — the non-causal ones are absent.
+   ``df.ta.strategy("all", lookahead=False)`` leaves ``tos_stdevall()`` out,
+   with a ``UserWarning``, and never runs ``vp()``, so it produces a set of
+   columns you can actually backtest. A custom ``Strategy`` run with
+   ``lookahead=False`` leaves out either one with a warning; an entry's own
+   ``"lookahead": False`` for one of them raises.
 
 This list is enforced, not just documented. ``tests/contracts/test_lookahead.py`` evaluates
 every registered indicator over the full series and over two shorter prefixes and
@@ -250,7 +252,7 @@ Candlestick patterns for identifying market sentiment and potential reversals.
 The **category count is 5** because dynamic discovery tracks callable indicator entries,
 while the **62 native CDL patterns** are selectable names handled by ``cdl_pattern()``.
 
-All 62 CDL patterns have native Python implementations. The dispatch order inside ``cdl_pattern()`` is: **native first → TA-Lib → ``ImportError``** (an unknown name raises ``ValueError``). Because every pattern in ``ALL_PATTERNS`` has a native implementation, the TA-Lib branch is never reached in practice. Patterns are accessible via ``df.ta.cdl_pattern(name=...)``, or for ``doji`` and ``inside`` specifically via their dedicated accessor methods.
+All 62 CDL patterns have native Python implementations, and ``cdl_pattern()`` never uses TA-Lib. An unknown name raises ``ValueError``. Patterns are accessible via ``df.ta.cdl_pattern(name=...)``, or for ``doji`` and ``inside`` specifically via their dedicated accessor methods.
 
 .. code-block:: python
 
@@ -266,9 +268,6 @@ All 62 CDL patterns have native Python implementations. The dispatch order insid
     # Dedicated accessor methods (only these two have them)
     result = df.ta.cdl_doji()
     result = df.ta.cdl_inside()
-
-.. note::
-   Native implementations take priority in ``cdl_pattern()``'s dispatch chain. TA-Lib is only used as a fallback for any pattern that lacks a native implementation — which is none of the 62 patterns in ``ALL_PATTERNS``.
 
 Available patterns:
 
@@ -466,7 +465,7 @@ Momentum and oscillator indicators for measuring the speed of price changes:
 * *Linear Regression RSI*: **lrsi**
 * *Moving Average Convergence Divergence*: **macd**
 * *MACD Extended*: **macdext** (MACD with controllable MA type per line; MA types: 0=SMA, 1=EMA, 2=WMA, 3=DEMA, 4=TEMA, 5=TRIMA, 6=KAMA, 7=MAMA, 8=T3; 6 and 7 need TA-Lib, ``talib=True``)
-* *MACD Fixed*: **macdfix** (MACD with fixed 12/26 periods; only signal period is configurable; uses TA-Lib ``MACDFIX`` when available)
+* *MACD Fixed*: **macdfix** (MACD with fixed 12/26 periods; only signal period is configurable; ``talib=True`` uses TA-Lib's ``MACDFIX``)
 * *Momentum*: **mom**
 * *Pretty Good Oscillator*: **pgo**
 * *Projection Oscillator*: **po**
@@ -696,7 +695,7 @@ Rolling aggregation operators:
 * *Rolling Minimum*: **rolling_min** — rolling minimum over a window
 * *Rolling Sum*: **rolling_sum** — rolling sum over a window
 
-Mathematical transforms (wrapping NumPy / SciPy math, TA-Lib ``MATH TRANSFORM`` and ``MATH OPERATORS`` group, and tulipy equivalents):
+Mathematical transforms (wrapping NumPy math, TA-Lib ``MATH TRANSFORM`` and ``MATH OPERATORS`` group, and tulipy equivalents):
 
 * *Inverse Sine*: **asin**
 * *Inverse Cosine*: **acos**
@@ -731,10 +730,10 @@ Tulipy extras (NumPy wrappers):
 * *To Degrees*: **todeg** — convert radians to degrees
 * *To Radians*: **torad** — convert degrees to radians
 
-Utility / signal functions (accessible directly or via ``df.ta``):
+Utility / signal functions (called as ``ta.crossover(a, b)`` and ``ta.lag(close)``, not via ``df.ta``):
 
-* *Crossover*: **crossover** (returns Boolean Series that is True on the bar where ``a`` crosses above ``b``)
-* *Lag*: **lag** (returns a Series offset by ``n`` periods; equivalent to tulipy ``lag``)
+* *Crossover*: **crossover** (returns 1 on the bar where ``a`` crosses above ``b``, 0 otherwise; ``asint=False`` returns booleans)
+* *Lag*: **lag** (returns a Series shifted back by ``period`` bars, default 1; equivalent to tulipy ``lag``)
 
 .. seealso::
 

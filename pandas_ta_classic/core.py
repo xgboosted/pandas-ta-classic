@@ -125,7 +125,7 @@ class Strategy:
             "All" or "momentum" does not select indicators.
         ta (list of dicts): A list of dicts containing keyword arguments where "kind" is the indicator.
             None runs every indicator.
-        description (str): A more detailed description of what the Strategy tries to capture. Default: None
+        description (str): A more detailed description of what the Strategy tries to capture. Default: "TA Description"
         created (datetime): When the Strategy was created, in UTC. Default: Automatically generated.
 
     Example TA:
@@ -296,10 +296,10 @@ class AnalysisIndicators(PandasObject):
     though 'ta' is a Pandas DataFrame Extension, you can still call Technical
     Analysis indicators individually if you are more comfortable with that
     approach or it allows you to easily and automatically apply the indicators
-    with the strategy method. See: help(ta.strategy).
+    with the strategy method. See: help(df.ta.strategy).
 
     By default, the 'ta' extension uses lower case column names: open, high,
-    low, close, and volume. You can override the defaults by providing the it's
+    low, close, and volume. You can override the defaults by providing its
     replacement name when calling the indicator. For example, to call the
     indicator hl2().
 
@@ -321,6 +321,8 @@ class AnalysisIndicators(PandasObject):
             It converts kind to lowercase before calling.
         timed (bool, optional): Default: False. Curious about the execution
             speed?
+        show_version (bool, optional): Default: False. When True, it logs the
+            version.
         kwargs: Extension specific modifiers.
             append (bool, optional): Default: False. When True, it appends the
             resultant column(s) to the DataFrame.
@@ -446,7 +448,7 @@ class AnalysisIndicators(PandasObject):
 
     @property
     def cores(self) -> int:
-        """Returns the categories."""
+        """Returns the number of worker processes strategy() uses; 0 runs serially."""
         return self._df.attrs.get("_ta_cores", self._cores)
 
     @cores.setter
@@ -516,7 +518,7 @@ class AnalysisIndicators(PandasObject):
 
     @property
     def time_range(self) -> float:
-        """Returns the time ranges of the DataFrame as a float. Default is in "years". help(ta.toal_time)"""
+        """Returns the time ranges of the DataFrame as a float. Default is in "years". help(ta.total_time)"""
         return total_time(self._df, self._df.attrs.get("_ta_time_range", self._time_range))
 
     @time_range.setter
@@ -928,7 +930,7 @@ class AnalysisIndicators(PandasObject):
             as_list (bool, optional): When True, it returns a list of the
                 indicators. Default: False.
             exclude (list, optional): The passed in list will be excluded
-                from the indicators list. Default: None.
+                from the indicators list. Default: [].
 
         Returns:
             Prints the list of indicators. If as_list=True, then a list.
@@ -954,8 +956,6 @@ class AnalysisIndicators(PandasObject):
         ]
 
         # Build indicator list from Category (works with lazy __getattr__)
-        # Also include explicitly-defined methods (math operators) that are not
-        # in Category but are available on the accessor.
         from pandas_ta_classic._meta import Category as _Category
 
         _category_indicators = [ind for inds in _Category.values() for ind in inds]
@@ -1024,6 +1024,8 @@ class AnalysisIndicators(PandasObject):
                 Default: False
             verbose (bool): Provide some additional insight on the progress of
                 the strategy() execution. Default: False
+            returns (bool): Return the DataFrame. Default: False, which returns
+                None
 
         Note: ``chunksize`` and ``ordered`` steered the Multiprocessing Pool that
         ordered stages replaced; they were removed in 0.9.0 and passing either

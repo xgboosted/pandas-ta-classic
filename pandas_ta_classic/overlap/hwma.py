@@ -84,7 +84,7 @@ Args:
     na (float): Smoothed series parameter (from 0 to 1). Default: 0.2
     nb (float): Trend parameter (from 0 to 1). Default: 0.1
     nc (float): Seasonality parameter (from 0 to 1). Default: 0.1
-    close (pd.Series): Series of 'close's
+    offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:
     fillna (value, optional): pd.DataFrame.fillna(value)

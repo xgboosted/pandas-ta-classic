@@ -57,7 +57,7 @@ pressure.
 
 Sources:
     https://www.tradingview.com/wiki/On_Balance_Volume_(OBV)
-    https://www.tradingtechnologies.com/help/x-study/technical-indicator-definitions/on-balance-volume-obv/
+    https://ta-lib.org/functions/obv.html
     https://www.motivewave.com/studies/on_balance_volume.htm
 
 Calculation:

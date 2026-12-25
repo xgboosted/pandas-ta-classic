@@ -51,7 +51,7 @@ Sources:
 
 Calculation:
     Default Inputs:
-        length=1
+        length=10
     MOM = close.diff(length)
 
 Args:

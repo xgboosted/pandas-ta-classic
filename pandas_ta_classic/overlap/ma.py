@@ -4,7 +4,7 @@ from typing import Any
 
 from pandas import Series
 
-from pandas_ta_classic.utils._core import Bound, _validate_number, declared_params, nan_on_short_input
+from pandas_ta_classic.utils._core import Bound, _require_input, _validate_number, declared_params, nan_on_short_input
 
 from .dema import dema
 from .ema import ema
@@ -93,6 +93,7 @@ def ma(name: str | None = None, source: Series | None = None, **kwargs: Any) -> 
 
     Returns:
         pd.Series: New feature generated.
+        list: The Available MAs, when called without arguments.
     """
     if name is None and source is None:
         return list(_MA_DISPATCH.keys())
@@ -101,4 +102,5 @@ def ma(name: str | None = None, source: Series | None = None, **kwargs: Any) -> 
         return ema(source, **kwargs)
     if not isinstance(name, str) or name.lower() not in _MA_DISPATCH:
         raise ValueError(f"ma() name must be one of {sorted(_MA_DISPATCH)}, got {name!r}")
+    _require_input(source, "ma", "source")
     return _MA_DISPATCH[name.lower()](source, **kwargs)

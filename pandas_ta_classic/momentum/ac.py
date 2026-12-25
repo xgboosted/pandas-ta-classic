@@ -57,7 +57,7 @@ Bill Williams' Accelerator/Decelerator Oscillator: the Awesome Oscillator less
 its own simple moving average, so it turns before AO does.
 
 Sources:
-    https://www.tradingview.com/support/solutions/43000501837-accelerator-oscillator-ac/
+    https://ta-lib.org/functions/ac.html
 
 Calculation:
     Default Inputs:

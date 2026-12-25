@@ -49,7 +49,26 @@ def cdl_engulfing(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series:
-    """Candle Pattern: Engulfing"""
+    """Candle Pattern: Engulfing
+
+    A candle whose real body engulfs the previous one's of the opposite
+    color. The second candle's color gives the direction.
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with 100 (bullish) / -100 (bearish) / 0; 80 / -80 when one end
+        of the two real bodies is equal.
+
+    Example:
+        >>> result = cdl_engulfing(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,

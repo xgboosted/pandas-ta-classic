@@ -58,7 +58,26 @@ def cdl_kicking(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series:
-    """Candle Pattern: Kicking"""
+    """Candle Pattern: Kicking
+
+    Two marubozu (long candles with very short shadows) of opposite
+    color with a gap between them: up after a black candle (bullish),
+    down after a white one (bearish).
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with 100 (bullish) / -100 (bearish) / 0.
+
+    Example:
+        >>> result = cdl_kicking(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,

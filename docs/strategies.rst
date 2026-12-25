@@ -24,7 +24,7 @@ Optional Parameters
 -------------------
 
 * **description**: A more detailed description of what the Strategy tries to capture. Default: None
-* **created**: A datetime string of when it was created. Default: Automatically generated.
+* **created**: The UTC ``datetime`` it was created. Default: Automatically generated.
 
 Types of Strategies
 -------------------

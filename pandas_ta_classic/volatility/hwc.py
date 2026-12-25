@@ -144,24 +144,27 @@ Calculation:
     V[i] = (1-nb) * (V[i-1] + A[i-1]) + nb * (F[i] - F[i-1])
     A[i] = (1-nc) * A[i-1] + nc * (V[i] - V[i-1])
 
-    Top = HWMA + Multiplier * StDt
-    Bottom = HWMA - Multiplier * StDt
+    Top = HWMA + scalar * StDt
+    Bottom = HWMA - scalar * StDt
     where..
     StDt[i] = Sqrt(Var[i-1])
-    Var[i] = (1-d) * Var[i-1] + nD * (Price[i-1] - HWMA[i-1]) * (Price[i-1] - HWMA[i-1])
+    Var[i] = (1-nd) * Var[i-1] + nd * (Price[i-1] - HWMA[i-1]) * (Price[i-1] - HWMA[i-1])
 
 Args:
-    na - parameter of the equation that describes a smoothed series (from 0 to 1)
-    nb - parameter of the equation to assess the trend (from 0 to 1)
-    nc - parameter of the equation to assess seasonality (from 0 to 1)
-    nd - parameter of the channel equation (from 0 to 1)
-    scaler - multiplier for the width of the channel calculated
-    channel_eval - boolean to return width and percentage price position against price
     close (pd.Series): Series of 'close's
+    na (float): Smoothed series parameter (from 0 to 1). Default: 0.2
+    nb (float): Trend parameter (from 0 to 1). Default: 0.1
+    nc (float): Seasonality parameter (from 0 to 1). Default: 0.1
+    nd (float): Channel variance parameter (from 0 to 1). Default: 0.1
+    scalar (float): Multiplier for the width of the channel. Default: 1
+    channel_eval (bool): Also return the channel width and the position of the
+        price in it. Default: False
+    offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:
     fillna (value, optional): pd.DataFrame.fillna(value)
     fill_method (value, optional): Type of fill method
 Returns:
-    pd.DataFrame: HWM (Mid), HWU (Upper), HWL (Lower) columns.
+    pd.DataFrame: HWM (Mid), HWU (Upper), HWL (Lower) columns, and HWW (width), HWPCT
+        (price position) with channel_eval.
 """

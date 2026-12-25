@@ -53,7 +53,7 @@ Sources:
 Calculation:
     Default Inputs:
         length=30
-    mad = close.rolling(length).mad()
+    mad = close.rolling(length).apply(lambda x: abs(x - x.mean()).mean())
 
 Args:
     close (pd.Series): Series of 'close's
@@ -61,6 +61,7 @@ Args:
     offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:
+    min_periods (int): Minimum observations required. Default: length
     fillna (value, optional): pd.DataFrame.fillna(value)
     fill_method (value, optional): Type of fill method
 

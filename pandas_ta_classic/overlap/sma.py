@@ -48,7 +48,7 @@ The Simple Moving Average is the classic moving average that is the equally
 weighted average over n periods.
 
 Sources:
-    https://www.tradingtechnologies.com/help/x-study/technical-indicator-definitions/simple-moving-average-sma/
+    https://ta-lib.org/functions/sma.html
 
 Calculation:
     Default Inputs:
@@ -63,6 +63,7 @@ Args:
     offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:
+    min_periods (int): Minimum observations required. Default: length
     fillna (value, optional): pd.DataFrame.fillna(value)
     fill_method (value, optional): Type of fill method
 

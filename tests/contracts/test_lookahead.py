@@ -311,8 +311,7 @@ def test_indicator_without_causal_mode_declines(frames, name):
 
     df.ta.strategy(..., lookahead=False) forwards the keyword to every
     indicator, so silently ignoring it hands a caller who asked for
-    backtest-safe output a column that is not. It raised nothing and returned
-    None, which the accessor dropped without a word.
+    backtest-safe output a column that is not. It used to warn and return None.
     """
     df, _ = frames
     with pytest.raises(ValueError, match=rf"^{name}\(\) has no causal mode"):
@@ -340,6 +339,15 @@ def test_strategy_wide_lookahead_false_leaves_them_out(frames, name):
         working.ta.strategy(strategy, lookahead=False)
     assert [w.filename for w in caught if "no causal mode" in str(w.message)] == [__file__]
     assert list(working.columns) == [*df.columns, "SMA_10"]
+
+
+@pytest.mark.parametrize("name", sorted(n for n in LOOKAHEAD_RULES if not has_causal_mode(n)))
+def test_a_strategy_entrys_own_lookahead_false_raises(frames, name):
+    """An entry's own keyword is a direct request, so the refusal stops the run instead of dropping the entry."""
+    df, _ = frames
+    strategy = ta.Strategy("Causal", [{"kind": "sma", "length": 10}, {"kind": name, "lookahead": False}])
+    with pytest.raises(ValueError, match=rf"{name}\(\) has no causal mode"):
+        df.copy().ta.strategy(strategy)
 
 
 # --- the exemptions have to reach the reader too ----------------------------

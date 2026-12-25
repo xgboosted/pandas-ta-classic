@@ -138,7 +138,7 @@ def jma(
     return jma
 
 
-jma.__doc__ = """Jurik Moving Average Average (JMA)
+jma.__doc__ = """Jurik Moving Average (JMA)
 
 Mark Jurik's Moving Average (JMA) attempts to eliminate noise to see the "true"
 underlying activity. It has extremely low lag, is very smooth and is responsive

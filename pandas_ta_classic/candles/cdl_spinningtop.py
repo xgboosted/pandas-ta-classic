@@ -46,7 +46,25 @@ def cdl_spinningtop(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series:
-    """Candle Pattern: Spinningtop"""
+    """Candle Pattern: Spinningtop
+
+    A short real body with an upper and a lower shadow that are each
+    longer than the body.
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with 100 (white candle) / -100 (black candle) / 0.
+
+    Example:
+        >>> result = cdl_spinningtop(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,

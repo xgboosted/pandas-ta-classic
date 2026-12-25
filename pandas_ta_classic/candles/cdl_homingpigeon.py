@@ -52,7 +52,25 @@ def cdl_homingpigeon(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series:
-    """Candle Pattern: Homingpigeon"""
+    """Candle Pattern: Homingpigeon
+
+    A long black candle, then a short black candle whose real body lies
+    inside the first one's.
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with 100 (bullish) / 0.
+
+    Example:
+        >>> result = cdl_homingpigeon(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,

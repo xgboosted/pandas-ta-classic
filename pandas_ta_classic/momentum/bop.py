@@ -63,7 +63,7 @@ bop.__doc__ = """Balance of Power (BOP)
 Balance of Power measure the market strength of buyers against sellers.
 
 Sources:
-    http://www.worden.com/TeleChartHelp/Content/Indicators/Balance_of_Power.htm
+    https://ta-lib.org/functions/bop.html
 
 Calculation:
     BOP = scalar * (close - open) / (high - low)

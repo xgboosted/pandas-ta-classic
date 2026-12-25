@@ -93,7 +93,7 @@ Sources:
     https://www.tradingview.com/script/hdrf0fXV-Variable-Index-Dynamic-Average-VIDYA/
     (that script, like Chande's original, measures CMO over a fixed 9 bars;
     this implementation uses `length` for both, as most implementations do)
-    https://www.perfecttrendsystem.com/blog_mt4_2/en/vidya-indicator-for-mt4
+    https://ta-lib.org/functions/vidya.html
 
 Calculation:
     Default Inputs:

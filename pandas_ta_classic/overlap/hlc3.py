@@ -51,8 +51,8 @@ of the average price level during a period and is widely used in technical
 analysis. It's also known as the TA-Lib TYPPRICE function.
 
 Sources:
-    https://www.tradingview.com/support/solutions/43000502273-hlc3/
-    https://school.stockcharts.com/doku.php?id=chart_analysis:typical_price
+    https://ta-lib.org/functions/typprice.html
+    https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/typical-price
     https://www.investopedia.com/terms/t/typicalprice.asp
 
 Calculation:

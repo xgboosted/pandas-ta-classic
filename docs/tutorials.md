@@ -689,7 +689,7 @@ Identify Japanese candlestick patterns for trading signals.
 ### Goal
 Use candlestick patterns to enhance entry and exit timing.
 
-### Step 1: Setup (requires TA-Lib)
+### Step 1: Setup
 
 ```python
 import pandas as pd
@@ -707,18 +707,13 @@ df.ta.rsi(length=14, append=True)
 ### Step 2: Detect Candlestick Patterns
 
 ```python
-# Pandas TA Classic native patterns (no TA-Lib required)
+# All patterns are native (no TA-Lib required)
 df.ta.cdl_doji(append=True) # Doji pattern
 df.ta.cdl_inside(append=True) # Inside bar
 df.ta.ha(append=True) # Heikin Ashi
 
-# If TA-Lib is installed, you can use all patterns
-# Example: Hammer, Shooting Star, Engulfing, etc.
-if ta.Imports['talib']:
-    df.ta.cdl_pattern(name="hammer", append=True)
-    df.ta.cdl_pattern(name="engulfing", append=True)
-    df.ta.cdl_pattern(name="morningstar", append=True)
-    df.ta.cdl_pattern(name="eveningstar", append=True)
+# Any of the 62 patterns by name
+df.ta.cdl_pattern(name=["hammer", "shootingstar", "engulfing", "morningstar", "eveningstar"], append=True)
 
 print("Patterns detected:")
 pattern_cols = [col for col in df.columns if col.startswith('CDL_')]
@@ -759,8 +754,8 @@ if 'CDL_SHOOTINGSTAR' in df.columns:
 
 ```python
 # Analyze pattern effectiveness
-if 'CDL_DOJI' in df.columns:
-    doji_days = df[df['CDL_DOJI'] != 0].copy()
+if 'CDL_DOJI_10_0.1' in df.columns:
+    doji_days = df[df['CDL_DOJI_10_0.1'] != 0].copy()
  
     # What happens 5 days after a doji?
     doji_days['future_return'] = df['Close'].shift(-5) / df['Close'] - 1
@@ -785,8 +780,8 @@ ax.plot(df.index, df['Close'], label='Close', linewidth=1, alpha=0.7)
 ax.plot(df.index, df['SMA_50'], label='SMA 50', linewidth=2, alpha=0.7)
 
 # Mark pattern occurrences
-if 'CDL_DOJI' in df.columns:
-    doji_mask = df['CDL_DOJI'] != 0
+if 'CDL_DOJI_10_0.1' in df.columns:
+    doji_mask = df['CDL_DOJI_10_0.1'] != 0
     ax.scatter(df[doji_mask].index, df[doji_mask]['Close'], 
     color='blue', marker='o', s=100, label='Doji', zorder=5)
 

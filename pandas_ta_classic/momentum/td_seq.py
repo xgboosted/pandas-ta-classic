@@ -85,12 +85,12 @@ Tom DeMark's Sequential indicator attempts to identify a price point where an
 uptrend or a downtrend exhausts itself and reverses.
 
 Sources:
-    https://tradetrekker.wordpress.com/tdsequential/
+    https://web.archive.org/web/20220921231106/https://tradetrekker.wordpress.com/tdsequential/
 
 Calculation:
-    Compare current close price with 4 days ago price, up to 13 days. For the
-    consecutive ascending or descending price sequence, display 6th to 9th day
-    value.
+    Compare the close with the close 4 bars ago and count the consecutive
+    bars it is above (up) or below (down), up to 13. show_all=False keeps the
+    counts 6 to 9 only.
 
 Args:
     close (pd.Series): Series of 'close's
@@ -103,5 +103,5 @@ Kwargs:
     fill_method (value, optional): Type of fill method
 
 Returns:
-    pd.DataFrame: New feature generated.
+    pd.DataFrame: up, down count columns.
 """

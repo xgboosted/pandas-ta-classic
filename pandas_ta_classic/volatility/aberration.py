@@ -73,7 +73,7 @@ Calculation:
     ATR = Average True Range
     SMA = Simple Moving Average
 
-    ATR = ATR(length=atr_length)
+    ATR = ATR(high, low, close, length=atr_length)
     JG = TP = HLC3(high, low, close)
     ZG = SMA(JG, length)
     SG = ZG + ATR
@@ -83,8 +83,8 @@ Args:
     high (pd.Series): Series of 'high's
     low (pd.Series): Series of 'low's
     close (pd.Series): Series of 'close's
-    length (int): The short period. Default: 5
-    atr_length (int): The short period. Default: 15
+    length (int): The SMA period. Default: 5
+    atr_length (int): The ATR period. Default: 15
     offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:

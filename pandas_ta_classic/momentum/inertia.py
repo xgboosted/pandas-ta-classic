@@ -111,8 +111,8 @@ def inertia(
 
 inertia.__doc__ = """Inertia (INERTIA)
 
-Inertia was developed by Donald Dorsey and was introduced his article
-in September, 1995. It is the Relative Vigor Index smoothed by the Least
+Inertia was developed by Donald Dorsey and was introduced in his article
+in September, 1995. It is the Relative Volatility Index (RVI) smoothed by the Least
 Squares Moving Average. Positive Inertia when values are greater than 50,
 Negative Inertia otherwise.
 
@@ -121,10 +121,10 @@ Sources:
 
 Calculation:
     Default Inputs:
-        length=14, ma_length=20
+        length=20, rvi_length=14, scalar=100, mamode='ema'
     LSQRMA = Least Squares Moving Average
 
-    INERTIA = LSQRMA(RVI(length), ma_length)
+    INERTIA = LSQRMA(RVI(close, rvi_length), length)
 
 Args:
     high (pd.Series): Series of 'high's
@@ -132,8 +132,10 @@ Args:
     close (pd.Series): Series of 'close's
     length (int): It's period. Default: 20
     rvi_length (int): RVI period. Default: 14
-    refined (bool): Use 'refined' calculation. Default: False
-    thirds (bool): Use 'thirds' calculation. Default: False
+    scalar (float): How much to magnify the RVI. Default: 100
+    refined (bool): Use 'refined' calculation, which needs high and low. Default: False
+    thirds (bool): Use 'thirds' calculation, which needs high and
+        low. Default: False
     mamode (str): See ```help(ta.ma)```. Default: 'ema'
     offset (int): How many periods to offset the result. Default: 0
 

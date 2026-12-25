@@ -143,6 +143,7 @@ def cdl_pattern(
         name = ALL_PATTERNS
     if type(name) is str:
         name = [name]
+    name = list(name)
     if not name:
         raise ValueError("cdl_pattern() name selects no pattern; pass a pattern name, a list of them, or 'all'")
     # a misspelled name used to be logged and skipped, returning nothing

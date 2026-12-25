@@ -42,7 +42,6 @@ def percent_return(
 percent_return.__doc__ = """Percent Return
 
 Calculates the percent return of a Series.
-See also: help(df.ta.percent_return) for additional **kwargs a valid 'df'.
 
 Sources:
     https://stackoverflow.com/questions/31287552/logarithmic-returns-in-pandas-dataframe
@@ -51,12 +50,13 @@ Calculation:
     Default Inputs:
         length=1, cumulative=False
     PCTRET = close / close.shift(length) - 1
-    CUMPCTRET = PCTRET.cumsum() if cumulative
+    CUMPCTRET = close / close[0] - 1 if cumulative
 
 Args:
     close (pd.Series): Series of 'close's
     length (int): It's period. Default: 1
-    cumulative (bool): If True, returns the cumulative returns. Default: False
+    cumulative (bool): If True, returns the return since the first bar;
+        length then only names the column. Default: False
     offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:

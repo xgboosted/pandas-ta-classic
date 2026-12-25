@@ -57,7 +57,7 @@ Tulip's fosc. With the same bar's TSF, fosc equalled cfo.
 
 Sources:
     Tushar Chande, "The New Technical Trader", 1994
-    https://library.tradingtechnologies.com/trade/chrt-ti-forecast-osc.html
+    https://ta-lib.org/functions/fosc.html
 
 Args:
     close (pd.Series): Close price series.

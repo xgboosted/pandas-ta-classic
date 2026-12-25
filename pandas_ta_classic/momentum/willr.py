@@ -72,7 +72,7 @@ Sources:
 
 Calculation:
     Default Inputs:
-        length=20
+        length=14
     LL = low.rolling(length).min()
     HH = high.rolling(length).max()
 
@@ -88,6 +88,7 @@ Args:
     offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:
+    min_periods (int): Minimum observations required. Default: length
     fillna (value, optional): pd.DataFrame.fillna(value)
     fill_method (value, optional): Type of fill method
 

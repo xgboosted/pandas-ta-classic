@@ -60,7 +60,21 @@ def cdl_darkcloudcover(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series:
-    """Candle Pattern: Dark Cloud Cover"""
+    """Candle Pattern: Dark Cloud Cover
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        penetration: How far the second candle must close into the first one's
+            real body, as a fraction of it. Default: 0.5
+        scalar: Multiplier for output values. Default: 100.
+        offset: How many periods to shift the result.
+
+    Returns:
+        A pandas Series with -100 (bearish) or 0.
+    """
     # TA-Lib rejects a negative penetration (TA_BAD_PARAM)
     penetration = _number(penetration, 0.5, "penetration", ge=0)
     return run_pattern(

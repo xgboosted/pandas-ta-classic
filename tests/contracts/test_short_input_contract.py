@@ -495,6 +495,38 @@ def test_an_inner_indicator_that_returns_none_raises_naming_itself() -> None:
         outer(_close_with(60))
 
 
+def test_an_inner_indicator_names_its_missing_input() -> None:
+    """A required input an outer body passes on as ``None`` raises in the inner call, naming that indicator."""
+
+    @nan_on_short_input
+    def inner(source, length=3, **kwargs):
+        return source.rolling(length).mean()
+
+    @nan_on_short_input
+    def outer(close, length=3, **kwargs):
+        return inner(None)
+
+    with pytest.raises(ValueError, match=r"^inner\(\) requires 'source', got None$"):
+        outer(_close_with(60))
+
+
+def test_ma_names_its_own_missing_source() -> None:
+    """The user called ``ma()``, whose input is ``source``: the error named ``sma()`` and ``close``."""
+    for name in ("sma", "ema"):
+        with pytest.raises(ValueError, match=r"^ma\(\) requires 'source', got None$"):
+            ta.ma(name, None, length=5)
+
+
+def test_aobv_run_length_longer_than_the_input_returns_all_nan() -> None:
+    """``run_length`` is a window like the others: one longer than the input leaves no column with values."""
+    df = get_sample_data().iloc[:100]
+    result = ta.aobv(df["close"], df["volume"], run_length=101)
+    assert list(result.columns) == ["OBV", "OBV_min_2", "OBV_max_2", "OBVe_4", "OBVe_12", "AOBV_LR_101", "AOBV_SR_101"]
+    assert result.index.equals(df.index)
+    assert result.isna().all().all()
+    assert ta.aobv(df["close"], df["volume"], run_length=100)["OBV"].notna().all()
+
+
 @pytest.mark.parametrize("length", [60_000, 600_000])
 def test_window_longer_than_first_probe_still_returns_all_nan(length: int) -> None:
     """The shape-learning call was capped at 50,000 rows, so sma(length=60000) on 3 rows returned None."""
@@ -528,17 +560,15 @@ def test_chain_of_windows_longer_than_the_probe_returns_all_nan(name: str, colum
     assert frame.isna().all().all()
 
 
-# The two tests below each pin a `None` branch in utils/_core.py that a mutation
-# run showed no test reached: removing the branch failed nothing, although the
-# code would then call `.reindex` on None.
+# In the two tests below the input is long enough, but what is left of it for an
+# inner stage is not: that stage's _ShortInput has to end the whole call.
 
 
 def test_inner_stage_too_short_for_its_window_returns_all_nan() -> None:
-    """``_on_valid_rows`` passes on a None from its smoothing stage.
+    """A smoothing stage in ``_on_valid_rows`` that is too short ends the whole call.
 
     On 15 rows the 14-bar raw stochastic has 2 valid bars, fewer than
-    ``smooth_k=3``, so the smoothing stage returns None and the caller gets
-    all NaN on its own index.
+    ``smooth_k=3``, so the caller gets all NaN on its own index.
     """
     index = pd.date_range("2020-01-01", periods=15)
     close = pd.Series(np.linspace(100, 130, 15) + np.sin(np.arange(15)), index=index)
@@ -550,10 +580,10 @@ def test_inner_stage_too_short_for_its_window_returns_all_nan() -> None:
 
 
 def test_leading_nan_run_leaving_too_few_rows_returns_all_nan() -> None:
-    """``skip_leading_nan`` passes on a None from the trimmed call.
+    """A call that ``skip_leading_nan`` trims below its window ends the whole call.
 
-    25 leading NaN leave 10 rows for a 30-bar window: the trimmed call returns
-    None, and the caller gets all NaN on its own index.
+    25 leading NaN leave 10 rows for a 30-bar window, so the caller gets all
+    NaN on its own index.
     """
     index = pd.date_range("2020-01-01", periods=35)
     close = pd.Series(np.r_[np.full(25, np.nan), np.arange(1.0, 11.0)], index=index)

@@ -67,7 +67,7 @@ The Negative Volume Index is a cumulative indicator that uses volume change in
 an attempt to identify where smart money is active.
 
 Sources:
-    https://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:negative_volume_inde
+    https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/negative-volume-index-nvi
     https://www.motivewave.com/studies/negative_volume_index.htm
 
 Calculation:
@@ -86,8 +86,8 @@ Calculation:
 Args:
     close (pd.Series): Series of 'close's
     volume (pd.Series): Series of 'volume's
-    length (int): The short period. Default: 1
-    initial (int): The short period. Default: 1000
+    length (int): The ROC period. Default: 1
+    initial (int): The value the index starts from. Default: 1000
     offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:

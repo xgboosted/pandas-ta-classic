@@ -72,24 +72,25 @@ def natr(
 
 natr.__doc__ = """Normalized Average True Range (NATR)
 
-Normalized Average True Range attempt to normalize the average true range.
+Normalized Average True Range attempts to normalize the average true range.
 
 Sources:
-    https://www.tradingtechnologies.com/help/x-study/technical-indicator-definitions/normalized-average-true-range-natr/
+    https://ta-lib.org/functions/natr.html
 
 Calculation:
     Default Inputs:
-        length=20
+        length=14, scalar=100, mamode='rma', drift=1
     ATR = Average True Range
-    NATR = (100 / close) * ATR(high, low, close)
+    NATR = (scalar / close) * ATR(high, low, close, length)
 
 Args:
     high (pd.Series): Series of 'high's
     low (pd.Series): Series of 'low's
     close (pd.Series): Series of 'close's
-    length (int): The short period. Default: 14
+    length (int): The period. Default: 14
     scalar (float): How much to magnify. Default: 100
     mamode (str): See ```help(ta.ma)```. Default: 'rma'
+    drift (int): The difference period of the true range. Default: 1
     talib (bool): If TA Lib is installed and talib is True, Returns the TA Lib
         version. Default: False
     offset (int): How many periods to offset the result. Default: 0

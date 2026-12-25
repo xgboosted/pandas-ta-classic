@@ -47,7 +47,25 @@ def cdl_takuri(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series:
-    """Candle Pattern: Takuri"""
+    """Candle Pattern: Takuri
+
+    A dragonfly doji with a very long lower shadow: a doji with a very
+    short upper shadow.
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with 100 (bullish) / 0.
+
+    Example:
+        >>> result = cdl_takuri(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,

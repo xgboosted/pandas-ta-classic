@@ -47,7 +47,25 @@ def cdl_highwave(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series:
-    """Candle Pattern: Highwave"""
+    """Candle Pattern: Highwave
+
+    A short real body with a very long upper and a very long lower
+    shadow.
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with 100 (white candle) / -100 (black candle) / 0.
+
+    Example:
+        >>> result = cdl_highwave(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,

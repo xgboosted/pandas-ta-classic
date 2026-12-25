@@ -447,7 +447,7 @@ Utility Tests
 parameter validation), ``test_utils_math.py`` (combinatorics, weights, linear
 regression, rolling moments), ``test_utils_signals.py`` (above/below, cross),
 ``test_utils_time.py`` (time ranges, time zones), ``test_utils_metrics.py``
-(Sharpe ratio, drawdown, CAGR, Jensen's alpha).
+(Sharpe ratio, drawdown, CAGR, Jensen's alpha), ``test_utils_njit.py`` (``fma``).
 
 **Run:** ``python -m pytest tests/utils -v``
 
@@ -476,6 +476,8 @@ only in the code a PR touches.
   marker towncrier inserts after.
 - ``test_packaging.py`` — the package ships the PEP 561 ``py.typed`` marker next
   to ``core.pyi``, so a consumer's mypy reads the stub.
+- ``test_mutate_tool.py`` — ``tools/mutate.py`` mutates code, not annotations,
+  messages or asserts, and resumes and records its runs correctly.
 
 **Run:** ``python -m pytest tests/contracts/test_no_fallbacks.py tests/meta/test_changelog.py -v``
 
@@ -493,7 +495,7 @@ a test for it.
 
 The first run builds a coverage map with one context per test (the whole suite
 once, with ``NUMBA_DISABLE_JIT=1``); later runs reuse it until a file under
-``pandas_ta_classic/`` or ``tests/`` changes. The whole package is about 8,500
+``pandas_ta_classic/`` or ``tests/`` changes. The whole package is about 9,200
 mutants and takes hours, so run it on the files a change touches. It is not
 part of CI.
 
@@ -679,8 +681,8 @@ fractions, on 300 SPY closes and on the same closes shifted up by 1e4, to
 Still regression-only, with no independent check of their values:
 ``aberration``, ``amat``, ``aobv``, ``brar``, ``cdl_inside``, ``cdl_z``,
 ``ce``, ``dsp``, ``hwc``, ``hwma``,
-``inertia``, ``jma``, ``kdj``, ``long_run``, ``lrsi``, ``mcgd``, ``mmar``,
+``inertia``, ``jma``, ``long_run``, ``lrsi``, ``mmar``,
 ``psl``, ``rainbow``, ``rsx``, ``rvgi``, ``rvi_vol``,
 ``short_run``, ``ssf``, ``td_seq``, ``thermo``, ``tos_stdevall``, ``trixh``,
-``tsignals``, ``vp``, ``vwmacd``, ``xsignals``, ``zlma``.
+``tsignals``, ``vp``, ``vwmacd``, ``xsignals``.
 Add a port to ``reference_ports.py`` to move one off this list.

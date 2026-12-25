@@ -54,11 +54,11 @@ Calculation:
 
     def weights(w):
         def _compute(x):
-            return np.dot(w * x)
+            return np.dot(w, x)
         return _compute
 
-    triangle = utils.pascals_triangle(length + 1)
-    PWMA = close.rolling(length)_.apply(weights(triangle), raw=True)
+    triangle = utils.pascals_triangle(length - 1, weighted=True)
+    PWMA = close.rolling(length).apply(weights(triangle), raw=True)
 
 Args:
     close (pd.Series): Series of 'close's

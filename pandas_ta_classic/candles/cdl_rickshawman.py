@@ -57,7 +57,25 @@ def cdl_rickshawman(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series:
-    """Candle Pattern: Rickshawman"""
+    """Candle Pattern: Rickshawman
+
+    A doji with two long shadows whose real body lies near the middle of
+    the high-low range.
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with 100 / 0. 100 marks the doji, not a direction.
+
+    Example:
+        >>> result = cdl_rickshawman(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,

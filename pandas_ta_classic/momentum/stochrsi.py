@@ -122,11 +122,11 @@ Calculation:
     Default Inputs:
         length=14, rsi_length=14, k=3, d=3
     RSI = Relative Strength Index
-    SMA = Simple Moving Average
+    SMA = Simple Moving Average (or the one mamode selects)
 
-    RSI = RSI(high, low, close, rsi_length)
-    LL  = lowest RSI for last rsi_length periods
-    HH  = highest RSI for last rsi_length periods
+    RSI = RSI(close, rsi_length)
+    LL  = lowest RSI for last length periods
+    HH  = highest RSI for last length periods
 
     STOCHRSI  = 100 * (RSI - LL) / (HH - LL)
     STOCHRSIk = SMA(STOCHRSI, k)
@@ -136,11 +136,12 @@ Args:
     close (pd.Series): Series of 'close's
     length (int): The STOCHRSI period. Default: 14
     rsi_length (int): RSI period. Default: 14
-    k (int): The Fast %K period. Default: 3
-    d (int): The Slow %K period. Default: 3
+    k (int): The %K period, the smoothing of STOCHRSI. Default: 3
+    d (int): The %D period, the smoothing of STOCHRSIk. Default: 3
     mamode (str): See ```help(ta.ma)```. Default: 'sma'
     talib (bool): If TA Lib is installed and talib is True, Returns the TA Lib
-        version (rsi_length ignored). Default: False
+        version. TA Lib does not smooth %K, so it runs only with k=1,
+        mamode='sma' and rsi_length above 1; anything else runs natively. Default: False
     offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:

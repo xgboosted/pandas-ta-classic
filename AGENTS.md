@@ -131,7 +131,7 @@ After each coding session, execute the code/module in local venv and troubleshoo
 ## Formatting and Linting
 
 - **black** — formatter: `line-length=150`, `skip-string-normalization = true` (keep quotes as-is). CI runs `black --check --diff pandas_ta_classic/`. Apply locally with `black pandas_ta_classic/`. Black owns formatting.
-- **ruff** — linter only (ruff format is disabled; black owns formatting). Gate: `ruff check .` over the whole repo, using ruff's default rule set plus `ICN` from `[tool.ruff.lint]` (`numpy` is always `np.`, never `from numpy import`). The `>=` pin floats, so new default rules are adopted, not suppressed: fix the code. Library code has no per-file ignores; an unavoidable exception gets an inline `# noqa: <rule>` with a reason. Advisory: `ruff check pandas_ta_classic --extend-select C901,E501 --exit-zero`.
+- **ruff** — linter only (ruff format is disabled; black owns formatting). Gate: `ruff check .` over the whole repo, using ruff's default rule set plus `ICN` (`numpy` is always `np.`, never `from numpy import`) and `RUF001`-`RUF003` and `PLE2502` (no confusable or bidirectional characters) from `[tool.ruff.lint]`. The `>=` pin floats, so new default rules are adopted, not suppressed: fix the code. Library code has no per-file ignores; an unavoidable exception gets an inline `# noqa: <rule>` with a reason. Advisory: `ruff check pandas_ta_classic --extend-select C901,E501 --exit-zero`.
 - **`--select` replaces the configured rule set, it does not add to it.** The gate is a bare `ruff check .`, which reads `[tool.ruff.lint]`. A command such as `ruff check --select E9,F63,F7,F82` silently skips every other rule (`F403`, `E402`, `ICN`, `UP`, `I`, ...); those four are already part of the default set.
 - **pre-commit runs the same gates as CI, with the same tools.** `pre-commit install` installs commit and push hooks: black, ruff and the `core.pyi` regeneration run on commit, `make typecheck` runs on push. Every hook is `repo: local` with `language: system`, so it runs the black and ruff that `pip install -e ".[lint]"` installed; there is no hook `rev` to keep in step with `pyproject.toml`. The `ruff-check` hook reads `[tool.ruff.lint]` with no `--select` and no package-only `files:` filter. Black stays package-only in pre-commit, matching CI's `black --check pandas_ta_classic/`.
 - **Generated `core.pyi`** goes through **gen → `ruff check --fix` → black**, so the stub matches lint-fixed source. That pipeline lives in three places that must stay identical: the CI `code-quality` job (followed by `git diff --exit-code`), the `gen-core-stub` hook in `.pre-commit-config.yaml`, and any manual regeneration. Changing `tools/gen_core_stub.py` or the pipeline means updating all three.
@@ -220,11 +220,13 @@ Not greppable, so check in review: **dead code** your change orphaned, and the *
 | `testing-core` | Runs non-oracle tests on all 5 Python versions (`pytest tests/` excluding `test_oracle_registry.py` and `test_oracle_tulipy.py`) |
 | `testing-numba` | Runs the same tests with numba installed on the second-newest Python, so the `@njit` path is tested; includes `test_numba_parity.py` (JIT vs `NUMBA_DISABLE_JIT=1`) and `test_oracle_registry.py` (the JIT path against TA-Lib) |
 | `testing-oracle` | Runs `test_oracle_registry.py` + `test_oracle_tulipy.py` on all 5 Python versions |
-| `documentation` | Builds Sphinx docs with `-W` (any warning fails) + advisory linkcheck, deploys to GitHub Pages (on push only, so it does not gate PRs) |
+| `documentation` | Builds Sphinx docs with `-W` (any warning fails) + advisory linkcheck, deploys to GitHub Pages 15 s after the upload, because GitHub's API can list the artifact late (on push only, so it does not gate PRs) |
 | `pypi-publish` | Builds wheel, twine check, publishes to PyPI (on release published only) |
 
 Triggers: `push` to main, `pull_request` to main, `release` published, `workflow_dispatch`.
-Additional workflows: `mirror.yml` syncs repository to Codeberg on every push except Dependabot's (those run without its token) + nightly; `changelog.yml` runs `towncrier check` on each push to a non-draft PR, when one is marked ready for review, and on label changes — never on `opened`, before the fragment can exist — and fails one that adds no fragment to `changelog.d/`, unless it carries the `skip-changelog` label.
+Additional workflows: `mirror.yml` syncs repository to Codeberg on every push except Dependabot's (those run without its token) + nightly, when it also deletes the branches and tags that are gone from GitHub; its runs go one at a time, and a failed push is tried 3 times; `changelog.yml` runs `towncrier check` on each push to a non-draft PR, when one is marked ready for review, and on label changes — never on `opened`, before the fragment can exist — and fails one that adds no fragment to `changelog.d/`, unless it carries the `skip-changelog` label.
+
+**Workflow permissions:** the repository's default `GITHUB_TOKEN` is read-only. A workflow or job that writes to GitHub declares what it needs under `permissions:`, as `ci.yml` (`pages: write`, for the docs deploy) and its `pypi-publish` job do. The setting "Allow GitHub Actions to create and approve pull requests" stays on: `pypi-publish` opens the `requires-python` PR with it.
 
 **Note:** when several PRs land on `main` in quick succession, GitHub cancels a `documentation` job that is still waiting in the `pages` concurrency group, because a newer push queued its own. That is expected, not a failure: the run of the last push deploys the docs.
 
@@ -267,7 +269,7 @@ Each indicator lives in its own module under `pandas_ta_classic/<category>/<indi
 
 ### TA-Lib / Numba Integration
 
-- Indicators with TA-Lib counterparts: set `_talib_module = True` and use `Imports["talib"]` or `verify_series()` helper
+- Indicators with TA-Lib counterparts: declare `talib: Annotated[bool, Flag()] = False` and call TA-Lib only under `if Imports["talib"] and talib` plus the conditions of Correctness Rule 6; import `talib` inside that branch
 - Numba acceleration: use `@njit` decorator from `pandas_ta_classic.utils._njit` on hot-loop functions
 - Oracle tests compare native output against TA-Lib when available
 
@@ -326,7 +328,7 @@ python -c "import pandas_ta_classic; print(pandas_ta_classic.version)"
 # Formatting check
 black --check --diff pandas_ta_classic/
 
-# Linting (blocking gate: ruff default rules + ICN)
+# Linting (blocking gate: ruff default rules + extend-select in pyproject.toml)
 ruff check .
 
 # Type checking (blocking gate)

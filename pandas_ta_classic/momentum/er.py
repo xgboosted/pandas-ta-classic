@@ -53,17 +53,17 @@ Sources:
 
 Calculation:
     Default Inputs:
-        length=10
+        length=10, drift=1
     ABS = Absolute Value
-    EMA = Exponential Moving Average
 
     abs_diff = ABS(close.diff(length))
-    volatility = ABS(close.diff(1))
+    volatility = ABS(close.diff(drift))
     ER = abs_diff / SUM(volatility, length)
 
 Args:
     close (pd.Series): Series of 'close's
     length (int): It's period. Default: 10
+    drift (int): The difference period of the volatility. Default: 1
     offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:

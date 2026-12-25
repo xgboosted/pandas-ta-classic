@@ -81,7 +81,7 @@ def adosc(
 adosc.__doc__ = """Accumulation/Distribution Oscillator or Chaikin Oscillator
 
 Accumulation/Distribution Oscillator indicator utilizes
-Accumulation/Distribution and treats it similarily to MACD
+Accumulation/Distribution and treats it similarly to MACD
 or APO.
 
 Sources:
@@ -89,9 +89,9 @@ Sources:
 
 Calculation:
     Default Inputs:
-        fast=12, slow=26
+        fast=3, slow=10
     AD = Accum/Dist
-    ad = AD(high, low, close, open)
+    ad = AD(high, low, close, volume, open)
     fast_ad = EMA(ad, fast)
     slow_ad = EMA(ad, slow)
     ADOSC = fast_ad - slow_ad
@@ -100,7 +100,8 @@ Args:
     high (pd.Series): Series of 'high's
     low (pd.Series): Series of 'low's
     close (pd.Series): Series of 'close's
-    open_ (pd.Series): Series of 'open's
+    open_ (pd.Series, optional): Series of 'open's. When given, close - open
+        replaces the close location value. Default: None
     volume (pd.Series): Series of 'volume's
     fast (int): The short period. At most slow. Default: 3
     slow (int): The long period. Default: 10

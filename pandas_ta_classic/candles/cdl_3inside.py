@@ -56,7 +56,27 @@ def cdl_3inside(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series:
-    """Candle Pattern: Three Inside Up/Down"""
+    """Candle Pattern: Three Inside Up/Down
+
+    A long candle, a short candle whose real body lies inside the first
+    one's, then a candle of the opposite color to the first that closes
+    beyond the first candle's open: above it after a black first candle
+    (bullish), below it after a white one (bearish).
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with 100 (bullish) / -100 (bearish) / 0.
+
+    Example:
+        >>> result = cdl_3inside(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,

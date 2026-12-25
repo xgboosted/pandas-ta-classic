@@ -36,7 +36,24 @@ def cdl_matchinglow(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series:
-    """Candle Pattern: Matchinglow"""
+    """Candle Pattern: Matchinglow
+
+    Two black candles with equal closes.
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with 100 (bullish) / 0.
+
+    Example:
+        >>> result = cdl_matchinglow(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,

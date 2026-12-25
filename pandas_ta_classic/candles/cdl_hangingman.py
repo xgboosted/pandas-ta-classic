@@ -56,7 +56,25 @@ def cdl_hangingman(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series:
-    """Candle Pattern: Hangingman"""
+    """Candle Pattern: Hangingman
+
+    A small real body with a long lower shadow and a very short upper
+    shadow, whose body lies above or near the previous high.
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with -100 (bearish) / 0.
+
+    Example:
+        >>> result = cdl_hangingman(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,

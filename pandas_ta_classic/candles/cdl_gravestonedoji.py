@@ -46,7 +46,25 @@ def cdl_gravestonedoji(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series:
-    """Candle Pattern: Gravestonedoji"""
+    """Candle Pattern: Gravestonedoji
+
+    A doji with a very short lower shadow and an upper shadow that is
+    not very short.
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with 100 / 0. 100 marks the doji, not a direction.
+
+    Example:
+        >>> result = cdl_gravestonedoji(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,

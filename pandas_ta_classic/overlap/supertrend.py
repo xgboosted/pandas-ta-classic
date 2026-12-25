@@ -131,13 +131,12 @@ direction, setting stop loss, identify support and resistance, and/or
 generate buy & sell signals.
 
 Sources:
-    http://www.freebsensetips.com/blog/detail/7/What-is-supertrend-indicator-its-calculation
+    https://ta-lib.org/functions/supertrend.html
 
 Calculation:
     Default Inputs:
         length=7, multiplier=3.0
-    Default Direction:
-	Set to +1 or bullish trend at start
+    DIRECTION starts at +1, a bullish trend.
 
     MID = multiplier * ATR
     LOWERBAND = HL2 - MID
@@ -153,10 +152,14 @@ Calculation:
     else:
         FINAL_LOWERBAND[i] = FINAL_LOWERBAND[i-1]
 
-    if close[i] <= FINAL_UPPERBAND[i]:
-        SUPERTREND[i] = FINAL_UPPERBAND[i]
+    if close[i] > FINAL_UPPERBAND[i-1]:
+        DIRECTION[i] = 1
+    elif close[i] < FINAL_LOWERBAND[i-1]:
+        DIRECTION[i] = -1
     else:
-        SUPERTREND[i] = FINAL_LOWERBAND[i]
+        DIRECTION[i] = DIRECTION[i-1]
+
+    SUPERTREND[i] = FINAL_LOWERBAND[i] if DIRECTION[i] == 1 else FINAL_UPPERBAND[i]
 
 Args:
     high (pd.Series): Series of 'high's

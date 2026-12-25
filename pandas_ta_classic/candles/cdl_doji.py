@@ -111,6 +111,7 @@ Args:
     factor (float): Doji value, as a percent of the high-low range. Default: 10
     scalar (float): How much to magnify. Default: 100
     asint (bool): Keep results numerical instead of boolean. Default: True
+    offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:
     naive (bool, optional): If True, the first ``length`` finite bars,

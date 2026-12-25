@@ -47,7 +47,24 @@ def cdl_longline(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series:
-    """Candle Pattern: Longline"""
+    """Candle Pattern: Longline
+
+    A long real body with a short upper and a short lower shadow.
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with 100 (white candle) / -100 (black candle) / 0.
+
+    Example:
+        >>> result = cdl_longline(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,

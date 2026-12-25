@@ -49,9 +49,9 @@ mid-point of a period's price range and is often used in technical analysis
 as a reference point for price action.
 
 Sources:
-    https://www.tradingview.com/support/solutions/43000502274-hl2/
+    https://ta-lib.org/functions/medprice.html
     https://www.investopedia.com/terms/m/median.asp
-    https://school.stockcharts.com/doku.php?id=chart_analysis:typical_price
+    https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/median-price
 
 Calculation:
     Default Inputs:

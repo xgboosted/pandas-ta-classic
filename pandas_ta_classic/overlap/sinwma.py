@@ -38,7 +38,7 @@ def sinwma(
     return sinwma
 
 
-sinwma.__doc__ = """Sine Weighted Moving Average (SWMA)
+sinwma.__doc__ = """Sine Weighted Moving Average (SINWMA)
 
 A weighted average using sine cycles. The middle term(s) of the average have the
 highest weight(s).
@@ -49,11 +49,11 @@ Source:
 
 Calculation:
     Default Inputs:
-        length=10
+        length=14
 
     def weights(w):
         def _compute(x):
-            return np.dot(w * x)
+            return np.dot(w, x)
         return _compute
 
     sines = Series([sin((i + 1) * pi / (length + 1)) for i in range(0, length)])

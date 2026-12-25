@@ -97,7 +97,7 @@ vice versa for long positions.
 
 Sources:
     https://www.sierrachart.com/index.php?page=doc/StudiesReference.php&ID=447&Name=Gann_HiLo_Activator
-    https://www.tradingtechnologies.com/help/x-study/technical-indicator-definitions/simple-moving-average-sma/
+    https://ta-lib.org/functions/sma.html
     https://www.tradingview.com/script/XNQSLIYb-Gann-High-Low/
 
 Calculation:

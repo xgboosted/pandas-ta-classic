@@ -59,7 +59,26 @@ def cdl_2crows(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series:
-    """Candle Pattern: Two Crows"""
+    """Candle Pattern: Two Crows
+
+    A long white candle, a black candle whose real body gaps up, then a
+    black candle that opens within the second real body and closes
+    within the first.
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with -100 (bearish) / 0.
+
+    Example:
+        >>> result = cdl_2crows(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,

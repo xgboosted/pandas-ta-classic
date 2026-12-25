@@ -72,18 +72,19 @@ def vwap(
 
 vwap.__doc__ = """Volume Weighted Average Price (VWAP)
 
-The Volume Weighted Average Price that measures the average typical price
+The Volume Weighted Average Price measures the average typical price
 by volume.  It is typically used with intraday charts to identify general
 direction.
 
 Sources:
     https://www.tradingview.com/wiki/Volume_Weighted_Average_Price_(VWAP)
-    https://www.tradingtechnologies.com/help/x-study/technical-indicator-definitions/volume-weighted-average-price-vwap/
-    https://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:vwap_intraday
+    https://ta-lib.org/functions/vwap.html
+    https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/volume-weighted-average-price-vwap
 
 Calculation:
     tp = typical_price = hlc3(high, low, close)
     tpv = tp * volume
+    # each sum restarts with every anchor period
     VWAP = tpv.cumsum() / volume.cumsum()
 
 Args:

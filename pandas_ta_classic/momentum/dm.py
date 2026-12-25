@@ -71,9 +71,9 @@ def dm(
 
 dm.__doc__ = """Directional Movement (DM)
 
-The Directional Movement was developed by J. Welles Wilder in 1978 attempts to
+The Directional Movement was developed by J. Welles Wilder in 1978 and attempts to
 determine which direction the price of an asset is moving. It compares prior
-highs and lows to yield to two series +DM and -DM.
+highs and lows to yield two series +DM and -DM.
 
 Sources:
     https://www.tradingview.com/pine-script-reference/#fun_dmi
@@ -82,7 +82,8 @@ Sources:
 Calculation:
     Default Inputs:
         length=14, mamode="rma", drift=1
-            up = high - high.shift(drift)
+
+        up = high - high.shift(drift)
         dn = low.shift(drift) - low
 
         pos_ = ((up > dn) & (up > 0)) * up
@@ -103,6 +104,7 @@ Calculation:
 Args:
     high (pd.Series): Series of 'high's
     low (pd.Series): Series of 'low's
+    length (int): The period. Default: 14
     mamode (str): See ```help(ta.ma)```.  Default: 'rma'
     talib (bool): If TA Lib is installed and talib is True, Returns the TA Lib
         version. Default: False

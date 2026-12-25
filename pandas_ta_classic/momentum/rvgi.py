@@ -76,9 +76,9 @@ def rvgi(
 
 rvgi.__doc__ = """Relative Vigor Index (RVGI)
 
-The Relative Vigor Index attempts to measure the strength of a trend relative to
-its closing price to its trading range.  It is based on the belief that it tends
-to close higher than they open in uptrends or close lower than they open in
+The Relative Vigor Index attempts to measure the strength of a trend by comparing
+the closing price with the trading range.  It is based on the belief that prices
+tend to close higher than they open in uptrends or close lower than they open in
 downtrends.
 
 Sources:
@@ -91,6 +91,8 @@ Calculation:
     numerator = SUM(SWMA(close - open, swma_length), length)
     denominator = SUM(SWMA(high - low, swma_length), length)
     RVGI = numerator / denominator
+    Signal = SWMA(RVGI, swma_length)
+    Histogram = RVGI - Signal
 
 Args:
     open_ (pd.Series): Series of 'open's
@@ -106,5 +108,5 @@ Kwargs:
     fill_method (value, optional): Type of fill method
 
 Returns:
-    pd.Series: New feature generated.
+    pd.DataFrame: histogram, rvgi, signal columns.
 """

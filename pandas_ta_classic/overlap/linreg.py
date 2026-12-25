@@ -197,7 +197,6 @@ Calculation:
 
     lr(series):
         y_sum = series.sum()
-        y2_sum = (series* series).sum()
         xy_sum = (x * series).sum()
 
         m = (length * xy_sum - x_sum * y_sum) / divisor
@@ -218,11 +217,12 @@ Kwargs:
         Default: False.
     degrees (bool, optional): If True, returns the angle in degrees;
         if False, in radians. Default: True (matches TA-Lib convention).
-    intercept (bool, optional): If True, returns the angle of the slope in
-        radians. Default: False.
-    r (bool, optional): If True, returns it's correlation 'r'. Default: False.
+    intercept (bool, optional): If True, returns the intercept 'b', the
+        value of the line at the oldest bar of the window. Default: False.
+    r (bool, optional): If True, returns its correlation 'r'. Default: False.
     slope (bool, optional): If True, returns the slope. Default: False.
-    tsf (bool, optional): If True, returns the Time Series Forecast value.
+    tsf (bool, optional): If True, returns the Time Series Forecast value,
+        the line one bar past the window.
         Default: False.
     fillna (value, optional): pd.DataFrame.fillna(value)
     fill_method (value, optional): Type of fill method

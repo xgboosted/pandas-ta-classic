@@ -47,7 +47,25 @@ def cdl_marubozu(
     offset: int | None = None,
     **kwargs: Any,
 ) -> Series:
-    """Candle Pattern: Marubozu"""
+    """Candle Pattern: Marubozu
+
+    A long real body with a very short upper and a very short lower
+    shadow.
+
+    Args:
+        open_: Series of 'open' prices.
+        high: Series of 'high' prices.
+        low: Series of 'low' prices.
+        close: Series of 'close' prices.
+        scalar: Multiplier for output values. Default: 100.
+        offset: Number of periods to shift the result.
+
+    Returns:
+        A Series with 100 (white candle) / -100 (black candle) / 0.
+
+    Example:
+        >>> result = cdl_marubozu(df.open, df.high, df.low, df.close)
+    """
     return run_pattern(
         open_,
         high,

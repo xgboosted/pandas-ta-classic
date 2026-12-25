@@ -43,7 +43,6 @@ def log_return(
 log_return.__doc__ = """Log Return
 
 Calculates the logarithmic return of a Series.
-See also: help(df.ta.log_return) for additional **kwargs a valid 'df'.
 
 Sources:
     https://stackoverflow.com/questions/31287552/logarithmic-returns-in-pandas-dataframe
@@ -51,13 +50,14 @@ Sources:
 Calculation:
     Default Inputs:
         length=1, cumulative=False
-    LOGRET = log( close.diff(periods=length) )
-    CUMLOGRET = LOGRET.cumsum() if cumulative
+    LOGRET = log(close / close.shift(length))
+    CUMLOGRET = log(close / close[0]) if cumulative
 
 Args:
     close (pd.Series): Series of 'close's
     length (int): It's period. Default: 1
-    cumulative (bool): If True, returns the cumulative returns. Default: False
+    cumulative (bool): If True, returns the return since the first bar;
+        length then only names the column. Default: False
     offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:

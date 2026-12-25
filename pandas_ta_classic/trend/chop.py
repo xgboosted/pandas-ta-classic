@@ -76,11 +76,11 @@ Sources:
 
 Calculation:
     Default Inputs:
-        length=14, scalar=100
+        length=14, atr_length=1, ln=False, scalar=100
     HH = high.rolling(length).max()
     LL = low.rolling(length).min()
 
-    ATR_SUM = SUM(ATR, length)
+    ATR_SUM = SUM(ATR(atr_length), length)
     CHOP = scalar * (LOG10(ATR_SUM) - LOG10(HH - LL))
     CHOP /= LOG10(length)
 

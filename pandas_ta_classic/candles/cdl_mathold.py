@@ -86,9 +86,9 @@ def cdl_mathold(
     """Candle Pattern: Mat Hold
 
     A 5-candle bullish continuation pattern. Begins with a long white
-    candle, followed by a gap-up and three small declining candles that
-    stay within the first candle's body (penetrating no more than
-    ``penetration`` percent), then a white candle that closes above the
+    candle, followed by a small black candle that gaps up and two more small
+    candles that fall back into the first candle's body (by less than
+    ``penetration`` of it), then a white candle that closes above the
     highest high of the reaction days.
 
     Args:
@@ -97,7 +97,7 @@ def cdl_mathold(
         low: Series of 'low' prices.
         close: Series of 'close' prices.
         penetration: Maximum penetration of the first body by reaction
-            days. Default: 0.5.
+            days, as a fraction of it. Default: 0.5.
         scalar: Multiplier for output values. Default: 100.
         offset: Number of periods to shift the result.
 

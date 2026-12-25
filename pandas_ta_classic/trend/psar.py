@@ -136,8 +136,8 @@ def psar(
 
 psar.__doc__ = """Parabolic Stop and Reverse (psar)
 
-Parabolic Stop and Reverse (PSAR) was developed by J. Welles Wilder, that is used
-to determine trend direction and it's potential reversals in price. PSAR uses a
+Parabolic Stop and Reverse (PSAR) was developed by J. Welles Wilder and is used
+to determine trend direction and its potential reversals in price. PSAR uses a
 trailing stop and reverse method called "SAR," or stop and reverse, to identify
 possible entries and exits. It is also known as SAR.
 
@@ -161,7 +161,9 @@ Calculation:
 Args:
     high (pd.Series): Series of 'high's
     low (pd.Series): Series of 'low's
-    close (pd.Series, optional): Series of 'close's. Optional
+    close (pd.Series, optional): Series of 'close's. When given,
+        its first value seeds the stop, and a stop below the close goes to the
+        long column, any other to the short one.
     af0 (float): Initial Acceleration Factor. Default: 0.02
     af (float): Acceleration Factor. Default: 0.02
     max_af (float): Maximum Acceleration Factor. Default: 0.2
