@@ -305,6 +305,7 @@ _CONVENTION_CASES = [
     "marketfi",
     "massi",
     "pdist",
+    "po",
     "qstick",
     "rvgi",
     "rvi",

@@ -87,7 +87,7 @@ def compute_all(df: pd.DataFrame) -> dict[str, object]:
         "kst": ta.kst(c),
         "lrsi": ta.lrsi(c),
         "pgo_14": ta.pgo(h, low, c, length=14),
-        "po": ta.po(c),
+        "po": ta.po(h, low, c),
         "ppo": ta.ppo(c),
         "psl": ta.psl(c, o),
         "pvo": ta.pvo(v),
