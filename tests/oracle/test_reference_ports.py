@@ -194,6 +194,18 @@ def test_vidya_drift(spy, drift):
     assert np.isfinite(got).sum() == len(got) - (14 + drift - 2)
 
 
+@pytest.mark.parametrize("params", [(12, 26, 9), (5, 20, 4)])
+def test_vwmacd(spy, params):
+    # The signal line was a VWMA of the line, which weighted the volume twice.
+    fast, slow, signal = params
+    got = ta.vwmacd(spy.close, spy.volume, fast=fast, slow=slow, signal=signal)
+    expected = ref.vwmacd(spy.close.to_numpy(float), spy.volume.to_numpy(float), fast, slow, signal)
+    for column, values in zip(("VWMACD", "VWMACDh", "VWMACDs"), expected, strict=True):
+        line = got[f"{column}_{fast}_{slow}_{signal}"].to_numpy(float)
+        np.testing.assert_array_equal(np.isnan(line), np.isnan(values))
+        _close(line, values, 1e-7)
+
+
 def test_vfi(spy):
     # The snapshot this replaces was 0.0 on every bar: the cutoff was coef * close.
     got = ta.vfi(spy.high, spy.low, spy.close, spy.volume).to_numpy(float)

@@ -269,6 +269,18 @@ def decay(c, n=5):
     return out
 
 
+def vwmacd(c, v, fast=12, slow=26, signal=9):
+    """Volume Weighted MACD (Dormeier; everget's Pine): the spread of two volume weighted averages, its signal line an
+    EMA (the line already carries the volume), and the histogram."""
+
+    def vw(n):
+        return np.array([np.nan if i < n - 1 else np.dot(c[i - n + 1 : i + 1], v[i - n + 1 : i + 1]) / sum(v[i - n + 1 : i + 1]) for i in range(len(c))])
+
+    line = vw(fast) - vw(slow)
+    sig = ema(line, signal)
+    return line, line - sig, sig
+
+
 def pvr(c, v):
     """Price Volume Rank (Macek, S&C June 1994; fmlabs PVrank): 1 close and volume up, 2 close up and volume down,
     3 close and volume down, 4 close down and volume up. An unchanged close or volume counts as up."""
