@@ -3,6 +3,7 @@ from typing import Annotated, Any
 
 from pandas import DataFrame, Series
 
+from pandas_ta_classic.overlap.ema import ema
 from pandas_ta_classic.overlap.vwma import vwma
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
 from pandas_ta_classic.utils._core import Bound, _windows_in_order, nan_on_short_input
@@ -37,7 +38,7 @@ def vwmacd(
     vwmacd = fast_vwma - slow_vwma
 
     # Signal line
-    signal_line = vwma(vwmacd, volume, length=signal)
+    signal_line = ema(vwmacd, length=signal)
 
     # Histogram
     histogram = vwmacd - signal_line
@@ -72,9 +73,11 @@ vwmacd.__doc__ = """Volume Weighted MACD (VWMACD)
 
 Volume Weighted MACD is a variation of the traditional MACD that incorporates
 volume into the calculation. It uses Volume Weighted Moving Averages (VWMA)
-instead of EMAs to give more weight to periods with higher volume.
+instead of EMAs to give more weight to periods with higher volume. The signal
+line is an EMA of the VWMACD line, as in the MACD.
 
 Sources:
+    Buff Dormeier, Investing with Volume Analysis
     https://www.tradingview.com/script/PHRFdHIH-VW-MACD/
     Technical Analysis Using Multiple Timeframes by Brian Shannon
 
@@ -86,7 +89,7 @@ Calculation:
     SlowVWMA = VWMA(close, volume, slow)
 
     VWMACD = FastVWMA - SlowVWMA
-    Signal = VWMA(VWMACD, volume, signal)
+    Signal = EMA(VWMACD, signal)
     Histogram = VWMACD - Signal
 
 Args:

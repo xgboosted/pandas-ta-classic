@@ -668,10 +668,10 @@ compares the package with them over the full SPY series, after the warm-up.
 They cover ``kst``, ``smi``, ``stc``, ``qqe``, ``squeeze_pro``,
 ``ttm_trend``, ``cksp``, ``vidya``, ``ichimoku``, ``squeeze``, ``supertrend``
 (direction), ``hilo``, ``pmax``, ``decay``, ``pvr``, daily ``cpr``, ``vwap``,
-``maxindex``, ``minindex``, ``minmaxindex``, ``vfi`` and ``ebsw``.  Ten of
+``maxindex``, ``minindex``, ``minmaxindex``, ``vfi``, ``ebsw`` and ``vwmacd``.  Eleven of
 these were wrong against their sources when first ported (``kst``, ``stc``,
 ``cksp``, ``ttm_trend``, ``vfi``, ``ebsw``, ``hilo``, ``pmax``, ``decay``,
-``pvr``).
+``pvr``, ``vwmacd``).
 
 ``cti`` is checked against its definition in exact arithmetic instead: the
 Pearson correlation of each window with its bar numbers, computed in
@@ -685,5 +685,5 @@ Still regression-only, with no independent check of their values:
 ``inertia``, ``jma``, ``long_run``, ``lrsi``, ``mmar``,
 ``psl``, ``rainbow``, ``rsx``, ``rvgi``, ``rvi_vol``,
 ``short_run``, ``ssf``, ``td_seq``, ``thermo``, ``tos_stdevall``, ``trixh``,
-``tsignals``, ``vp``, ``vwmacd``, ``xsignals``.
+``tsignals``, ``vp``, ``xsignals``.
 Add a port to ``reference_ports.py`` to move one off this list.
