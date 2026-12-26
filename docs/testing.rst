@@ -668,10 +668,10 @@ compares the package with them over the full SPY series, after the warm-up.
 They cover ``kst``, ``smi``, ``stc``, ``qqe``, ``squeeze_pro``,
 ``ttm_trend``, ``cksp``, ``vidya``, ``ichimoku``, ``squeeze``, ``supertrend``
 (direction), ``hilo``, ``pmax``, ``decay``, ``pvr``, daily ``cpr``, ``vwap``,
-``maxindex``, ``minindex``, ``minmaxindex``, ``vfi`` and ``ebsw``.  Ten of
+``maxindex``, ``minindex``, ``minmaxindex``, ``vfi``, ``ebsw`` and ``po``.  Eleven of
 these were wrong against their sources when first ported (``kst``, ``stc``,
 ``cksp``, ``ttm_trend``, ``vfi``, ``ebsw``, ``hilo``, ``pmax``, ``decay``,
-``pvr``).
+``pvr``, ``po``).
 
 ``cti`` is checked against its definition in exact arithmetic instead: the
 Pearson correlation of each window with its bar numbers, computed in

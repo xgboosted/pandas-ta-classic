@@ -461,7 +461,7 @@ Momentum and oscillator indicators for measuring the speed of price changes:
 * *MACD Fixed*: **macdfix** (MACD with fixed 12/26 periods; only signal period is configurable; ``talib=True`` uses TA-Lib's ``MACDFIX``)
 * *Momentum*: **mom**
 * *Pretty Good Oscillator*: **pgo**
-* *Projection Oscillator*: **po**
+* *Projection Oscillator*: **po** (Widner's: where the close sits between the projection bands, 0 to 100)
 * *Percentage Price Oscillator*: **ppo**
 * *Psychological Line*: **psl**
 * *Premier Stochastic Oscillator*: **pso** (as TA-Lib ``PSO``)

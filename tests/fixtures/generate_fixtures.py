@@ -183,10 +183,13 @@ def _indicators(df: pd.DataFrame) -> list[tuple[str, object]]:
     _c_shift10 = np.concatenate([np.full(10, np.nan), cv[:-10]])
     _er_ref = np.abs(cv - _c_shift10) / talib.SUM(_c_abs_diff1, 10)
 
-    # oracle: TA-Lib LINEARREG
-    # PO_14: 100 * (close - LINEARREG(close, 14)) / LINEARREG(close, 14)
-    _linreg14 = talib.LINEARREG(cv, 14)
-    _po_ref = 100.0 * (cv - _linreg14) / _linreg14
+    # oracle: TA-Lib LINEARREG_SLOPE + pure numpy
+    # PO_14: the close's place between the highest high and the lowest low, each bar moved
+    # along the 14-bar slope of its series to the current bar
+    _slope_h14, _slope_l14 = talib.LINEARREG_SLOPE(hv, 14), talib.LINEARREG_SLOPE(lv, 14)
+    _pb_upper = np.max([pd.Series(hv).shift(i).to_numpy() + i * _slope_h14 for i in range(14)], axis=0)
+    _pb_lower = np.min([pd.Series(lv).shift(i).to_numpy() + i * _slope_l14 for i in range(14)], axis=0)
+    _po_ref = 100.0 * (cv - _pb_lower) / (_pb_upper - _pb_lower)
 
     # oracle: TA-Lib EMA
     # PVO: (EMA(v,12) - EMA(v,26)) / EMA(v,26) * 100; signal = EMA(line,9)
@@ -513,7 +516,7 @@ def _indicators(df: pd.DataFrame) -> list[tuple[str, object]]:
         ("bias_10", _s(_bias10_ref, "BIAS_SMA_10"), ta.bias(c, length=10)),
         ("cfo_10", _s(_cfo10_ref, "CFO_10"), ta.cfo(c, length=10)),
         ("er", _s(_er_ref, "ER_10"), ta.er(c)),
-        ("po", _s(_po_ref, "PO_14"), ta.po(c)),
+        ("po", _s(_po_ref, "PO_14"), ta.po(h, low, c)),
         (
             "pvo",
             _df(
