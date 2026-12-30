@@ -390,8 +390,8 @@ def _indicators(df: pd.DataFrame) -> list[tuple[str, object]]:
     _eri_bull_ref = hv - _eri_ema13
     _eri_bear_ref = lv - _eri_ema13
 
-    # PGO_14: (close - SMA(close,14)) / EMA(ATR(14), 14)
-    _pgo14_ref = (cv - talib.SMA(cv, 14)) / talib.EMA(talib.ATR(hv, lv, cv, 14), 14)
+    # PGO_14: (close - SMA(close,14)) / EMA(TR, 14)
+    _pgo14_ref = (cv - talib.SMA(cv, 14)) / talib.EMA(talib.TRANGE(hv, lv, cv), 14)
 
     # TSI_13_25_13: 100 * EMA(EMA(diff1,25),13) / EMA(EMA(|diff1|,25),13)
     _tsi_diff1 = np.concatenate([[np.nan], np.diff(cv)])

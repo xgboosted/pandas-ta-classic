@@ -7,7 +7,7 @@ from pandas_ta_classic.overlap.ema import ema
 from pandas_ta_classic.overlap.sma import sma
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
 from pandas_ta_classic.utils._core import Bound, nan_on_short_input
-from pandas_ta_classic.volatility.atr import atr
+from pandas_ta_classic.volatility.true_range import true_range
 
 
 @nan_on_short_input
@@ -30,16 +30,16 @@ def pgo(
         return None
 
     # Calculate Result
-    _atr = atr(high, low, close, length)
-    if _atr is None:
+    tr = true_range(high, low, close)
+    if tr is None:
         return None
     pgo = close - sma(close, length)
     # A window with no true range divides 0/0: the close never moved, so it sits
     # on its own average. It reads 0.0, the convention TA-Lib applies for a
     # degenerate window; see tests/contracts/test_degenerate_input.py.
-    smoothed_atr = ema(_atr, length)
-    pgo /= smoothed_atr
-    pgo = pgo.mask(smoothed_atr == 0, 0.0)
+    average_range = ema(tr, length)
+    pgo /= average_range
+    pgo = pgo.mask(average_range == 0, 0.0)
 
     # Offset
     pgo = apply_offset(pgo, offset)
@@ -65,11 +65,11 @@ Sources:
 Calculation:
     Default Inputs:
         length=14
-    ATR = Average True Range
+    TR = True Range
     SMA = Simple Moving Average
     EMA = Exponential Moving Average
 
-    PGO = (close - SMA(close, length)) / EMA(ATR(high, low, close, length), length)
+    PGO = (close - SMA(close, length)) / EMA(TR(high, low, close), length)
 
 Args:
     high (pd.Series): Series of 'high's
