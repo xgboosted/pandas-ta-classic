@@ -252,14 +252,11 @@ def mama(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: MESA Adaptive Moving Average (MAMA)"""
     # Validate Arguments
     close = verify_series(close)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     # TA-Lib takes limits from 0.01 to 0.99; outside them the call computes natively.

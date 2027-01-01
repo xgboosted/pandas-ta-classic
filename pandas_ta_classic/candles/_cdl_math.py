@@ -198,7 +198,7 @@ def run_pattern(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Validate OHLC, build CandleArrays, run *detect_fn*, finalize result.
 
     Args:
@@ -218,15 +218,12 @@ def run_pattern(
         fill_method (value, optional): Type of fill method
 
     Returns:
-        A pandas Series with the pattern result, or None if validation fails.
+        A pandas Series with the pattern result.
     """
     open_ = verify_series(open_)
     high = verify_series(high)
     low = verify_series(low)
     close = verify_series(close)
-
-    if open_ is None or high is None or low is None or close is None:
-        return None
 
     offset = get_offset(offset)
     scalar = _number(scalar, 100, "scalar")

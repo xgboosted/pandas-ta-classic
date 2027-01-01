@@ -16,15 +16,12 @@ def vwma(
     length: Annotated[int, Bound(gt=0)] = 10,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Volume Weighted Moving Average (VWMA)"""
     # Validate Arguments
     close = verify_series(close, length)
     volume = verify_series(volume, length)
     offset = get_offset(offset)
-
-    if close is None or volume is None:
-        return None
 
     # Calculate Result
     pv = close * volume

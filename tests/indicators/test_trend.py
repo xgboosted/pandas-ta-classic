@@ -105,9 +105,9 @@ class TestTrend:
                 np.testing.assert_array_equal(result.to_numpy(), expected)
 
     def test_long_run(self):
-        with pytest.raises(ValueError, match="long_run\\(\\) requires 'fast' and 'slow' Series"):
+        with pytest.raises(ValueError, match=r"^long_run\(\) requires 'fast', got None$"):
             pandas_ta.long_run(None, self.open)
-        with pytest.raises(ValueError, match="long_run\\(\\) requires 'fast' and 'slow' Series"):
+        with pytest.raises(ValueError, match=r"^long_run\(\) requires 'slow', got None$"):
             pandas_ta.long_run(self.close, None)
 
     def test_psar_rejects_talib(self):
@@ -138,9 +138,9 @@ class TestTrend:
         )
 
     def test_short_run(self):
-        with pytest.raises(ValueError, match="short_run\\(\\) requires 'fast' and 'slow' Series"):
+        with pytest.raises(ValueError, match=r"^short_run\(\) requires 'fast', got None$"):
             pandas_ta.short_run(None, self.open)
-        with pytest.raises(ValueError, match="short_run\\(\\) requires 'fast' and 'slow' Series"):
+        with pytest.raises(ValueError, match=r"^short_run\(\) requires 'slow', got None$"):
             pandas_ta.short_run(self.close, None)
 
     def test_ttm_trend_missing_close_is_nan(self):
@@ -155,11 +155,11 @@ class TestTrend:
         assert np.isnan(result.iloc[12])
 
     def test_tsignals(self):
-        with pytest.raises(ValueError, match="tsignals\\(\\) requires a 'trend' Series"):
+        with pytest.raises(ValueError, match=r"^tsignals\(\) requires 'trend', got None$"):
             pandas_ta.tsignals(None)
 
     def test_xsignals(self):
-        with pytest.raises(ValueError, match="xsignals\\(\\) requires a 'signal' Series"):
+        with pytest.raises(ValueError, match=r"^xsignals\(\) requires 'signal', got None$"):
             pandas_ta.xsignals(None, 70, 30)
 
     def test_tsignals_gap_in_the_trend_makes_no_trade(self):
@@ -266,7 +266,7 @@ class TestDecayFormula:
 # ---------------------------------------------------------------------------
 
 
-class TestPsarCloseNoneGuard:
+class TestPsarCloseValidation:
     """psar() rejects an invalid optional close with TypeError, not AttributeError."""
 
     @classmethod

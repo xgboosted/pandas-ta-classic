@@ -12,12 +12,10 @@ def add(
     series_b: Series,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Element-wise addition of two Series (TA-Lib: ADD)."""
     series_a = verify_series(series_a)
     series_b = verify_series(series_b)
-    if series_a is None or series_b is None:
-        return None
     offset = get_offset(offset)
     result = series_a + series_b
     result = apply_offset(result, offset)

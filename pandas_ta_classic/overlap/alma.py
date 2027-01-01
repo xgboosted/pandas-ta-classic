@@ -16,14 +16,11 @@ def alma(
     distribution_offset: Annotated[float, Bound(gt=0)] = 0.85,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Arnaud Legoux Moving Average (ALMA)"""
     # Validate Arguments
     close = verify_series(close, length)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Pre-Calculations
     m = distribution_offset * (length - 1)

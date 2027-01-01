@@ -15,15 +15,12 @@ def hl2(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: HL2"""
     # Validate Arguments
     high = verify_series(high)
     low = verify_series(low)
     offset = get_offset(offset)
-
-    if high is None or low is None:
-        return None
 
     # Calculate Result
     if Imports["talib"] and talib:

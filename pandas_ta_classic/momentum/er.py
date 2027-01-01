@@ -15,15 +15,12 @@ def er(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | DataFrame | None:
+) -> Series | DataFrame:
     """Indicator: Efficiency Ratio (ER)"""
     # Validate arguments
     close = verify_series(close, length)
     offset = get_offset(offset)
     drift = get_drift(drift)
-
-    if close is None:
-        return None
 
     # Calculate Result
     abs_diff = close.diff(length).abs()

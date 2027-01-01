@@ -23,7 +23,7 @@ def adxr(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Average Directional Movement Index Rating (ADXR)"""
     # Validate Arguments
     drift = get_drift(drift)
@@ -31,9 +31,6 @@ def adxr(
     low = verify_series(low, length)
     close = verify_series(close, length)
     offset = get_offset(offset)
-
-    if high is None or low is None or close is None:
-        return None
 
     # Calculate Result
     # TA-Lib cannot express a non-default drift, mamode, scalar; run natively instead of ignoring it
@@ -55,8 +52,6 @@ def adxr(
             talib=False,
             drift=drift,
         )
-        if adx_df is None:
-            return None
 
         adx_series = adx_df.iloc[:, 0]
         dmp = adx_df.iloc[:, 1]

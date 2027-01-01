@@ -74,7 +74,7 @@ def uo(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Ultimate Oscillator (UO)"""
     # Validate arguments
     _windows_in_order("uo", fast=fast, medium=medium, slow=slow)
@@ -84,9 +84,6 @@ def uo(
     close = verify_series(close, _length)
     drift = get_drift(drift)
     offset = get_offset(offset)
-
-    if high is None or low is None or close is None:
-        return None
 
     # Calculate Result
     # TA-Lib cannot express a non-default drift, fast_w, medium_w, slow_w; run natively instead of ignoring it

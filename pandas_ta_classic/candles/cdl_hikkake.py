@@ -68,7 +68,7 @@ def cdl_hikkake(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Hikkake
 
     A stateful pattern that detects an inside bar (bar 2 has lower high
@@ -88,7 +88,7 @@ def cdl_hikkake(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with pattern signals, or None.
+        A Series with pattern signals.
 
     Example:
         >>> result = cdl_hikkake(df.open, df.high, df.low, df.close)

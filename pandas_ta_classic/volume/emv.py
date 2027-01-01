@@ -21,7 +21,7 @@ def emv(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(divisor=Bound(gt=0, default=10000))],
-) -> Series | None:
+) -> Series:
     """Indicator: Ease of Movement (EMV)
 
     Raw (unsmoothed) Ease of Movement oscillator.
@@ -34,9 +34,6 @@ def emv(
     volume = verify_series(volume)
     drift = get_drift(drift)
     offset = get_offset(offset)
-
-    if high is None or low is None or volume is None:
-        return None
 
     # divisor=10000 matches tulipy's EMV scaling convention
     divisor = kwargs.pop("divisor")
