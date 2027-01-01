@@ -22,7 +22,7 @@ Reference strategy
 ------------------
 Fixtures are split into two categories:
 
-REFERENCE (167 indicators)
+REFERENCE (166 indicators)
     Expected values are computed from the TA-Lib C library (``import talib``)
     or from direct arithmetic — both are entirely independent of the
     pandas-ta-classic code under test.  A test failure here means the native
@@ -37,17 +37,16 @@ REFERENCE (167 indicators)
     dependent here.  correl uses talib.CORREL; slope uses
     talib.LINEARREG_SLOPE.
 
-REGRESSION (56 indicators)
+REGRESSION (57 indicators)
     No independent reference implementation exists for these purely-native
     indicators.  Their expected values ARE computed from pandas-ta-classic
     itself.  These tests detect *unintended changes* between releases, but
     they do NOT verify mathematical correctness against an external standard.
     Regenerate after any intentional algorithm change.
 
-    Notes on excluded TA-Lib candidates:
-      DM      — native normalisation produces very different values from TA-Lib.
-      PSARaf  — no TA-Lib equivalent; PSARr has off-by-one vs TA-Lib.
-      beta    — algorithm differs from TA-Lib BETA (18.4% divergence).
+    dm and natr are frozen here too, although both equal TA-Lib;
+    tests/oracle/test_oracle_registry.py compares them with it.
+    PSARaf and PSARr have no TA-Lib equivalent.
 """
 
 import json
@@ -548,8 +547,7 @@ def _indicators(df: pd.DataFrame) -> list[tuple[str, object]]:
         ),
         (
             "natr_14",
-            # Native NATR uses EMA (default mamode='ema') which differs from
-            # TA-Lib NATR (RMA). Use the native result as its own oracle.
+            # The native result, frozen: test_oracle_registry.py compares it with TA-Lib's NATR.
             ta.natr(h, low, c, length=14, talib=False),
             None,
         ),

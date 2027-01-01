@@ -227,7 +227,7 @@ packages = [
 # Commits after tag: X.Y.(Z+1).devN (N = commits since the tag)
 # This avoids .post0 on tagged commits while still tracking development versions
 write_to = "pandas_ta_classic/_version.py"
-# Default scheme: gives clean version on tags, next minor .devN after tags
+# Default scheme: gives clean version on tags, next patch .devN after tags
 local_scheme = "no-local-version"  # Omit local version for clean releases
 
 [tool.towncrier]

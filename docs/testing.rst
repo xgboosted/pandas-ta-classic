@@ -495,7 +495,7 @@ a test for it.
 
 The first run builds a coverage map with one context per test (the whole suite
 once, with ``NUMBA_DISABLE_JIT=1``); later runs reuse it until a file under
-``pandas_ta_classic/`` or ``tests/`` changes. The whole package is about 9,200
+``pandas_ta_classic/`` or ``tests/`` changes. The whole package is about 9,000
 mutants and takes hours, so run it on the files a change touches. It is not
 part of CI.
 
@@ -578,7 +578,7 @@ error) still passed ``test_snapshots.py``, and a 7 % error injected into
 rewritten first.
 
 *Independence from dependency versions.*  ``expected_values.json`` derives
-167 of its 223 entries from an external reference.  Recomputing at test time
+166 of its 223 entries from an external reference.  Recomputing at test time
 imports that reference's floating-point behaviour, and one of those
 references used to be ``pandas`` rolling: ``pandas`` 3.x and 2.x disagree on
 ``rolling().kurt()`` in the 8th decimal, because ``roll_kurt`` accumulates

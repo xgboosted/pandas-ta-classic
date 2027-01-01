@@ -44,7 +44,7 @@ help:
 	@echo "  make clean            Remove Python cache files"
 	@echo "  make lint             Run code quality checks"
 	@echo "  make format           Format code with black"
-	@echo "  make typecheck        Run mypy against the requires-python floor"
+	@echo "  make typecheck        Run mypy against Python 3.12"
 	@echo ""
 	@echo "Package manager: $(PIP)"
 

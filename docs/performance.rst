@@ -49,8 +49,8 @@ Invalid input
 A metric raises ``ValueError`` naming itself rather than return NaN: for a
 series passed as ``None``, for a ``close`` with a missing value (drop or fill
 it first), and for a ``period``, ``benchmark_rate`` or ``capital`` that is not
-a finite number in range (``period`` and ``capital`` above 0,
-``downside_deviation``'s ``benchmark_rate`` above -1).
+a finite number in range (``period`` and ``capital`` above 0, the
+``benchmark_rate`` of ``downside_deviation`` and ``sortino_ratio`` above -1).
 
 Backtesting
 -----------
