@@ -105,8 +105,6 @@ def test_passing_the_default_explicitly_keeps_the_output_names(name, param, valu
     columns = {"open": frame.open, "high": frame.high, "low": frame.low, "close": frame.close, "volume": frame.volume}
     columns |= {"open_": frame.open, "benchmark": frame.close, "series_a": frame.close, "series_b": frame.open, "source": frame.close}
     default = _call(name, columns)
-    if default is None:
-        pytest.skip(f"{name} returns None for this input")
     assert _output_names(_call(name, columns, **{param: value})) == _output_names(default)
 
 

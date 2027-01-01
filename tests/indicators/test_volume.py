@@ -36,8 +36,10 @@ class TestVolume:
         pass
 
     def test_marketfi(self):
-        assert pandas_ta.marketfi(self.high, None, self.volume_) is None
-        assert pandas_ta.marketfi(self.high, self.low, None) is None
+        with pytest.raises(ValueError, match=r"^marketfi\(\) requires 'low', got None$"):
+            pandas_ta.marketfi(self.high, None, self.volume_)
+        with pytest.raises(ValueError, match=r"^marketfi\(\) requires 'volume', got None$"):
+            pandas_ta.marketfi(self.high, self.low, None)
 
     def test_pvr(self):
         result = pandas_ta.pvr(self.close, self.volume_)
@@ -80,8 +82,10 @@ class TestVolume:
         assert len(pandas_ta.vp(self.close, self.volume_, width=5, sort_close=True)) <= 5
 
     def test_wad(self):
-        assert pandas_ta.wad(self.high, None, self.close) is None
-        assert pandas_ta.wad(self.high, self.low, None) is None
+        with pytest.raises(ValueError, match=r"^wad\(\) requires 'low', got None$"):
+            pandas_ta.wad(self.high, None, self.close)
+        with pytest.raises(ValueError, match=r"^wad\(\) requires 'close', got None$"):
+            pandas_ta.wad(self.high, self.low, None)
 
 
 # ---------------------------------------------------------------------------
@@ -137,8 +141,8 @@ class TestEmvDivisorDefault:
 # ---------------------------------------------------------------------------
 
 
-class TestAdNoneGuard:
-    """ad() returns None on a missing required input and rejects an invalid open_."""
+class TestAdInputValidation:
+    """ad() raises on a missing required input and rejects an invalid open_."""
 
     @classmethod
     def setup_class(cls):
@@ -148,10 +152,10 @@ class TestAdNoneGuard:
         cls.close = cls.df["close"]
         cls.volume = cls.df["volume"]
 
-    def test_required_arg_none_returns_none(self):
-        """Passing None for required high → None, not AttributeError."""
-        result = pandas_ta.ad(high=None, low=self.low, close=self.close, volume=self.volume)
-        assert result is None
+    def test_required_arg_none_raises(self):
+        """Passing None for required high raises, naming it (it returned None)."""
+        with pytest.raises(ValueError, match=r"^ad\(\) requires 'high', got None$"):
+            pandas_ta.ad(high=None, low=self.low, close=self.close, volume=self.volume)
 
     def test_invalid_open_list_raises(self):
         """A plain list as open_ is rejected by verify_series (issue #145)."""
@@ -172,7 +176,7 @@ class TestAdNoneGuard:
 # ---------------------------------------------------------------------------
 
 
-class TestCmfNoneGuard:
+class TestCmfInputValidation:
     """cmf() rejects an invalid optional open_ with TypeError."""
 
     @classmethod

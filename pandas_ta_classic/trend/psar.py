@@ -71,15 +71,12 @@ def psar(
     max_af: Annotated[float, Bound(gt=0)] = 0.2,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Parabolic Stop and Reverse (PSAR)"""
     # Validate Arguments
     high = verify_series(high)
     low = verify_series(low)
     offset = get_offset(offset)
-
-    if high is None or low is None:
-        return None
 
     # Falling if the first NaN -DM is positive
     falling = (directional_movement(high.iloc[:2], low.iloc[:2], 1)[1].iloc[-1] > 0) if len(high) > 1 else False
@@ -92,8 +89,6 @@ def psar(
 
     if close is not None:
         close = verify_series(close)
-        if close is None:
-            return None
         sar = close.iloc[0]
 
     # Calculate Result

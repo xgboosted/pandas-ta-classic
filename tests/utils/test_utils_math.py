@@ -212,15 +212,10 @@ class TestMathUtilities:
         np.testing.assert_array_equal(self.utils.symmetric_triangle(), np.array([1, 1]))
         np.testing.assert_array_equal(self.utils.symmetric_triangle(weighted=True), np.array([0.5, 0.5]))
 
-        array_4 = self.utils.symmetric_triangle(n=4)  # or np.array([1, 2, 2, 1])
-        array_4w = array_4 / np.sum(array_4)
-        np.testing.assert_array_equal(self.utils.symmetric_triangle(n=4), array_4)
-        np.testing.assert_array_equal(self.utils.symmetric_triangle(n=4, weighted=True), array_4w)
-
-        array_5 = self.utils.symmetric_triangle(n=5)  # or np.array([1, 2, 3, 2, 1])
-        array_5w = array_5 / np.sum(array_5)
-        np.testing.assert_array_equal(self.utils.symmetric_triangle(n=5), array_5)
-        np.testing.assert_array_equal(self.utils.symmetric_triangle(n=5, weighted=True), array_5w)
+        # each row against its literal value, not against the function's own output
+        for n, row in ((3, [1, 2, 1]), (4, [1, 2, 2, 1]), (5, [1, 2, 3, 2, 1]), (6, [1, 2, 3, 3, 2, 1])):
+            assert self.utils.symmetric_triangle(n=n) == row
+            np.testing.assert_array_equal(self.utils.symmetric_triangle(n=n, weighted=True), np.array(row) / sum(row))
 
     def test_zero(self):
         assert self.utils.zero(-0.0000000000000001) == 0

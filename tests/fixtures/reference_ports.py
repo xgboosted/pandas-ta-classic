@@ -259,6 +259,25 @@ def pmax(h, l, c, n=10, f=3.0):
     return out
 
 
+def projection_oscillator(h, l, c, n=14):
+    """Projection Oscillator (Widner, S&C July 1995; MotiveWave): every high of the window moves along the regression
+    slope of the highs to the current bar, every low along that of the lows; the close's place between the highest
+    and the lowest of them, in percent."""
+    x = range(n)
+
+    def slope(y):
+        mx, my = sum(x) / n, sum(y) / n
+        return sum((a - mx) * (b - my) for a, b in zip(x, y)) / sum((a - mx) ** 2 for a in x)
+
+    out = np.full(len(c), np.nan)
+    for t in range(n - 1, len(c)):
+        mh, ml = slope(h[t - n + 1 : t + 1]), slope(l[t - n + 1 : t + 1])
+        upper = max(h[t - i] + mh * i for i in x)
+        lower = min(l[t - i] + ml * i for i in x)
+        out[t] = 100 * (c[t] - lower) / (upper - lower)
+    return out
+
+
 def decay(c, n=5):
     """Tulip's linear decay (indicators/decay.c): each bar steps 1/n down from the previous result unless the input
     is higher; floored at 0, as on tulipindicators.org/decay."""

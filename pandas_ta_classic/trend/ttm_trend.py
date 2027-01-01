@@ -16,16 +16,13 @@ def ttm_trend(
     length: Annotated[int, Bound(gt=0)] = 6,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: TTM Trend (TTM_TRND)"""
     # Validate arguments
     high = verify_series(high, length + 1)
     low = verify_series(low, length + 1)
     close = verify_series(close, length + 1)
     offset = get_offset(offset)
-
-    if high is None or low is None or close is None:
-        return None
 
     # Calculate Result: close against the average HL2 of the previous `length`
     # bars (the current bar is not part of the average, as in the source).

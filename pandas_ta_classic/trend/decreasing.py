@@ -23,15 +23,12 @@ def decreasing(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Decreasing"""
     # Validate Arguments
     close = verify_series(close, length)
     drift = get_drift(drift)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     close_ = (1 - 0.01 * percent) * close if percent else close
@@ -39,9 +36,11 @@ def decreasing(
         # Returns value as float64? Have to cast to bool
         decreasing = close < close_.shift(drift)
         known = close.notna() & close_.shift(drift).notna()
-        for x in range(3, length + 1):
-            decreasing = decreasing & (close.shift(x - (drift + 1)) < close_.shift(x - drift))
-            known &= close.shift(x - (drift + 1)).notna() & close_.shift(x - drift).notna()
+        # Every one-bar step in the window. These shifts leave drift out: with it
+        # they turned negative from drift=3 on and read later bars.
+        for x in range(2, length + 1):
+            decreasing = decreasing & (close.shift(x - 2) < close_.shift(x - 1))
+            known &= close.shift(x - 2).notna() & close_.shift(x - 1).notna()
 
         decreasing.fillna(0, inplace=True)
         decreasing = decreasing.astype(bool)
@@ -91,8 +90,8 @@ Args:
         percent over the period (at each step with 'strict'). Default: None
     asint (bool): Return 1.0 / 0.0 (float64, NaN until the compared bars
         exist) instead of booleans (False there). Default: True
-    drift (int): The difference period of 'strict'; not used without it.
-        Default: 1
+    drift (int): With 'strict', the close must also have fallen from this many
+        bars back; not used without it. Default: 1
     offset (int): How many periods to offset the result. Default: 0
 
 Kwargs:

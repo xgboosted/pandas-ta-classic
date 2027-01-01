@@ -17,15 +17,12 @@ def adr(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Average Day Range (ADR)"""
     # Validate Arguments
     high = verify_series(high, length)
     low = verify_series(low, length)
     offset = get_offset(offset)
-
-    if high is None or low is None:
-        return None
 
     # Calculate Result
     if Imports["talib"] and talib:
@@ -34,8 +31,6 @@ def adr(
         adr = ADR(high, low, length)
     else:
         adr = sma(high - low, length)
-        if adr is None:
-            return None
 
     # Offset
     adr = apply_offset(adr, offset)

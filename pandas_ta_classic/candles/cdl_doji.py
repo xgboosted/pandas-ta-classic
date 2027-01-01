@@ -26,7 +26,7 @@ def cdl_doji(
     asint: Annotated[bool, Flag()] = True,
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(naive=Flag(False))],
-) -> Series | None:
+) -> Series:
     """Indicator: Candle Type - Doji"""
     # Validate Arguments
     open_ = verify_series(open_, length)
@@ -35,9 +35,6 @@ def cdl_doji(
     close = verify_series(close, length)
     offset = get_offset(offset)
     naive = kwargs.pop("naive")
-
-    if open_ is None or high is None or low is None or close is None:
-        return None
 
     # Calculate Result
     # TA-Lib's CDLDOJI: the body is compared with ``factor`` percent of the mean

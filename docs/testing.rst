@@ -179,14 +179,13 @@ Edge-Case Tests
   forward on purpose (centred ``dpo``, the Ichimoku spans,
   ``cpr(virgin_cpr=True)``, ``tos_stdevall``, ``vp``) are strict xfails;
   ``lookahead=False`` turns the first three causal, and ``tos_stdevall`` and
-  ``vp``, which have no causal mode, decline it.
+  ``vp``, which have no causal mode, raise ``ValueError`` for it.
 - ``test_short_input_contract.py`` — for every registered indicator, input
   shorter than its window returns an all-NaN result indexed like the input
   and shaped like a normal one (it returned ``None`` before 0.9.0), and logs a
   warning; an indicator with no window, or a window the input fits, returns
-  values. A required Series passed as ``None`` returns ``None``; an input no
-  OHLCV column stands for (``fast``/``slow``, ``trend``, ``signal``,
-  ``periods``) raises ``ValueError`` naming it.
+  values. A required Series passed as ``None`` raises ``ValueError`` naming
+  it; no indicator returns ``None``.
 - ``test_leading_nan_contract.py`` — for every registered indicator, a
   leading NaN run (chained input) leaves the result on the real bars
   unchanged, the padded bars themselves read NaN, and an all-NaN input reads
@@ -668,10 +667,10 @@ compares the package with them over the full SPY series, after the warm-up.
 They cover ``kst``, ``smi``, ``stc``, ``qqe``, ``squeeze_pro``,
 ``ttm_trend``, ``cksp``, ``vidya``, ``ichimoku``, ``squeeze``, ``supertrend``
 (direction), ``hilo``, ``pmax``, ``decay``, ``pvr``, daily ``cpr``, ``vwap``,
-``maxindex``, ``minindex``, ``minmaxindex``, ``vfi``, ``ebsw`` and ``vwmacd``.  Eleven of
-these were wrong against their sources when first ported (``kst``, ``stc``,
-``cksp``, ``ttm_trend``, ``vfi``, ``ebsw``, ``hilo``, ``pmax``, ``decay``,
-``pvr``, ``vwmacd``).
+``maxindex``, ``minindex``, ``minmaxindex``, ``vfi``, ``ebsw``, ``po`` and
+``vwmacd``.  Twelve of these were wrong against their sources when first ported
+(``kst``, ``stc``, ``cksp``, ``ttm_trend``, ``vfi``, ``ebsw``, ``hilo``,
+``pmax``, ``decay``, ``pvr``, ``po``, ``vwmacd``).
 
 ``cti`` is checked against its definition in exact arithmetic instead: the
 Pearson correlation of each window with its bar numbers, computed in

@@ -20,7 +20,7 @@ def ce(
     mamode: Annotated[str, OneOf(tuple(ma()))] = 'rma',
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Chandelier Exit (CE)"""
     # Validate arguments
 
@@ -29,13 +29,8 @@ def ce(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     atr_ = atr(high=high, low=low, close=close, length=length, mamode=mamode)
-    if atr_ is None:
-        return None
 
     highest_high = high.rolling(length, min_periods=length).max()
     lowest_low = low.rolling(length, min_periods=length).min()

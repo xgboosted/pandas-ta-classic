@@ -164,7 +164,7 @@ def _hilbert_transform_loop(close_arr: np.ndarray, m: int, ht_start: int = 12) -
         # TA-Lib DCPhase: fabs(imagPart) > 0 -> atan; else adjust previous
         abs_imag = abs(imag_part)
         if abs_imag > 0.0:
-            dc_phase_val = np.arctan(real_part / imag_part) * 180.0 / np.pi
+            dc_phase_val: float = np.arctan(real_part / imag_part) * 180.0 / np.pi
         else:
             dc_phase_val = prev_dc_phase
             if real_part < 0.0:

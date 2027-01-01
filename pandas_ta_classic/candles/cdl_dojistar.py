@@ -50,7 +50,7 @@ def cdl_dojistar(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Dojistar
 
     A long candle, then a doji whose real body gaps away in its
@@ -66,7 +66,7 @@ def cdl_dojistar(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with 100 (bullish) / -100 (bearish) / 0, or None.
+        A Series with 100 (bullish) / -100 (bearish) / 0.
 
     Example:
         >>> result = cdl_dojistar(df.open, df.high, df.low, df.close)

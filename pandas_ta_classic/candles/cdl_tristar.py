@@ -48,7 +48,7 @@ def cdl_tristar(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Tristar
 
     Three doji, the second gapping away from the first: up, with the
@@ -64,7 +64,7 @@ def cdl_tristar(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with 100 (bullish) / -100 (bearish) / 0, or None.
+        A Series with 100 (bullish) / -100 (bearish) / 0.
 
     Example:
         >>> result = cdl_tristar(df.open, df.high, df.low, df.close)

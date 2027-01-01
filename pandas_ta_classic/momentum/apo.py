@@ -25,16 +25,13 @@ def apo(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Absolute Price Oscillator (APO)"""
     # Validate Arguments
     _windows_in_order("apo", fast=fast, slow=slow)
     close = verify_series(close, max(fast, slow))
     _ma_windows(mamode, fast=fast)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     # TA-Lib has no hma, rma, zlma, ..., nor an option the chosen MA reads (ema's
@@ -46,11 +43,7 @@ def apo(
         apo = APO(close, fast, slow, tal_ma(mamode))
     else:
         fastma = ma(mamode, close, length=fast, **ma_kwargs)
-        if fastma is None:
-            return None
         slowma = ma(mamode, close, length=slow, **ma_kwargs)
-        if slowma is None:
-            return None
         apo = fastma - slowma
 
     # Offset

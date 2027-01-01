@@ -25,7 +25,7 @@ def chop(
     scalar: Annotated[float, Bound()] = 100,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Choppiness Index (CHOP)"""
     # Validate Arguments
     high = verify_series(high, length)
@@ -33,15 +33,10 @@ def chop(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if high is None or low is None or close is None:
-        return None
-
     # Calculate Result
     diff = high.rolling(length).max() - low.rolling(length).min()
 
     atr_ = atr(high=high, low=low, close=close, length=atr_length)
-    if atr_ is None:
-        return None
     atr_sum = atr_.rolling(length).sum()
 
     # A window with no range takes log(0) on both sides: HH - LL is 0, and so

@@ -56,7 +56,7 @@ def cdl_rickshawman(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Rickshawman
 
     A doji with two long shadows whose real body lies near the middle of
@@ -71,7 +71,7 @@ def cdl_rickshawman(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with 100 / 0, or None. 100 marks the doji, not a direction.
+        A Series with 100 / 0. 100 marks the doji, not a direction.
 
     Example:
         >>> result = cdl_rickshawman(df.open, df.high, df.low, df.close)

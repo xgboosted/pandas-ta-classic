@@ -23,7 +23,7 @@ def rvgi(
     swma_length: Annotated[int, Bound(gt=0)] = 4,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Relative Vigor Index (RVGI)"""
     # Validate Arguments
     _length = max(length, swma_length)
@@ -32,9 +32,6 @@ def rvgi(
     low = verify_series(low, _length)
     close = verify_series(close, _length)
     offset = get_offset(offset)
-
-    if open_ is None or high is None or low is None or close is None:
-        return None
 
     # Both stay exact differences. An epsilon in the denominator survives the
     # swma and the rolling sum as dust rather than a zero, so a window with no

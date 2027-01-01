@@ -19,15 +19,12 @@ def aroon(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Aroon & Aroon Oscillator"""
     # Validate Arguments
-    high = verify_series(high, length)
-    low = verify_series(low, length)
+    high = verify_series(high, length + 1)  # the window spans length + 1 bars
+    low = verify_series(low, length + 1)
     offset = get_offset(offset)
-
-    if high is None or low is None:
-        return None
 
     # Calculate Result
     # TA-Lib cannot express a non-default scalar; run natively instead of ignoring it

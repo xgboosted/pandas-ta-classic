@@ -15,18 +15,16 @@ def midpoint(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Midpoint"""
     # Validate arguments
     min_periods = _pos_int(kwargs.get("min_periods"), length, "min_periods", gt=None, ge=0, lt=length + 1)
     close = verify_series(close, max(length, min_periods))
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Calculate Result
-    if Imports["talib"] and talib and length > 1:
+    # TA-Lib has no min_periods: any value but the full window runs natively
+    if Imports["talib"] and talib and length > 1 and min_periods == length:
         from talib import MIDPOINT
 
         midpoint = MIDPOINT(close, length)
