@@ -97,6 +97,18 @@ class TestOverlap:
         with pytest.raises(ValueError):
             self.data.ta.mavp()
 
+    @pytest.mark.parametrize("talib", [False, True])
+    @pytest.mark.parametrize("periods", [{"minperiod": 31}, {"minperiod": 5, "maxperiod": 4}])
+    def test_mavp_rejects_minperiod_above_maxperiod(self, periods, talib):
+        """minperiod=31 was not checked against the default maxperiod of 30 and returned a 30-bar SMA."""
+        with pytest.raises(ValueError, match=r"mavp\(\) needs minperiod <= maxperiod, got minperiod="):
+            pandas_ta.mavp(self.close, periods=self._mavp_periods(), talib=talib, **periods)
+
+    def test_mavp_with_equal_periods_is_an_sma(self):
+        """TA-Lib accepts minperiod == maxperiod; given explicitly, it used to raise."""
+        result = pandas_ta.mavp(self.close, periods=self._mavp_periods(), minperiod=10, maxperiod=10)
+        np.testing.assert_allclose(result, pandas_ta.sma(self.close, length=10), rtol=1e-12)
+
     def test_mavp_unsupported_mamode_raises(self):
         # the native path computes only an SMA; it used to do so for any mamode
         with pytest.raises(ValueError, match=r"mavp\(\) mamode=1 needs TA-Lib"):

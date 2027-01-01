@@ -6,7 +6,7 @@ from pandas import Series
 
 from pandas_ta_classic import Imports
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
-from pandas_ta_classic.utils._core import Bound, Flag, _pos_int, nan_on_short_input
+from pandas_ta_classic.utils._core import Bound, Flag, _windows_in_order, nan_on_short_input
 
 
 def _mavp_sma_values(close_arr, per_arr):
@@ -38,7 +38,7 @@ def mavp(
     close: Series,
     periods: Series,
     minperiod: Annotated[int, Bound(ge=2)] = 2,
-    maxperiod: int | None = None,
+    maxperiod: Annotated[int, Bound(ge=2)] = 30,
     mamode: Annotated[int, Bound(ge=0, lt=9)] = 0,
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
@@ -46,7 +46,7 @@ def mavp(
 ) -> Series:
     """Indicator: Moving Average with Variable Period (MAVP)"""
     # Validate Arguments
-    maxperiod = _pos_int(maxperiod, 30, "maxperiod", gt=minperiod)
+    _windows_in_order("mavp", minperiod=minperiod, maxperiod=maxperiod)
     # mamode: 0=SMA, 1=EMA, 2=WMA, 3=DEMA, 4=TEMA, 5=TRIMA, 6=KAMA, 7=MAMA, 8=T3
     # For native fallback we only support SMA (0)
     # `periods` is required, as it is in TA-Lib.  The former default --
@@ -107,7 +107,7 @@ Args:
     close (pd.Series): Close price series.
     periods (pd.Series): Variable period series, one window length per bar.
         Required; there is no default.
-    minperiod (int): Minimum allowed period. Default: 2
+    minperiod (int): Minimum allowed period. At most maxperiod. Default: 2
     maxperiod (int): Maximum allowed period. Default: 30
     mamode (int): MA type (TA-Lib convention). Default: 0 (SMA).
         Only mamode=0 (SMA) is supported natively. Any other value
