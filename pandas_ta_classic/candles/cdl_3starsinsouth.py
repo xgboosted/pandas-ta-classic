@@ -84,7 +84,7 @@ def cdl_3starsinsouth(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Three Stars In The South
 
     A 3-candle bullish reversal pattern. All three candles are bearish.
@@ -103,7 +103,7 @@ def cdl_3starsinsouth(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with +100 (bullish) / 0, or None.
+        A Series with +100 (bullish) / 0.
 
     Example:
         >>> result = cdl_3starsinsouth(df.open, df.high, df.low, df.close)

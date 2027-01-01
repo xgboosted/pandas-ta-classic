@@ -36,7 +36,8 @@ class TestVolatility:
         pass
 
     def test_cvi(self):
-        assert pandas_ta.cvi(self.high, None) is None
+        with pytest.raises(ValueError, match=r"^cvi\(\) requires 'low', got None$"):
+            pandas_ta.cvi(self.high, None)
 
     def test_rvi_mode_arguments_fail_fast(self, subtests):
         # refined/thirds used to be bool()-coerced, so rvi(refined="yes") ran

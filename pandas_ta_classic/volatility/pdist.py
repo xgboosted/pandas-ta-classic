@@ -22,7 +22,7 @@ def pdist(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Price Distance (PDIST)"""
     # Validate Arguments
     open_ = verify_series(open_)
@@ -31,9 +31,6 @@ def pdist(
     close = verify_series(close)
     drift = get_drift(drift)
     offset = get_offset(offset)
-
-    if open_ is None or high is None or low is None or close is None:
-        return None
 
     # Calculate Result
     # Every term is added or subtracted, never divided by, so non_zero_range()

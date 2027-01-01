@@ -37,7 +37,7 @@ def cdl_z(
     ddof: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Candle Type - Z Score"""
     # Validate Arguments
     ddof = _pos_int(ddof, 1, "ddof", gt=None, ge=0, lt=length)
@@ -46,9 +46,6 @@ def cdl_z(
     low = verify_series(low, length)
     close = verify_series(close, length)
     offset = get_offset(offset)
-
-    if open_ is None or high is None or low is None or close is None:
-        return None
 
     # Calculate Result
     if full:
@@ -65,8 +62,6 @@ def cdl_z(
         z_high = zscore(high, length=length, ddof=ddof)
         z_low = zscore(low, length=length, ddof=ddof)
         z_close = zscore(close, length=length, ddof=ddof)
-        if z_open is None or z_high is None or z_low is None or z_close is None:
-            return None
 
     _full = "a" if full else ""
     _props = _full if full else f"_{length}_{ddof}"

@@ -16,7 +16,7 @@ def typprice(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Typical Price (TYPPRICE)
 
     Per-bar (High + Low + Close) / 3.  Equivalent to ta.hlc3.
@@ -26,9 +26,6 @@ def typprice(
     low = verify_series(low)
     close = verify_series(close)
     offset = get_offset(offset)
-
-    if high is None or low is None or close is None:
-        return None
 
     if Imports["talib"] and talib:
         from talib import TYPPRICE

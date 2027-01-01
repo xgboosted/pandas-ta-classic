@@ -94,7 +94,7 @@ def cdl_advanceblock(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Advance Block
 
     A 3-candle bearish reversal pattern. Three consecutive white candles
@@ -113,7 +113,7 @@ def cdl_advanceblock(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with -100 (bearish) / 0, or None.
+        A Series with -100 (bearish) / 0.
 
     Example:
         >>> result = cdl_advanceblock(df.open, df.high, df.low, df.close)

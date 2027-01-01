@@ -56,7 +56,7 @@ def cdl_gapsidesidewhite(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Gap Side-by-Side White Lines
 
     Two white candles of about the same size and the same open, whose
@@ -72,7 +72,7 @@ def cdl_gapsidesidewhite(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with 100 (bullish) / -100 (bearish) / 0, or None.
+        A Series with 100 (bullish) / -100 (bearish) / 0.
 
     Example:
         >>> result = cdl_gapsidesidewhite(df.open, df.high, df.low, df.close)

@@ -86,9 +86,6 @@ def frame() -> pd.DataFrame:
 def test_every_column_has_a_value_on_the_last_bar(name, options, dropped, frame):
     kwargs = {k: v for k, v in inputs(name, frame).items() if k != dropped}
     result = getattr(ta, name)(**kwargs, **options)
-    if result is None:
-        assert dropped, f"{name}({options}) returned None"
-        pytest.skip(f"{name} needs {dropped}: without it there is no input, and the result is None")
     result = result.to_frame() if isinstance(result, pd.Series) else result
     gaps = {column for (indicator, column) in LAST_BAR_GAPS if indicator == name}
     if name == "ichimoku" and options.get("append_span"):

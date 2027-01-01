@@ -21,7 +21,7 @@ def ichimoku(
     offset: int | None = None,
     append_span: Annotated[bool, Flag()] = False,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Ichimoku Kinkō Hyō (Ichimoku)"""
     if "as_dataframe" in kwargs:
         # the (visible, span) tuple was removed in 0.9.0; **kwargs would swallow the old keyword
@@ -33,9 +33,6 @@ def ichimoku(
     offset = get_offset(offset)
     if not _bool_param(kwargs.get("lookahead"), True, "lookahead"):
         include_chikou = False
-
-    if high is None or low is None or close is None:
-        return None
 
     # Calculate Result
     tenkan_sen = midprice(high=high, low=low, length=tenkan)

@@ -73,7 +73,7 @@ def cdl_concealbabyswall(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Concealing Baby Swallow
 
     A 4-candle bullish reversal pattern. All four candles are bearish.
@@ -91,7 +91,7 @@ def cdl_concealbabyswall(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with +100 (bullish) / 0, or None.
+        A Series with +100 (bullish) / 0.
 
     Example:
         >>> result = cdl_concealbabyswall(df.open, df.high, df.low, df.close)

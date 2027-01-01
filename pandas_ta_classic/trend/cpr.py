@@ -21,10 +21,6 @@ from pandas_ta_classic.utils._cpr import (
 )
 
 
-def _any_none(*args):
-    return any(x is None for x in args)
-
-
 def _cpr_add_level(pivot_result, data, level):
     """Add one named pivot level series to *data* if present in *pivot_result*."""
     key = level.lower()
@@ -98,7 +94,7 @@ def cpr(
         Any,
         Options(width_narrow=Bound(ge=0, default=0.5), width_wide=Bound(ge=0, default=1.5), virgin_lookforward=Bound(gt=0, default=5, integer=True)),
     ],
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: CPR (Central Pivot Range)"""
     # Validate arguments
     # Validated whether or not their feature is on: a bad value is a caller error either way (#393)
@@ -121,9 +117,6 @@ def cpr(
     offset = get_offset(offset)
     if not _bool_param(kwargs.get("lookahead"), True, "lookahead"):
         virgin_cpr = False
-
-    if _any_none(open_, high, low, close):
-        return None
 
     # Prepare DataFrame for OHLCV processing
     ohlcv_df = DataFrame({"open": open_, "high": high, "low": low, "close": close})

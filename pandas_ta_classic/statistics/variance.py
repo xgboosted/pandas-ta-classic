@@ -29,12 +29,11 @@ def _numpy_rolling_variance(values, length, ddof, min_periods):
     """
     n = len(values)
     result_arr = np.full(n, np.nan, dtype=np.float64)
-    if n >= length:
-        windows = np.lib.stride_tricks.sliding_window_view(values, length)
-        with np.errstate(invalid="ignore", divide="ignore", over="ignore"):
-            result_arr[length - 1 :] = windows.var(axis=1, ddof=ddof)
+    windows = np.lib.stride_tricks.sliding_window_view(values, length)
+    with np.errstate(invalid="ignore", divide="ignore", over="ignore"):
+        result_arr[length - 1 :] = windows.var(axis=1, ddof=ddof)
     if min_periods < length:
-        for pos in range(min_periods - 1, min(length - 1, n)):
+        for pos in range(min_periods - 1, length - 1):
             w = values[: pos + 1]
             with np.errstate(invalid="ignore", divide="ignore", over="ignore"):
                 result_arr[pos] = w.var(ddof=ddof) if len(w) > ddof else np.nan
@@ -55,16 +54,13 @@ def variance(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Variance"""
     # Validate Arguments
     ddof = _pos_int(ddof, 0, "ddof", gt=None, ge=0, lt=length)
     min_periods = _pos_int(kwargs.get("min_periods"), length, "min_periods", gt=None, ge=1, lt=length + 1)
     close = verify_series(close, max(length, min_periods))
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     # TA-Lib cannot express a non-default ddof; run natively instead of ignoring it

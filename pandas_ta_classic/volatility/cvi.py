@@ -15,21 +15,16 @@ def cvi(
     length: Annotated[int, Bound(gt=0)] = 10,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Chaikins Volatility (CVI)"""
     # Validate Arguments
     high = verify_series(high, length)
     low = verify_series(low, length)
     offset = get_offset(offset)
 
-    if high is None or low is None:
-        return None
-
     # Calculate Result
     hl = high - low
     ema_hl = ema(hl, length=length, talib=False)
-    if ema_hl is None:
-        return None
 
     # Bars that trade at a single price smooth to a zero high-low range, so
     # this divides 0/0. degenerate_div masks it to 0.0 (TA-Lib's degenerate

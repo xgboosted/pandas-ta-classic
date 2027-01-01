@@ -16,7 +16,7 @@ def macdfix(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(signal_indicators=Flag(False), asmode=Flag(False))],
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: MACD with Fixed Periods (MACDFIX)
 
     MACD with fixed fast=12, slow=26, variable signal period.
@@ -24,9 +24,6 @@ def macdfix(
     """
     close = verify_series(close, 26 + signal)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # The offset and the fill are applied once, below, to whichever branch ran.
     # macd() would otherwise apply them a second time on the native path.
@@ -51,8 +48,6 @@ def macdfix(
         result = DataFrame(data, index=close.index)
     else:
         result = macd(close, fast=12, slow=26, signal=signal, talib=False, **kwargs)
-        if result is None:
-            return None
 
         # Rename columns to MACDFIX convention
         cols = result.columns.tolist()

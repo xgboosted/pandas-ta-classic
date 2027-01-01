@@ -100,7 +100,7 @@ def linreg(
     **kwargs: Annotated[
         Any, Options(angle=Flag(False), intercept=Flag(False), degrees=Flag(True), r=Flag(False), slope=Flag(False), tsf=Flag(False))
     ],
-) -> Series | None:
+) -> Series:
     """Indicator: Linear Regression"""
     # Validate arguments
     close = verify_series(close, length)
@@ -111,9 +111,6 @@ def linreg(
     r = kwargs.pop("r")
     slope = kwargs.pop("slope")
     tsf = kwargs.pop("tsf")
-
-    if close is None:
-        return None
 
     # TA-Lib dispatch (not available for `r` or angle-in-radians).
     _use_talib = Imports["talib"] and talib and not r and not (angle and not degrees)

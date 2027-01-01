@@ -31,14 +31,11 @@ def ssf(
     poles: Annotated[int, Bound(ge=2, lt=4)] = 2,  # 2 or 3
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Ehlers' Super Smoother Filter (SSF)"""
     # Validate Arguments
     close = verify_series(close, length)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     m = close.size

@@ -18,7 +18,7 @@ def smc_sweep(
     wick_mult: Annotated[float, Bound(gt=0)] = 1.5,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Smart Money Concept Liquidity Sweep"""
     # Validate Arguments
     open_ = verify_series(open_, length)
@@ -26,9 +26,6 @@ def smc_sweep(
     low = verify_series(low, length)
     close = verify_series(close, length)
     offset = get_offset(offset)
-
-    if open_ is None or high is None or low is None or close is None:
-        return None
 
     # Calculate Result
     swing_low = low.rolling(window=length).min().shift(1)
