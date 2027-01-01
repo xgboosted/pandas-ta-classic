@@ -444,7 +444,7 @@ class AnalysisIndicators:
         self,
         periods: Series,
         minperiod: int | None = 2,
-        maxperiod: int | None = None,
+        maxperiod: int | None = 30,
         mamode: int | None = 0,
         talib: bool | None = False,
         offset: int | None = None,
