@@ -211,6 +211,7 @@ packages = [
     "pandas_ta_classic",
     "pandas_ta_classic.candles",
     "pandas_ta_classic.cycles",
+    "pandas_ta_classic.math",
     "pandas_ta_classic.momentum",
     "pandas_ta_classic.overlap",
     "pandas_ta_classic.performance",

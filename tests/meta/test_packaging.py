@@ -1,5 +1,6 @@
 """What the built package ships besides the code."""
 
+import tomllib
 from pathlib import Path
 
 import pandas_ta_classic as ta
@@ -21,3 +22,11 @@ class TestPep561Marker:
         # PEP 561 wants it empty; a "partial" line would mark a partial stub package.
         assert marker.read_bytes() == b""
         assert (package_dir / "core.pyi").is_file()
+
+
+def test_every_package_is_listed_in_pyproject():
+    """``pandas_ta_classic.math`` was missing from the list; the wheel held it only as package data."""
+    root = Path(__file__).parents[2]
+    listed = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["setuptools"]["packages"]
+    on_disk = [".".join(init.parent.relative_to(root).parts) for init in (root / "pandas_ta_classic").rglob("__init__.py")]
+    assert sorted(listed) == sorted(on_disk)
