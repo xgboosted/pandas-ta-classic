@@ -53,7 +53,6 @@ analysis. It's also known as the TA-Lib TYPPRICE function.
 Sources:
     https://ta-lib.org/functions/typprice.html
     https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/typical-price
-    https://www.investopedia.com/terms/t/typicalprice.asp
 
 Calculation:
     Default Inputs:

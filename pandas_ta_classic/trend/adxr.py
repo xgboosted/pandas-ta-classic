@@ -84,8 +84,7 @@ ADXR is the average of the current ADX and the ADX from one period
 (length - 1) ago. It smooths the ADX and is used to confirm trend strength.
 
 Sources:
-    https://www.investopedia.com/terms/a/adxr.asp
-    TA Lib
+    https://ta-lib.org/functions/adxr.html
 
 Calculation:
     Default Inputs:
