@@ -14,7 +14,7 @@ from pandas_ta_classic.utils._core import Bound, Flag, _sliding_argextreme, nan_
 def aroon(
     high: Series,
     low: Series,
-    length: Annotated[int, Bound(gt=0)] = 14,
+    length: Annotated[int, Bound(gt=1)] = 14,
     scalar: Annotated[float, Bound()] = 100,
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
@@ -28,7 +28,7 @@ def aroon(
 
     # Calculate Result
     # TA-Lib cannot express a non-default scalar; run natively instead of ignoring it
-    if Imports["talib"] and talib and scalar == 100 and length > 1:
+    if Imports["talib"] and talib and scalar == 100:
         from talib import AROON, AROONOSC
 
         aroon_down, aroon_up = AROON(high, low, length)
@@ -93,7 +93,7 @@ Calculation:
 Args:
     high (pd.Series): Series of 'high's
     low (pd.Series): Series of 'low's
-    length (int): It's period. Default: 14
+    length (int): It's period, at least 2. Default: 14
     scalar (float): How much to magnify. Default: 100
     talib (bool): If TA Lib is installed and talib is True, Returns the TA Lib
         version. Default: False

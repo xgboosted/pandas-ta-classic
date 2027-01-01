@@ -21,7 +21,7 @@ def dx(
     high: Series,
     low: Series,
     close: Series,
-    length: Annotated[int, Bound(gt=0)] = 14,
+    length: Annotated[int, Bound(gt=1)] = 14,
     scalar: Annotated[float, Bound(gt=0)] = 100,
     mamode: Annotated[str, OneOf(tuple(ma()))] = 'rma',
     talib: Annotated[bool, Flag()] = False,
@@ -39,7 +39,7 @@ def dx(
 
     # Calculate Result
     # TA-Lib cannot express a non-default drift, mamode, scalar; run natively instead of ignoring it
-    if Imports["talib"] and talib and scalar == 100 and mamode == "rma" and drift == 1 and length > 1:
+    if Imports["talib"] and talib and scalar == 100 and mamode == "rma" and drift == 1:
         from talib import DX as TADX
 
         dx_ = TADX(high, low, close, length)
@@ -88,7 +88,7 @@ Args:
     high (pd.Series): High price series.
     low (pd.Series): Low price series.
     close (pd.Series): Close price series.
-    length (int): The period. Default: 14
+    length (int): The period, at least 2. Default: 14
     scalar (float): Scalar multiplier. Default: 100
     mamode (str): Smoothing mode. Default: 'rma'
     talib (bool): Use TA-Lib if installed. Default: False

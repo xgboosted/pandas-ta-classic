@@ -13,7 +13,7 @@ from pandas_ta_classic.utils._signals import attach_signals
 @nan_on_short_input
 def rsi(
     close: Series,
-    length: Annotated[int, Bound(gt=0)] = 14,
+    length: Annotated[int, Bound(gt=1)] = 14,
     scalar: Annotated[float, Bound()] = 100,
     talib: Annotated[bool, Flag()] = False,
     drift: int | None = None,
@@ -28,7 +28,7 @@ def rsi(
 
     # Calculate Result
     # TA-Lib cannot express a non-default drift, scalar; run natively instead of ignoring it
-    if Imports["talib"] and talib and scalar == 100 and drift == 1 and length > 1:
+    if Imports["talib"] and talib and scalar == 100 and drift == 1:
         from talib import RSI
 
         rsi = RSI(close, length)
@@ -84,7 +84,7 @@ Calculation:
 
 Args:
     close (pd.Series): Series of 'close's
-    length (int): It's period. Default: 14
+    length (int): It's period, at least 2. Default: 14
     scalar (float): How much to magnify. Default: 100
     talib (bool): If TA Lib is installed and talib is True, Returns the TA Lib
         version. Default: False

@@ -718,6 +718,16 @@ def test_a_small_int_parameter_error_names_that_parameter(name, param, value, fr
         assert re.search(rf"\b{param}\b", str(error)), str(error)
 
 
+@pytest.mark.parametrize("name", ["aroon", "cci", "cmo", "dx", "mfi", "qqe", "rsi", "stochrsi"])
+def test_a_period_of_one_raises_where_it_says_nothing(name):
+    """Over one bar these read only the direction of the last move (rsi 0 or 100) or a constant (cci 0.0),
+    and TA-Lib rejects the period; qqe hands its length to rsi, stochrsi its rsi_length (#471)."""
+    param = "rsi_length" if name == "stochrsi" else "length"
+    for options in [{}] if name == "qqe" else [{"talib": False}, {"talib": True}]:
+        with pytest.raises(ValueError, match=rf"^{name}\(\) {param} must be an integer > 1, got 1$"):
+            getattr(ta, name)(**inputs(name, get_sample_data().iloc[:300]), **{param: 1}, **options)
+
+
 LINE_FITS = ("cfo", "cti", "fosc", "inertia", "linreg", "linregangle", "linregintercept", "linregslope", "po", "tsf")
 
 
