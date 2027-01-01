@@ -42,7 +42,7 @@ def cdl_sticksandwich(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Sticksandwich
 
     A black candle, a white candle whose low is above the first close,

@@ -18,7 +18,7 @@ def t3(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(adjust=Flag(False), sma=Flag(True))],
-) -> Series | None:
+) -> Series:
     """Indicator: T3"""
     # Validate Arguments
     close = verify_series(close, length)

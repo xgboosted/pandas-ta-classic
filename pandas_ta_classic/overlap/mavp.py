@@ -43,7 +43,7 @@ def mavp(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Moving Average with Variable Period (MAVP)"""
     # Validate Arguments
     maxperiod = _pos_int(maxperiod, 30, "maxperiod", gt=minperiod)

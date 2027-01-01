@@ -46,7 +46,7 @@ def cdl_shortline(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Shortline
 
     A short real body with a short upper and a short lower shadow.

@@ -20,7 +20,7 @@ def ac(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Accelerator Oscillator (AC)"""
     # Validate Arguments
     _windows_in_order("ac", fast=fast, slow=slow)
@@ -29,9 +29,6 @@ def ac(
     low = verify_series(low, _length)
     offset = get_offset(offset)
 
-    if high is None or low is None:
-        return None
-
     # Calculate Result
     if Imports["talib"] and talib:
         from talib import AC
@@ -39,11 +36,7 @@ def ac(
         ac = AC(high, low, fast, slow, signal)
     else:
         ao_ = ao(high, low, fast, slow)
-        if ao_ is None:
-            return None
         ao_signal = sma(ao_, signal)
-        if ao_signal is None:
-            return None
         ac = ao_ - ao_signal
 
     # Offset

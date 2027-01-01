@@ -52,7 +52,7 @@ def cdl_separatinglines(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Separatinglines
 
     Two candles of opposite color with the same open, the second a belt

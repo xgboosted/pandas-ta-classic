@@ -58,7 +58,7 @@ def cdl_2crows(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Two Crows
 
     A long white candle, a black candle whose real body gaps up, then a

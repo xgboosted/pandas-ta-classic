@@ -29,7 +29,7 @@ def ha(
     close: Series,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Candle Type - Heikin Ashi"""
     # Validate Arguments
     open_ = verify_series(open_)
@@ -37,9 +37,6 @@ def ha(
     low = verify_series(low)
     close = verify_series(close)
     offset = get_offset(offset)
-
-    if open_ is None or high is None or low is None or close is None:
-        return None
 
     # Calculate Result
     ha_close = 0.25 * (open_ + high + low + close)

@@ -19,14 +19,11 @@ def roc(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Rate of Change (ROC)"""
     # Validate Arguments
     close = verify_series(close, length)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     # TA-Lib cannot express a non-default scalar; run natively instead of ignoring it

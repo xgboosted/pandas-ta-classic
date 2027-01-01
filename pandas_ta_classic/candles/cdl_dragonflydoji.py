@@ -45,7 +45,7 @@ def cdl_dragonflydoji(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Dragonflydoji
 
     A doji with a very short upper shadow and a lower shadow that is not

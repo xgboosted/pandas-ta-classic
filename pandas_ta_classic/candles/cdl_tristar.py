@@ -48,7 +48,7 @@ def cdl_tristar(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Tristar
 
     Three doji, the second gapping away from the first: up, with the

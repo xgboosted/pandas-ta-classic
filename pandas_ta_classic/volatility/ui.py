@@ -17,14 +17,11 @@ def ui(
     scalar: Annotated[float, Bound(gt=0)] = 100,
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(everget=Flag(False))],
-) -> Series | None:
+) -> Series:
     """Indicator: Ulcer Index (UI)"""
     # Validate arguments
     close = verify_series(close, length)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     highest_close = close.rolling(length).max()

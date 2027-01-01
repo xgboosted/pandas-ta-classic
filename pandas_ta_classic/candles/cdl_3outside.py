@@ -34,7 +34,7 @@ def cdl_3outside(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Three Outside Up/Down
 
     A candle whose real body engulfs the previous one's of the opposite

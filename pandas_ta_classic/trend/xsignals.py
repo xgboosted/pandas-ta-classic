@@ -23,7 +23,7 @@ def xsignals(
     trade_offset: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Cross Signals"""
     # Validate Arguments
     signal = verify_series(signal)

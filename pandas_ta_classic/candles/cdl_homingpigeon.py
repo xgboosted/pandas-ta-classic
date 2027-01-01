@@ -51,7 +51,7 @@ def cdl_homingpigeon(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Homingpigeon
 
     A long black candle, then a short black candle whose real body lies

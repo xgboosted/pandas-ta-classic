@@ -53,7 +53,7 @@ def cdl_piercing(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Piercing
 
     A long black candle, then a long white candle that opens below the

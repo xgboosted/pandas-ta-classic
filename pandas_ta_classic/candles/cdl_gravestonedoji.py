@@ -45,7 +45,7 @@ def cdl_gravestonedoji(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Gravestonedoji
 
     A doji with a very short lower shadow and an upper shadow that is

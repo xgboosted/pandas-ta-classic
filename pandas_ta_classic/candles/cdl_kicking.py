@@ -57,7 +57,7 @@ def cdl_kicking(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Kicking
 
     Two marubozu (long candles with very short shadows) of opposite

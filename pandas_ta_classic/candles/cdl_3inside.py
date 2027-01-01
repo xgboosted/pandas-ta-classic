@@ -55,7 +55,7 @@ def cdl_3inside(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Three Inside Up/Down
 
     A long candle, a short candle whose real body lies inside the first

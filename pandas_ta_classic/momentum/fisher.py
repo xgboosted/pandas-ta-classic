@@ -41,16 +41,13 @@ def fisher(
     signal: Annotated[int, Bound(gt=0)] = 1,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Fisher Transform (FISHT)"""
     # Validate Arguments
     _length = max(length, signal)
     high = verify_series(high, _length)
     low = verify_series(low, _length)
     offset = get_offset(offset)
-
-    if high is None or low is None:
-        return None
 
     # Calculate Result
     hl2_ = hl2(high, low)

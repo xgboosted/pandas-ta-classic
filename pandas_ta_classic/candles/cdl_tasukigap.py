@@ -63,7 +63,7 @@ def cdl_tasukigap(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Tasuki Gap
 
     Two candles with a gap between their real bodies, up to a white

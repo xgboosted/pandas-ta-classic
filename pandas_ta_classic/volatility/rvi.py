@@ -9,7 +9,7 @@ from pandas_ta_classic.utils import apply_fill, apply_offset, get_drift, get_off
 from pandas_ta_classic.utils._core import Bound, Flag, OneOf, nan_on_short_input
 
 
-def _rvi_compute(source: Series, length: int, scalar: float, mode: str, drift: int) -> Series | None:
+def _rvi_compute(source: Series, length: int, scalar: float, mode: str, drift: int) -> Series:
     """Core RVI computation for a single source series."""
     std = stdev(source, length)
     pos, neg = unsigned_differences(source, amount=drift)
@@ -52,7 +52,7 @@ def rvi(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Relative Volatility Index (RVI)"""
     # Validate arguments
     # stdev needs at least two rows

@@ -29,7 +29,7 @@ def tsignals(
     trade_offset: Annotated[int, Bound(ge=0)] = 0,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Trend Signals"""
     # Validate Arguments
     trend = verify_series(trend)

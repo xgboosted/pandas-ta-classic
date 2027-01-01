@@ -48,7 +48,7 @@ def cdl_belthold(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Belthold
 
     A long candle that opens at or near its extreme: a white candle with

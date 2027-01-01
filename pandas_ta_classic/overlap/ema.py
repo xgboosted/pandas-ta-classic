@@ -16,7 +16,7 @@ def ema(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(adjust=Flag(False), sma=Flag(True))],
-) -> Series | None:
+) -> Series:
     """Indicator: Exponential Moving Average (EMA)"""
     # Validate Arguments
     adjust = kwargs.pop("adjust")

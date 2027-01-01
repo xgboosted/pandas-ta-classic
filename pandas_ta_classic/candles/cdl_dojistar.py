@@ -50,7 +50,7 @@ def cdl_dojistar(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Dojistar
 
     A long candle, then a doji whose real body gaps away in its

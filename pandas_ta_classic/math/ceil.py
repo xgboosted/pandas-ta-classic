@@ -8,11 +8,9 @@ from pandas_ta_classic.utils._core import nan_on_short_input
 
 
 @nan_on_short_input
-def ceil(close: Series, offset: int | None = None, **kwargs: Any) -> Series | None:
+def ceil(close: Series, offset: int | None = None, **kwargs: Any) -> Series:
     """Vector Ceil (TA-Lib: CEIL)."""
     close = verify_series(close)
-    if close is None:
-        return None
     offset = get_offset(offset)
     result = close.apply(np.ceil)
     result = apply_offset(result, offset)

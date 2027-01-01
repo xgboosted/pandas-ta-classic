@@ -82,7 +82,7 @@ def cdl_3linestrike(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Three-Line Strike
 
     Three same-colored candles with consecutively higher (white) or lower

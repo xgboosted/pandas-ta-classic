@@ -67,7 +67,7 @@ def cdl_ladderbottom(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Ladder Bottom
 
     A 5-candle bullish reversal pattern. Three consecutive black candles

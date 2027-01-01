@@ -17,7 +17,7 @@ def dema(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(adjust=Flag(False), sma=Flag(True))],
-) -> Series | None:
+) -> Series:
     """Indicator: Double Exponential Moving Average (DEMA)"""
     # Validate Arguments
     close = verify_series(close, length)

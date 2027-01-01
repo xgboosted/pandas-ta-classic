@@ -46,7 +46,7 @@ def cdl_marubozu(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Marubozu
 
     A long real body with a very short upper and a very short lower

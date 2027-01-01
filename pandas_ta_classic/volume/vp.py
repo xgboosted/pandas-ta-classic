@@ -14,7 +14,7 @@ def vp(
     volume: Series,
     width: Annotated[int, Bound(gt=0)] = 10,
     **kwargs: Annotated[Any, Options(sort_close=Flag(False))],
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Volume Profile (VP)"""
     # Validate arguments
     # `lookahead=False` asks for output a bar could have produced in real time.

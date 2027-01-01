@@ -56,7 +56,7 @@ def cdl_gapsidesidewhite(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Gap Side-by-Side White Lines
 
     Two white candles of about the same size and the same open, whose

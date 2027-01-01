@@ -45,7 +45,7 @@ def cdl_spinningtop(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Spinningtop
 
     A short real body with an upper and a lower shadow that are each

@@ -71,7 +71,7 @@ def inertia(
     mamode: Annotated[str, OneOf(tuple(ma()))] = 'ema',
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Inertia (INERTIA)"""
     # Validate Arguments
     # rvi() needs length > 1

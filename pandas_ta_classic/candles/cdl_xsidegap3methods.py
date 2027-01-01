@@ -43,7 +43,7 @@ def cdl_xsidegap3methods(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Upside/Downside Gap Three Methods
 
     Two candles of the same color with a gap between their real bodies

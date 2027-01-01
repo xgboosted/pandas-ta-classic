@@ -228,7 +228,7 @@ def apply_fill(
     return series
 
 
-def _on_valid_rows(series: Series, smooth: Callable[[Series], Series | None]) -> Series | None:
+def _on_valid_rows(series: Series, smooth: Callable[[Series], Series]) -> Series:
     """Run *smooth* over *series* from its first valid row on, on *series*'s index.
 
     Smoothing only the valid rows keeps a leading NaN run from seeding the
@@ -359,9 +359,7 @@ def _all_nan_like(result: Any) -> Any:
         empty: Series | DataFrame = Series(np.nan, index=result.index, name=result.name)
     else:
         empty = DataFrame(np.nan, index=result.index, columns=result.columns)
-    for attr in ("name", "category"):
-        if hasattr(result, attr):
-            setattr(empty, attr, getattr(result, attr))
+    empty.name, empty.category = result.name, result.category
     return empty
 
 
@@ -412,9 +410,7 @@ def skip_leading_nan(*names: str, interior: bool = False) -> Callable:
                     bound.arguments[key] = value.iloc[rows]
             result = _call(fn, *bound.args, **bound.kwargs)
             padded = pad_positions(result, primary[0].index, np.arange(size)[rows])
-            for attr in ("name", "category"):
-                if hasattr(result, attr):
-                    setattr(padded, attr, getattr(result, attr))
+            padded.name, padded.category = result.name, result.category
             return padded
 
         return wrapper
@@ -499,9 +495,7 @@ def _nan_like(template: Any, index: Any, rows: int) -> Any:
         out: Any = DataFrame(np.nan, index=target, columns=template.columns, dtype=float)
     else:
         out = Series(np.nan, index=target, name=template.name, dtype=float)
-    for attr in ("name", "category"):
-        if hasattr(template, attr):
-            setattr(out, attr, getattr(template, attr))
+    out.name, out.category = template.name, template.category
     return out
 
 
@@ -552,7 +546,9 @@ def nan_on_short_input(fn: Callable) -> Callable:
     first call and gets the same all-NaN (zero-row) result.
 
     No call returns None: a required parameter passed as None raises
-    ValueError naming it, on every call, inner ones too.
+    ValueError naming it, on every call, inner ones too, and the return
+    annotations, which mypy checks, leave the indicator body no None to return
+    (_call() raises TypeError for one that does).
     """
     sig = inspect.signature(fn)
     # The keyword check runs here because this is the one place that knows a call is
@@ -995,12 +991,11 @@ def _sliding_argextreme(series: Series, length: int, argfunc: Any, reverse: bool
     arr = series.to_numpy(dtype=float)
     m = arr.shape[0]
     result = np.full(m, np.nan)
-    if length <= m:
-        windows = np.lib.stride_tricks.sliding_window_view(arr, length)
-        if reverse:
-            windows = windows[:, ::-1]
-        # argmax/argmin take a NaN for the extreme, so a window holding a missing
-        # bar pointed at the gap (maxindex jumped from 1 to 29). rolling.apply
-        # gives NaN for such a window; so does this.
-        result[length - 1 :] = np.where(np.isnan(windows).any(axis=1), np.nan, argfunc(windows, axis=1))
+    windows = np.lib.stride_tricks.sliding_window_view(arr, length)
+    if reverse:
+        windows = windows[:, ::-1]
+    # argmax/argmin take a NaN for the extreme, so a window holding a missing
+    # bar pointed at the gap (maxindex jumped from 1 to 29). rolling.apply
+    # gives NaN for such a window; so does this.
+    result[length - 1 :] = np.where(np.isnan(windows).any(axis=1), np.nan, argfunc(windows, axis=1))
     return Series(result, index=series.index)

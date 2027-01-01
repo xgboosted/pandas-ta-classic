@@ -94,7 +94,7 @@ def cdl_advanceblock(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Advance Block
 
     A 3-candle bearish reversal pattern. Three consecutive white candles

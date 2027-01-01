@@ -56,7 +56,7 @@ def cdl_rickshawman(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Rickshawman
 
     A doji with two long shadows whose real body lies near the middle of

@@ -68,7 +68,7 @@ def cdl_hikkake(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Hikkake
 
     A stateful pattern that detects an inside bar (bar 2 has lower high

@@ -49,7 +49,7 @@ def stoch_mi(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Stochastic Momentum Index (STOCH_MI)"""
     # Validate Arguments
     _windows_in_order("stoch_mi", fast=fast, slow=slow)
@@ -58,9 +58,6 @@ def stoch_mi(
     low = verify_series(low, _length)
     close = verify_series(close, _length)
     offset = get_offset(offset)
-
-    if high is None or low is None or close is None:
-        return None
 
     # Calculate Result
     if Imports["talib"] and talib:

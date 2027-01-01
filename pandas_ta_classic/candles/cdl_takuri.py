@@ -46,7 +46,7 @@ def cdl_takuri(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Takuri
 
     A dragonfly doji with a very long lower shadow: a doji with a very

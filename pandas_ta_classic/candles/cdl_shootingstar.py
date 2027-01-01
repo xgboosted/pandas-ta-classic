@@ -53,7 +53,7 @@ def cdl_shootingstar(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Shootingstar
 
     A small real body with a long upper shadow and a very short lower

@@ -53,7 +53,7 @@ def cdl_counterattack(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Counterattack
 
     Two long candles of opposite color with equal closes. The second

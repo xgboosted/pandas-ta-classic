@@ -48,7 +48,7 @@ def cdl_closingmarubozu(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Closingmarubozu
 
     A long candle that closes at or near its extreme: a white candle

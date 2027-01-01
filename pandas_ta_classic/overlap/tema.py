@@ -17,7 +17,7 @@ def tema(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(adjust=Flag(False), sma=Flag(True))],
-) -> Series | None:
+) -> Series:
     """Indicator: Triple Exponential Moving Average (TEMA)"""
     # Validate Arguments
     close = verify_series(close, length)

@@ -52,7 +52,7 @@ def cdl_thrusting(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Thrusting
 
     A long black candle, then a white candle that opens below the first

@@ -55,7 +55,7 @@ def cdl_hangingman(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Hangingman
 
     A small real body with a long lower shadow and a very short upper

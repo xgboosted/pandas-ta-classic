@@ -54,7 +54,7 @@ def cdl_harami(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Harami
 
     A long candle, then a short candle whose real body lies inside the

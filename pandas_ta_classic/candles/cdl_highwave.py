@@ -46,7 +46,7 @@ def cdl_highwave(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Highwave
 
     A short real body with a very long upper and a very long lower

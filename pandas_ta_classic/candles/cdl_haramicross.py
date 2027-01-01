@@ -49,7 +49,7 @@ def cdl_haramicross(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Haramicross
 
     A long candle, then a doji whose real body lies inside the first

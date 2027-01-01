@@ -16,7 +16,7 @@ def ao(
     slow: Annotated[int, Bound(gt=0)] = 34,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Awesome Oscillator (AO)"""
     # Validate Arguments
     _windows_in_order("ao", fast=fast, slow=slow)
@@ -25,15 +25,10 @@ def ao(
     low = verify_series(low, _length)
     offset = get_offset(offset)
 
-    if high is None or low is None:
-        return None
-
     # Calculate Result
     median_price = 0.5 * (high + low)
     fast_sma = sma(median_price, fast)
     slow_sma = sma(median_price, slow)
-    if fast_sma is None or slow_sma is None:
-        return None
     ao = fast_sma - slow_sma
 
     # Offset
