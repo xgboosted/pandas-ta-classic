@@ -55,9 +55,9 @@ Calculation:
     SMA = Simple Moving Average
     t = int(0.5 * length) + 1
 
-    ni = close.shift(t) - SMA(close, length)
+    ni = close - SMA(close, length).shift(t)
     if centered:
-        ni = ni.shift(-t)
+        ni = (close.shift(t) - SMA(close, length)).shift(-t)
 
 Args:
     close (pd.Series): Series of 'close's

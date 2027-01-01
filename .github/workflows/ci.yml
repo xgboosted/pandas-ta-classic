@@ -279,7 +279,7 @@ jobs:
   # This job handles placeholder replacement in pyproject.toml:
   #   1. Version is automatically determined by setuptools-scm from git tags (no manual replacement needed)
   #   2. Replaces {{LATEST-N}} placeholders with actual Python versions from matrix
-  #   3. Replaces requires-python = ">=3.{{LATEST-4}}" with actual minimum version
+  #   3. Sets requires-python to the oldest version of the matrix
   #   4. Preserves Development Status :: 5 - Production/Stable and all other classifiers
   pypi-publish:
     runs-on: ubuntu-latest

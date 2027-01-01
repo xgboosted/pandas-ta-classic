@@ -378,6 +378,7 @@ python -m build
 ├── LICENSE                           # MIT
 ├── pyproject.toml                    # Project config, deps, tooling
 ├── Makefile                          # Dev task automation
+├── .pre-commit-config.yaml           # the CI gates as commit and push hooks
 ├── .github/
 │   ├── copilot-instructions.md          # instructs Copilot to read AGENTS.md
 │   ├── dependabot.yml
@@ -428,7 +429,8 @@ python -m build
 │   ├── api/                          # df.ta accessor, strategies, custom indicators, lazy loading
 │   ├── utils/                        # pandas_ta_classic.utils helpers
 │   └── meta/                         # docs, changelog, docstrings, packaging, the test helpers
-└── examples/                         # Jupyter notebooks & sample data
+├── tools/                            # gen_core_stub.py (core.pyi), bench_indicators.py, mutate.py (mutation testing)
+└── examples/                         # Jupyter notebooks, example scripts & sample data
 ```
 
 ## Docs Summary

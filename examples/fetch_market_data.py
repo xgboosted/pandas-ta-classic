@@ -42,7 +42,8 @@ def fetch_alpha_vantage(ticker: str = "SPY", api_key: str | None = None):
         raise ValueError("An Alpha Vantage API key is required.")
 
     ts = TimeSeries(key=api_key, output_format="pandas")
-    df, _ = ts.get_daily(symbol=ticker, outputsize="full")
+    # The latest 100 bars; outputsize="full" needs a premium key.
+    df, _ = ts.get_daily(symbol=ticker)
 
     # Alpha Vantage columns are like "1. open"; normalize to OHLCV.
     df = df.rename(
