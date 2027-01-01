@@ -4,10 +4,11 @@ from typing import Annotated, Any
 from pandas import Series
 
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
-from pandas_ta_classic.utils._core import Bound, nan_on_short_input
+from pandas_ta_classic.utils._core import Bound, nan_on_short_input, skip_leading_nan
 
 
 @nan_on_short_input
+@skip_leading_nan("close", interior=True)
 def edecay(
     close: Series,
     length: Annotated[int, Bound(gt=0)] = 5,

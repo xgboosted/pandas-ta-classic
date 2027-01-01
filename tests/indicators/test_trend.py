@@ -227,6 +227,12 @@ class TestEdecayFormula:
         expected = [10.0] * 5 + [1000.0 * 0.8**k for k in range(21)]
         np.testing.assert_allclose(pandas_ta.edecay(close, length=5).to_numpy(), expected, rtol=1e-12)
 
+    def test_edecay_carries_across_a_missing_bar(self):
+        """A missing bar reads NaN and the decay goes on from the value before it; it used to restart from the close."""
+        signal = pd.Series([1.0, np.nan, 0.0, 0.0, 0.0, 0.0, 0.0])
+        expected = [1.0, np.nan, 0.8, 0.64, 0.512, 0.4096, 0.32768]
+        np.testing.assert_allclose(pandas_ta.edecay(signal, length=5).to_numpy(), expected, rtol=1e-12)
+
     def test_edecay_never_below_close(self):
         """edecay result must always be >= close (floored at close)."""
         close = pd.Series([50.0 + i % 20 for i in range(50)], dtype=float)
