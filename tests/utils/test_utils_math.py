@@ -208,6 +208,34 @@ class TestMathUtilities:
         np.testing.assert_array_equal(self.utils.pascals_triangle(n=5, weighted=True), array_5w)
         np.testing.assert_array_equal(self.utils.pascals_triangle(n=5, weighted=True, inverse=True), array_5iw)
 
+    def test_pascals_triangle_large_rows_do_not_overflow(self):
+        """Rows 63 to 66 fit their entries in int64 while 2**n overflows np.sum()."""
+        from math import comb
+
+        for n in (63, 64, 65, 66, 67, 100):
+            expected = np.array([comb(n, i) / (1 << n) for i in range(n + 1)], dtype=float)
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter("always")
+                got = self.utils.pascals_triangle(n=n, weighted=True)
+                inv = self.utils.pascals_triangle(n=n, weighted=True, inverse=True)
+            assert not caught, f"n={n}: unexpected warnings {[str(w.message) for w in caught]}"
+            np.testing.assert_allclose(got, expected, rtol=1e-14, atol=0)
+            np.testing.assert_allclose(inv, 1.0 - expected, rtol=1e-14, atol=0)
+            assert got.sum() == pytest.approx(1.0)
+
+        # pwma(length=64) negated a constant price and pwma(length=65) returned inf with RuntimeWarning.
+        flat = Series([100.0] * 70)
+        for length in (64, 65, 66):
+            res = pandas_ta.pwma(flat, length=length)
+            np.testing.assert_allclose(res.iloc[length - 1 :], 100.0, rtol=1e-14, atol=0)
+
+        ramp = Series(np.arange(1.0, 71.0))
+        for length in (64, 65):
+            n = length - 1
+            w = np.array([comb(n, i) / (1 << n) for i in range(length)], dtype=float)
+            expected_tail = np.convolve(ramp.to_numpy(), w, mode="valid")
+            np.testing.assert_allclose(pandas_ta.pwma(ramp, length=length).iloc[length - 1 :], expected_tail, rtol=1e-12, atol=1e-12)
+
     def test_symmetric_triangle(self):
         np.testing.assert_array_equal(self.utils.symmetric_triangle(), np.array([1, 1]))
         np.testing.assert_array_equal(self.utils.symmetric_triangle(weighted=True), np.array([0.5, 0.5]))
