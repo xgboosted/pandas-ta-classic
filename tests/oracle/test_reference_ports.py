@@ -100,6 +100,12 @@ def test_ttm_trend(spy):
     _close(got, expected, 0)
 
 
+def test_pgo(spy):
+    # The denominator used to be EMA(ATR(n), n), which smooths the true range twice.
+    expected = ref.pgo(*(spy[c].to_numpy(float) for c in ("high", "low", "close")))
+    _close(ta.pgo(spy.high, spy.low, spy.close), expected, 1e-9)
+
+
 def test_cksp_default_is_tradingview_mode(spy):
     got = ta.cksp(spy.high, spy.low, spy.close)
     assert list(got.columns) == ["CKSPl_10_1_9", "CKSPs_10_1_9"]

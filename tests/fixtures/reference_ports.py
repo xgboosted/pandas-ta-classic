@@ -177,6 +177,11 @@ def ttm_trend(h, l, c, length=6):
     return out
 
 
+def pgo(h, l, c, n=14):
+    """Pretty Good Oscillator (Johnson): distance of close from its SMA, in units of an EMA of true range."""
+    return (c - rolling(c, n, np.mean)) / ema(true_range(h, l, c), n)
+
+
 def cksp(h, l, c, p=10, x=1.0, q=9):
     """Chande Kroll Stop (TradingView built-in): stops from highest high / lowest low and a Wilder ATR."""
     a = rma(true_range(h, l, c), p)
