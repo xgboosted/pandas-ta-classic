@@ -139,6 +139,34 @@ def test_cumulative_log_return_is_the_running_sum_of_log_returns(frame):
     np.testing.assert_allclose(ta.log_return(frame.close, cumulative=True), ta.log_return(frame.close).fillna(0).cumsum(), rtol=0, atol=1e-9)
 
 
+@pytest.mark.parametrize("func", [ta.log_return, ta.percent_return], ids=["log_return", "percent_return"])
+@pytest.mark.parametrize("pad", [1, 5])
+def test_cumulative_returns_anchor_at_first_valid_close(func, pad):
+    """cumulative=True divided by close.iloc[0], turning a leading NaN run into all-NaN."""
+    clean = pd.Series([100.0, 110.0, 121.0, 108.9, 120.0])
+    padded = pd.concat([pd.Series([np.nan] * pad), clean], ignore_index=True)
+
+    expected = func(clean, cumulative=True)
+    got = func(padded, cumulative=True)
+
+    assert got.index.equals(padded.index)
+    assert got.iloc[:pad].isna().all()
+    np.testing.assert_allclose(got.iloc[pad:], expected, rtol=1e-12, atol=1e-12)
+    # Matches the running sum of non-cumulative log returns on the real bars.
+    if func is ta.log_return:
+        running = ta.log_return(padded, cumulative=False).fillna(0.0).cumsum()
+        np.testing.assert_allclose(got.iloc[pad:], running.iloc[pad:], rtol=0, atol=1e-9)
+
+    # All-NaN input stays all-NaN; duplicate index labels with a leading NaN also work.
+    all_nan = pd.Series([np.nan, np.nan, np.nan])
+    assert func(all_nan, cumulative=True).isna().all()
+
+    dup = pd.Series([np.nan, 100.0, 110.0, 121.0], index=["a", "a", "b", "b"])
+    got_dup = func(dup, cumulative=True)
+    assert pd.isna(got_dup.iloc[0])
+    np.testing.assert_allclose(got_dup.iloc[1:], func(dup.iloc[1:], cumulative=True), rtol=1e-12, atol=1e-12)
+
+
 @pytest.mark.parametrize("name", sorted(ta.ma()))
 def test_ma_returns_what_the_moving_average_returns(name, frame):
     # 7 is no moving average's default, so a dispatcher that dropped the options would show

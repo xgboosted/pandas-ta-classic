@@ -24,7 +24,8 @@ def log_return(
 
     # Calculate Result
     if cumulative:
-        log_return = np.log(close / close.iloc[0])
+        valid = np.flatnonzero(close.notna().to_numpy())
+        log_return = np.log(close / close.iloc[valid[0]]) if valid.size else Series(np.nan, index=close.index, dtype=float)
     else:
         log_return = np.log(close / close.shift(length))  # np.log(close).diff(length)
 

@@ -1,6 +1,7 @@
 # Percent Return (PERCENT_RETURN)
 from typing import Annotated, Any
 
+import numpy as np
 from pandas import Series
 
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
@@ -23,7 +24,8 @@ def percent_return(
 
     # Calculate Result
     if cumulative:
-        pct_return = (close / close.iloc[0]) - 1
+        valid = np.flatnonzero(close.notna().to_numpy())
+        pct_return = (close / close.iloc[valid[0]]) - 1 if valid.size else Series(np.nan, index=close.index, dtype=float)
     else:
         pct_return = (close / close.shift(length)) - 1
 
