@@ -194,6 +194,24 @@ def test_vidya_drift(spy, drift):
     assert np.isfinite(got).sum() == len(got) - (14 + drift - 2)
 
 
+@pytest.mark.parametrize("length", [2, 14, 40])
+def test_po(spy, length):
+    # It was 100 * (close - linreg) / linreg, a percent distance from the regression line.
+    got = ta.po(spy.high, spy.low, spy.close, length=length)
+    expected = ref.projection_oscillator(*(spy[c].to_numpy(float) for c in ("high", "low", "close")), length)
+    np.testing.assert_array_equal(got.isna(), np.isnan(expected))
+    _close(got, expected, 1e-9)
+    assert got.dropna().between(-1e-9, 100 + 1e-9).all()
+
+
+def test_po_reads_zero_where_the_bands_meet(spy):
+    # Bars without a range on a straight line: the projection leaves only its rounding between the bands.
+    line = pd.Series(100.1 + 1.37 * np.arange(300), index=spy.index[:300])
+    got = ta.po(line, line, line)
+    assert got.notna().sum() == 300 - 13
+    assert (got.dropna() == 0.0).all()
+
+
 def test_vfi(spy):
     # The snapshot this replaces was 0.0 on every bar: the cutoff was coef * close.
     got = ta.vfi(spy.high, spy.low, spy.close, spy.volume).to_numpy(float)

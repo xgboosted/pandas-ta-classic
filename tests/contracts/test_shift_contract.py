@@ -88,7 +88,6 @@ LEVEL_IS_THE_ANSWER: dict[str, str] = {
     "bias": "close / MA - 1: " + _PERCENT,
     "cfo": "100 * (close - TSF) / close: " + _PERCENT,
     "fosc": "100 * (close - TSF) / close: " + _PERCENT,
-    "po": "100 * (fast - slow) / slow: " + _PERCENT,
     "ppo": "100 * (fast - slow) / slow: " + _PERCENT,
     "natr": "100 * ATR / close: " + _PERCENT,
     "ui": "the RMS of the percent drawdown from the rolling high: " + _PERCENT,
