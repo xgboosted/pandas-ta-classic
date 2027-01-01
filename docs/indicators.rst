@@ -593,7 +593,7 @@ Trend identification and direction indicators:
 
 * *Average Directional Movement Index*: **adx** (also returns +DI and −DI as ``DMP_<length>`` and ``DMN_<length>``)
 * *Average Directional Movement Index Rating*: **adxr**
-* *Archer Moving Averages Trends*: **amat**
+* *Archer Moving Averages Trends*: **amat** (the signals follow the direction of the fast average over ``lookback`` bars; ``slow`` sets only the warm-up, except that a slow average exactly flat over those bars reads 0)
 * *Aroon & Aroon Oscillator*: **aroon**
 * *Choppiness Index*: **chop**
 * *Choppiness Index, true range box*: **choptr** (the box spans the true ranges, as TA-Lib ``CHOPTR``)
@@ -605,14 +605,14 @@ Trend identification and direction indicators:
 * *Directional Index*: **dx**
 * *Exponential Decay*: **edecay** (multiplicative exponential decay; equivalent to tulipy ``edecay``)
 * *Increasing*: **increasing**
-* *Long Run*: **long_run**
+* *Long Run*: **long_run** (1 where the fast average rises over ``length`` bars, whether the slow one rises or falls; add ``fast > slow`` yourself to require an uptrend)
 * *Minus Directional Movement*: **minus_dm** (raw Wilder-smoothed −DM before ATR normalisation; equals TA-Lib ``MINUS_DM``, which ``talib=True`` calls directly)
 * *Parabolic Stop and Reverse*: **psar** (the long and short stops combined equal TA-Lib ``SAR`` bar for bar, so psar has no ``talib`` parameter: ``SAR`` returns neither the acceleration factor nor the reversal column. The ``talib`` parameter was removed in 0.10.0; passing it raises ``TypeError``; a price that touches the stop reverses the trend, so on a flat run the trend reverses on every bar)
 * *Plus Directional Movement*: **plus_dm** (raw Wilder-smoothed +DM before ATR normalisation; equals TA-Lib ``PLUS_DM``, which ``talib=True`` calls directly)
 * *Price Max*: **pmax**
 * *Q Stick*: **qstick** (``ma`` selects any MA of ``help(ta.ma)``, default ``"sma"``; other keywords go to that MA)
 * *Parabolic SAR Extended*: **sarext** (positive while long, negative while short, as TA-Lib ``SAREXT``, which it equals for every parameter)
-* *Short Run*: **short_run**
+* *Short Run*: **short_run** (1 where the fast average falls over ``length`` bars, whether the slow one rises or falls; add ``fast < slow`` yourself to require a downtrend)
 * *Trend Signals*: **tsignals**
 * *TTM Trend*: **ttm_trend** (+1 when the close is above the average HL2 of the previous ``length`` bars, −1 at or below it; NaN until that average exists and on bars whose close is missing)
 * *Vertical Horizontal Filter*: **vhf**
@@ -652,7 +652,7 @@ Volume analysis indicators:
 
 * *Accumulation/Distribution Index*: **ad**
 * *Accumulation/Distribution Oscillator*: **adosc**
-* *Archer On-Balance Volume*: **aobv**
+* *Archer On-Balance Volume*: **aobv** (the run signals follow the direction of the fast average of OBV, as in ``amat``)
 * *Chaikin Money Flow*: **cmf**
 * *Elder's Force Index*: **efi**
 * *Ease of Movement*: **eom**
