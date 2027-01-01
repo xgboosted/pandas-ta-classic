@@ -45,7 +45,7 @@ def cdl_longleggeddoji(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Longleggeddoji
 
     A doji with at least one long shadow.
@@ -59,7 +59,7 @@ def cdl_longleggeddoji(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with 100 / 0, or None. 100 marks the doji, not a direction.
+        A Series with 100 / 0. 100 marks the doji, not a direction.
 
     Example:
         >>> result = cdl_longleggeddoji(df.open, df.high, df.low, df.close)

@@ -34,16 +34,13 @@ def mcgd(
     offset: int | None = None,
     c: Annotated[float, Bound(gt=0)] = 1,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: McGinley Dynamic Indicator"""
     # Validate arguments
     if c > 1:
         raise ValueError(f"mcgd() c must be a number > 0 and <= 1, got {c!r}")
     close = verify_series(close, length)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     c_arr = close.to_numpy(dtype=float)

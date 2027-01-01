@@ -21,7 +21,7 @@ def skew(
     length: Annotated[int, Bound(gt=2)] = 30,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Skew"""
     # Validate Arguments
     # The adjusted Fisher-Pearson skew divides by (n - 2), so it is undefined
@@ -32,9 +32,6 @@ def skew(
     close = verify_series(close, max(length, min_periods))
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     # Pure numpy rolling skewness (adjusted Fisher-Pearson) for cross-version
     # determinism.
     m2, m3 = np_rolling_moments(close.values, length, 2, 3, min_periods=min_periods)
@@ -43,7 +40,7 @@ def skew(
     n_eff: np.ndarray | np.float64
     if min_periods < length:
         n_eff = np.full(len(close), np.float64(length))
-        for pos in range(min_periods - 1, min(length - 1, len(close))):
+        for pos in range(min_periods - 1, length - 1):
             n_eff[pos] = pos + 1
     else:
         n_eff = np.float64(length)

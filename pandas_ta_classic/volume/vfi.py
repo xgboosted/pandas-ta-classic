@@ -33,7 +33,7 @@ def vfi(
     mamode: Annotated[str, OneOf(tuple(ma()))] = 'ema',
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Volume Flow Indicator (VFI)"""
     # Validate arguments
     _length = max(length, _VINTER_LENGTH) + 1
@@ -42,9 +42,6 @@ def vfi(
     close = verify_series(close, _length)
     volume = verify_series(volume, _length)
     offset = get_offset(offset)
-
-    if high is None or low is None or close is None or volume is None:
-        return None
 
     # Calculate Result, as Katsanos and LazyBear define it. The previous version
     # used the close for the typical price, a cutoff of coef * close (a 20 % move
@@ -55,8 +52,7 @@ def vfi(
     # Population deviation (Pine's stdev) of the log change. Pure numpy: an
     # all-finite window is required, so a missing bar leaves its windows NaN.
     vinter = np.full(inter.size, np.nan)
-    if _VINTER_LENGTH <= inter.size:
-        vinter[_VINTER_LENGTH - 1 :] = np.lib.stride_tricks.sliding_window_view(inter, _VINTER_LENGTH).std(axis=1)
+    vinter[_VINTER_LENGTH - 1 :] = np.lib.stride_tricks.sliding_window_view(inter, _VINTER_LENGTH).std(axis=1)
     cutoff = coef * vinter * close.to_numpy(dtype=float)
 
     vave = volume.rolling(length).mean().shift(1)
@@ -79,8 +75,6 @@ def vfi(
 
     # Smooth VFI
     vfi = ma(mamode, vfi, length=3)
-    if vfi is None:
-        return None
 
     # Offset
     vfi = apply_offset(vfi, offset)

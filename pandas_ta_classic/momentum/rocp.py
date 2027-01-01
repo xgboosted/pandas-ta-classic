@@ -16,14 +16,11 @@ def rocp(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Rate of Change Percentage (ROCP)"""
     # Validate Arguments
     close = verify_series(close, length)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     if Imports["talib"] and talib:

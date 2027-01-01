@@ -29,14 +29,10 @@ def tsignals(
     trade_offset: Annotated[int, Bound(ge=0)] = 0,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Trend Signals"""
     # Validate Arguments
-    if trend is None:
-        raise ValueError("tsignals() requires a 'trend' Series; it has no default")
     trend = verify_series(trend)
-    if trend is None:
-        return None
 
     _reject_trend_reset("tsignals", kwargs)
     # a negative shift would move entries/exits onto earlier bars (look-ahead)

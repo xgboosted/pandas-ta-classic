@@ -53,7 +53,7 @@ def cdl_invertedhammer(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Invertedhammer
 
     A small real body with a long upper shadow and a very short lower
@@ -68,7 +68,7 @@ def cdl_invertedhammer(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with 100 (bullish) / 0, or None.
+        A Series with 100 (bullish) / 0.
 
     Example:
         >>> result = cdl_invertedhammer(df.open, df.high, df.low, df.close)

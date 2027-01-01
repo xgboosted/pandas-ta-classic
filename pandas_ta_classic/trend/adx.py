@@ -31,7 +31,7 @@ def adx(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: ADX"""
     # Validate Arguments
     assert lensig is not None  # resolved to length by default_from; narrows the type for mypy
@@ -41,9 +41,6 @@ def adx(
     close = verify_series(close, length)
     drift = get_drift(drift)
     offset = get_offset(offset)
-
-    if high is None or low is None or close is None:
-        return None
 
     # Calculate Result
     # TA-Lib cannot express a non-default drift, mamode, scalar; run natively instead of ignoring it
@@ -62,20 +59,12 @@ def adx(
             # instead started every DI/DX/ADX value from a different level
             # and left ADX up to ~50% off TA-Lib in the first bars.
             tr = true_range(high=high, low=low, close=close, drift=drift)
-            if tr is None:
-                return None
             dmp, dmn = wilder_di(pos, neg, tr, length, scalar)
         else:
             atr_ = atr(high=high, low=low, close=close, length=length)
-            if atr_ is None:
-                return None
             k = scalar / atr_
             _dmp_ma = ma(mamode, pos, length=length)
-            if _dmp_ma is None:
-                return None
             _dmn_ma = ma(mamode, neg, length=length)
-            if _dmn_ma is None:
-                return None
             # atr_ is 0.0 for a window with no true range, so k is inf and
             # k * 0 is NaN. Both DI read 0.0 there, as on the rma path above.
             dmp = (k * _dmp_ma).mask(atr_ == 0, 0.0)
@@ -86,8 +75,6 @@ def adx(
         denominator = dmp + dmn
         dx = (scalar * (dmp - dmn).abs() / denominator).mask(denominator == 0, 0.0)
         adx_arr = ma(mamode, dx, length=lensig)
-        if adx_arr is None:
-            return None
 
     # Offset
     dmp, dmn, adx_arr = apply_offset([dmp, dmn, adx_arr], offset)

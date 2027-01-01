@@ -45,7 +45,7 @@ def cdl_gravestonedoji(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Gravestonedoji
 
     A doji with a very short lower shadow and an upper shadow that is
@@ -60,7 +60,7 @@ def cdl_gravestonedoji(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with 100 / 0, or None. 100 marks the doji, not a direction.
+        A Series with 100 / 0. 100 marks the doji, not a direction.
 
     Example:
         >>> result = cdl_gravestonedoji(df.open, df.high, df.low, df.close)

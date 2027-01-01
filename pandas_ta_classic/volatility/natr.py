@@ -30,7 +30,7 @@ def natr(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Normalized Average True Range (NATR)"""
     # Validate arguments
     high = verify_series(high, length)
@@ -38,9 +38,6 @@ def natr(
     close = verify_series(close, length)
     drift = get_drift(drift)
     offset = get_offset(offset)
-
-    if high is None or low is None or close is None:
-        return None
 
     # Calculate Result
     # TA-Lib cannot express a non-default drift, mamode, scalar; run natively instead of ignoring it
@@ -59,8 +56,6 @@ def natr(
             talib=False,
             drift=drift,
         )
-        if _atr is None:
-            return None
         natr *= _atr
 
     # Offset

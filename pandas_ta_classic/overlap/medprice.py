@@ -15,7 +15,7 @@ def medprice(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Median Price (MEDPRICE)
 
     Per-bar (High + Low) / 2.  Equivalent to ta.hl2 (per-bar).
@@ -26,9 +26,6 @@ def medprice(
     high = verify_series(high)
     low = verify_series(low)
     offset = get_offset(offset)
-
-    if high is None or low is None:
-        return None
 
     if Imports["talib"] and talib:
         from talib import MEDPRICE

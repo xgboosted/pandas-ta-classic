@@ -20,7 +20,7 @@ def qstick(
     length: Annotated[int, Bound(gt=0)] = 10,
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(ma=OneOf(tuple(ma()), default='sma'))],
-) -> Series | None:
+) -> Series:
     """Indicator: Q Stick"""
     # Validate Arguments
     mamode = kwargs.pop("ma")
@@ -30,9 +30,6 @@ def qstick(
     close = verify_series(close, length)
     offset = get_offset(offset)
 
-    if open_ is None or close is None:
-        return None
-
     # Calculate Result
     # A doji's body is 0, and the average of the last `length` bodies is what
     # this reports -- nothing divides by it, so non_zero_range()'s epsilon only
@@ -40,9 +37,6 @@ def qstick(
     diff = close - open_
 
     qstick = ma(mamode, diff, length=length, **kwargs)
-
-    if qstick is None:
-        return None
 
     # Offset
     qstick = apply_offset(qstick, offset)

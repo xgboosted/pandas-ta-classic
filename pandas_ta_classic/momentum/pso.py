@@ -42,7 +42,7 @@ def pso(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Premier Stochastic Oscillator (PSO)"""
     # Validate Arguments
     _length = length + 2 * (smooth - 1)
@@ -50,9 +50,6 @@ def pso(
     low = verify_series(low, _length)
     close = verify_series(close, _length)
     offset = get_offset(offset)
-
-    if high is None or low is None or close is None:
-        return None
 
     # Calculate Result
     if Imports["talib"] and talib:

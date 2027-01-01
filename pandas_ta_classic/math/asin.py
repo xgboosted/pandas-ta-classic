@@ -8,11 +8,9 @@ from pandas_ta_classic.utils._core import nan_on_short_input
 
 
 @nan_on_short_input
-def asin(close: Series, offset: int | None = None, **kwargs: Any) -> Series | None:
+def asin(close: Series, offset: int | None = None, **kwargs: Any) -> Series:
     """Vector Trigonometric ASin (TA-Lib: ASIN)."""
     close = verify_series(close)
-    if close is None:
-        return None
     offset = get_offset(offset)
     result = close.apply(np.arcsin)
     result = apply_offset(result, offset)

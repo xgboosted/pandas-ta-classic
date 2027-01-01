@@ -35,12 +35,10 @@ def hwma(
     nc: Annotated[float, Bound(gt=0, lt=1)] = 0.1,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Holt-Winter Moving Average"""
     # Validate Arguments
     close = verify_series(close)
-    if close is None:
-        return None
     offset = get_offset(offset)
 
     # Calculate Result

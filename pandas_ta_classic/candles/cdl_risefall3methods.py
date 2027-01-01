@@ -78,7 +78,7 @@ def cdl_risefall3methods(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Rising/Falling Three Methods
 
     A 5-candle continuation pattern. Rising Three Methods: long white
@@ -95,7 +95,7 @@ def cdl_risefall3methods(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with +100 (rising) / -100 (falling) / 0, or None.
+        A Series with +100 (rising) / -100 (falling) / 0.
 
     Example:
         >>> result = cdl_risefall3methods(df.open, df.high, df.low, df.close)

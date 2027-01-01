@@ -49,7 +49,7 @@ def cdl_haramicross(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Haramicross
 
     A long candle, then a doji whose real body lies inside the first
@@ -64,7 +64,7 @@ def cdl_haramicross(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with 100 (bullish) / -100 (bearish) / 0, or None; 80 / -80 when one end
+        A Series with 100 (bullish) / -100 (bearish) / 0; 80 / -80 when one end
         of the two real bodies is equal.
 
     Example:

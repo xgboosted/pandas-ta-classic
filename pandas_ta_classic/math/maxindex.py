@@ -14,12 +14,10 @@ def maxindex(
     length: Annotated[int, Bound(gt=0)] = 30,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Window-relative index of the Maximum value over *length* periods."""
     close = verify_series(close, length)
     offset = get_offset(offset)
-    if close is None:
-        return None
     result = _sliding_argextreme(close, length, np.argmax)
     result = apply_offset(result, offset)
     result = apply_fill(result, **kwargs)
