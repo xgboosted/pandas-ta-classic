@@ -16,7 +16,7 @@ def cci(
     high: Series,
     low: Series,
     close: Series,
-    length: Annotated[int, Bound(gt=0)] = 14,
+    length: Annotated[int, Bound(gt=1)] = 14,
     c: Annotated[float, Bound(gt=0)] = 0.015,
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
@@ -30,7 +30,7 @@ def cci(
     offset = get_offset(offset)
 
     # Calculate Result
-    if Imports["talib"] and talib and c == 0.015 and length > 1:
+    if Imports["talib"] and talib and c == 0.015:
         from talib import CCI
 
         cci = CCI(high, low, close, length)
@@ -79,7 +79,7 @@ Args:
     high (pd.Series): Series of 'high's
     low (pd.Series): Series of 'low's
     close (pd.Series): Series of 'close's
-    length (int): It's period. Default: 14
+    length (int): It's period, at least 2. Default: 14
     c (float): Scaling Constant. Default: 0.015
     talib (bool): If TA Lib is installed and talib is True, Returns the TA Lib
         version. Default: False

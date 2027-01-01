@@ -18,7 +18,7 @@ from pandas_ta_classic.utils._core import Bound, Flag, nan_on_short_input
 @nan_on_short_input
 def cmo(
     close: Series,
-    length: Annotated[int, Bound(gt=0)] = 14,
+    length: Annotated[int, Bound(gt=1)] = 14,
     scalar: Annotated[float, Bound()] = 100,
     talib: Annotated[bool, Flag()] = False,
     drift: int | None = None,
@@ -33,7 +33,7 @@ def cmo(
 
     # Calculate Result
     # TA-Lib cannot express a non-default drift, scalar; run natively instead of ignoring it
-    if Imports["talib"] and talib and scalar == 100 and drift == 1 and length > 1:
+    if Imports["talib"] and talib and scalar == 100 and drift == 1:
         from talib import CMO
 
         cmo = CMO(close, length)
@@ -87,12 +87,12 @@ Calculation:
 
 Args:
     close (pd.Series): Series of 'close's
-    length (int): The period. Default: 14
+    length (int): The period, at least 2. Default: 14
     scalar (float): How much to magnify. Default: 100
     talib (bool): If TA Lib is installed and talib is True, Returns the TA Lib
-        version. Without TA Lib, or with another scalar, drift or a length of
-        1, talib=True runs TA Lib's method natively: PSUM and NSUM are RMA
-        averages instead of sums. Default: False
+        version. Without TA Lib, or with another scalar or drift, talib=True
+        runs TA Lib's method natively: PSUM and NSUM are RMA averages instead of
+        sums. Default: False
     drift (int): The difference period. Default: 1
     offset (int): How many periods to offset the result. Default: 0
 

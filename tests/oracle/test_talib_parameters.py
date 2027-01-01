@@ -295,7 +295,7 @@ def talib_calls(monkeypatch):
 
 @pytest.mark.parametrize(("name", "param"), params(_bounded_parameters(), _PATHS_DIFFER))
 def test_a_value_talib_rejects_runs_natively(name, param, talib_calls):
-    """rsi(length=1, talib=True) raised TA-Lib's bare Exception("Bad Parameter") where
+    """willr(length=1, talib=True) raised TA-Lib's bare Exception("Bad Parameter") where
     talib=False computes. A value TA-Lib rejects is one it cannot express, so the call
     computes natively, and both paths compute or raise alike at the edges below
     (AGENTS.md rule 6). TA-Lib's upper bound on periods (100000) is not checked here.

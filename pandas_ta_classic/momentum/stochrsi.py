@@ -49,7 +49,7 @@ def _stochrsi_result_df(k_series, d_series, length, rsi_length, k, d):
 def stochrsi(
     close: Series,
     length: Annotated[int, Bound(gt=0)] = 14,
-    rsi_length: Annotated[int, Bound(gt=0)] = 14,
+    rsi_length: Annotated[int, Bound(gt=1)] = 14,
     k: Annotated[int, Bound(gt=0)] = 3,
     d: Annotated[int, Bound(gt=0)] = 3,
     mamode: Annotated[str, OneOf(tuple(ma()))] = 'sma',
@@ -67,8 +67,8 @@ def stochrsi(
     # (fastk_period), so it can only express the native path when k == 1 (no
     # %K smoothing).  Its timeperiod is the RSI period (rsi_length), its
     # fastk_period the stochastic range (length), and fastd_period the %D
-    # smoothing (d).  Any other k or mamode, or an RSI period of 1 (TA-Lib rejects it), runs natively.
-    if Imports["talib"] and talib and mamode == "sma" and k == 1 and rsi_length > 1:
+    # smoothing (d).  Any other k or mamode runs natively.
+    if Imports["talib"] and talib and mamode == "sma" and k == 1:
         from talib import STOCHRSI as _STOCHRSI
 
         fastk, fastd = _STOCHRSI(close, timeperiod=rsi_length, fastk_period=length, fastd_period=d)
@@ -136,7 +136,7 @@ Calculation:
 Args:
     close (pd.Series): Series of 'close's
     length (int): The STOCHRSI period. Default: 14
-    rsi_length (int): RSI period. Default: 14
+    rsi_length (int): RSI period, at least 2. Default: 14
     k (int): The %K period, the smoothing of STOCHRSI. Default: 3
     d (int): The %D period, the smoothing of STOCHRSIk. Default: 3
     mamode (str): See ```help(ta.ma)```. Default: 'sma'

@@ -70,7 +70,7 @@ def _qqe_loop(rsi_arr, ub_arr, lb_arr, m):
 @skip_leading_nan("close")
 def qqe(
     close: Series,
-    length: Annotated[int, Bound(gt=0)] = 14,
+    length: Annotated[int, Bound(gt=1)] = 14,
     smooth: Annotated[int, Bound(gt=0)] = 5,
     factor: Annotated[float, Bound()] = 4.236,
     mamode: Annotated[str, OneOf(tuple(ma()))] = 'ema',
@@ -170,7 +170,7 @@ Calculation:
 
 Args:
     close (pd.Series): Series of 'close's
-    length (int): RSI period. Default: 14
+    length (int): RSI period, at least 2. Default: 14
     smooth (int): RSI smoothing period. Default: 5
     factor (float): QQE Factor. Default: 4.236
     mamode (str): See ```help(ta.ma)```. Default: 'ema'

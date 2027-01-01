@@ -24,7 +24,7 @@ def mfi(
     low: Series,
     close: Series,
     volume: Series,
-    length: Annotated[int, Bound(gt=0)] = 14,
+    length: Annotated[int, Bound(gt=1)] = 14,
     talib: Annotated[bool, Flag()] = False,
     drift: int | None = None,
     offset: int | None = None,
@@ -41,7 +41,7 @@ def mfi(
 
     # Calculate Result
     # TA-Lib cannot express a non-default drift; run natively instead of ignoring it
-    if Imports["talib"] and talib and drift == 1 and length > 1:
+    if Imports["talib"] and talib and drift == 1:
         from talib import MFI
 
         mfi = MFI(high, low, close, volume, length)
@@ -108,7 +108,7 @@ Args:
     low (pd.Series): Series of 'low's
     close (pd.Series): Series of 'close's
     volume (pd.Series): Series of 'volume's
-    length (int): The sum period. Default: 14
+    length (int): The sum period, at least 2. Default: 14
     talib (bool): If TA Lib is installed and talib is True, Returns the TA Lib
         version. Default: False
     drift (int): The difference period. Default: 1
