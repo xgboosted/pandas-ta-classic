@@ -261,6 +261,12 @@ class TestDecayFormula:
         expected = [0.0, 0.0, 0.0, 1.0, 0.8, 0.6, 0.4, 0.2, 0.0, 0.0]
         np.testing.assert_allclose(pandas_ta.decay(signal, length=5).to_numpy(), expected, rtol=0, atol=1e-12)
 
+    @pytest.mark.parametrize("removed", ["mode", "kind"])
+    def test_decay_has_no_exponential_mode(self, removed):
+        """The exponential mode stepped down from the previous close, so a signal was gone after one bar; edecay is the exponential decay."""
+        with pytest.raises(TypeError, match=rf"decay\(\) got an unexpected keyword argument '{removed}'"):
+            pandas_ta.decay(pd.Series([1.0] * 10), **{removed: "exp"})
+
     def test_decay_carries_across_a_missing_bar(self):
         signal = pd.Series([1.0, np.nan, 0.0, 0.0, 0.0, 0.0, 0.0])
         expected = [1.0, np.nan, 0.8, 0.6, 0.4, 0.2, 0.0]

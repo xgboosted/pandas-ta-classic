@@ -567,9 +567,7 @@ class AnalysisIndicators:
         offset: int | None = None,
         **kwargs: Any,
     ) -> DataFrame: ...
-    def decay(
-        self, kind: str | None = 'linear', length: int | None = 5, mode: str | None = 'linear', offset: int | None = None, **kwargs: Any
-    ) -> Series: ...
+    def decay(self, length: int | None = 5, offset: int | None = None, **kwargs: Any) -> Series: ...
     def decreasing(
         self,
         length: int | None = 1,
