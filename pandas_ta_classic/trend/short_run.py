@@ -20,14 +20,9 @@ def short_run(
 ) -> Series | None:
     """Indicator: Short Run"""
     # Validate Arguments
-    if fast is None or slow is None:
-        raise ValueError("short_run() requires 'fast' and 'slow' Series; they have no default")
     fast = verify_series(fast, length)
     slow = verify_series(slow, length)
     offset = get_offset(offset)
-
-    if fast is None or slow is None:
-        return None
 
     # Calculate Result
     pt = decreasing(fast, length, asint=False) & increasing(slow, length, asint=False)  # potential top or top

@@ -155,7 +155,7 @@ def linear_regression(x: Series, y: Series) -> dict:
     return _linear_regression_np(x, y)
 
 
-def pascals_triangle(n: int | None = None, *, weighted: bool = False, inverse: bool = False) -> np.ndarray | None:
+def pascals_triangle(n: int | None = None, *, weighted: bool = False, inverse: bool = False) -> np.ndarray:
     """Pascal's Triangle
 
     Returns a numpy array of the nth row of Pascal's Triangle.
@@ -184,7 +184,7 @@ def pascals_triangle(n: int | None = None, *, weighted: bool = False, inverse: b
     return triangle
 
 
-def symmetric_triangle(n: int | None = None, *, weighted: bool = False) -> list[int] | np.ndarray | None:
+def symmetric_triangle(n: int | None = None, *, weighted: bool = False) -> list[int] | np.ndarray:
     """Symmetric Triangle with n >= 1
 
     Returns the nth row of Symmetric Triangle: a list, or a numpy array with
@@ -195,14 +195,12 @@ def symmetric_triangle(n: int | None = None, *, weighted: bool = False) -> list[
     n = _pos_int(n, 2, "n")  # n=0 used to return None
     weighted = _bool_param(weighted, False, "weighted")
 
-    triangle = None
+    triangle: list[int]
     if n == 1:
         triangle = [1]
-
-    if n == 2:
+    elif n == 2:
         triangle = [1, 1]
-
-    if n > 2:
+    else:
         if n % 2 == 0:
             front = [i + 1 for i in range(mfloor(n / 2))]
             triangle = front + front[::-1]
@@ -212,7 +210,7 @@ def symmetric_triangle(n: int | None = None, *, weighted: bool = False) -> list[
             front.pop()
             triangle += front[::-1]
 
-    if weighted and isinstance(triangle, list):
+    if weighted:
         triangle_arr: np.ndarray = np.array(triangle)
         triangle_sum: float = float(np.sum(triangle_arr))
         triangle_weights: np.ndarray = triangle_arr / triangle_sum

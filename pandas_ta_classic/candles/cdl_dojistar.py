@@ -66,7 +66,7 @@ def cdl_dojistar(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with 100 (bullish) / -100 (bearish) / 0, or None.
+        A Series with 100 (bullish) / -100 (bearish) / 0.
 
     Example:
         >>> result = cdl_dojistar(df.open, df.high, df.low, df.close)

@@ -191,19 +191,17 @@ class TestLinregDegreesDefault:
 # ---------------------------------------------------------------------------
 
 
-class TestHl2Hlc3NoneGuard:
-    """hl2 and hlc3 must return None when given an invalid/empty series."""
+class TestHl2Hlc3MissingInput:
+    """hl2 and hlc3 raise on a missing series, naming it (they returned None)."""
 
-    def test_hl2_returns_none_on_none_high(self):
-        """hl2(None, valid) must return None, not raise."""
-        result = pandas_ta.hl2(None, pd.Series([1.0, 2.0], dtype=float))
-        assert result is None
+    def test_hl2_raises_on_none_high(self):
+        with pytest.raises(ValueError, match=r"^hl2\(\) requires 'high', got None$"):
+            pandas_ta.hl2(None, pd.Series([1.0, 2.0], dtype=float))
 
-    def test_hlc3_returns_none_on_none_high(self):
-        """hlc3(None, valid, valid) must return None, not raise."""
+    def test_hlc3_raises_on_none_high(self):
         v = pd.Series([1.0, 2.0], dtype=float)
-        result = pandas_ta.hlc3(None, v, v, talib=False)
-        assert result is None
+        with pytest.raises(ValueError, match=r"^hlc3\(\) requires 'high', got None$"):
+            pandas_ta.hlc3(None, v, v, talib=False)
 
     def test_hl2_valid_input_returns_series(self):
         """hl2 with valid inputs must return the midpoint Series."""

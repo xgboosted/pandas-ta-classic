@@ -218,7 +218,7 @@ def run_pattern(
         fill_method (value, optional): Type of fill method
 
     Returns:
-        A pandas Series with the pattern result, or None if validation fails.
+        A pandas Series with the pattern result.
     """
     open_ = verify_series(open_)
     high = verify_series(high)

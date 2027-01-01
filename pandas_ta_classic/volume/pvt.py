@@ -27,17 +27,12 @@ def pvt(
     # Validate arguments
     close = verify_series(close)
     volume = verify_series(volume)
-    if close is None or volume is None:
-        return None
     drift = get_drift(drift)
     offset = get_offset(offset)
 
     # Calculate Result
     # The fractional change, as in TA-Lib's PVT; a percent made it 100 times larger (#344).
     roc_ = roc(close=close, length=drift, scalar=1)
-    if roc_ is None:
-        # Fewer rows than drift: there is no rate of change to accumulate.
-        return None
     pv = roc_ * volume
     pvt = pv.cumsum()
 

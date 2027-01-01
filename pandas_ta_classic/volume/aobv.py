@@ -37,13 +37,13 @@ def aobv(
     # Validate arguments
     _windows_in_order("aobv", fast=fast, slow=slow)
     _ma_windows(mamode, fast=fast)
-    _length = max(fast, slow, max_lookback, min_lookback)
+    run_length = kwargs.pop("run_length")
+    _length = max(fast, slow, max_lookback, min_lookback, run_length)
     close = verify_series(close, _length)
     volume = verify_series(volume, _length)
     offset = get_offset(offset)
     # The fill applies to the result only: forwarded, it filled the inner warm-up and changed real values
     fill_kwargs = {key: kwargs.pop(key) for key in ("fillna", "fill_method") if key in kwargs}
-    run_length = kwargs.pop("run_length")
 
     if close is None or volume is None:
         return None

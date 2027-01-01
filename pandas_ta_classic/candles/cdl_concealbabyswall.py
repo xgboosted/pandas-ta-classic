@@ -91,7 +91,7 @@ def cdl_concealbabyswall(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with +100 (bullish) / 0, or None.
+        A Series with +100 (bullish) / 0.
 
     Example:
         >>> result = cdl_concealbabyswall(df.open, df.high, df.low, df.close)

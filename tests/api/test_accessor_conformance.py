@@ -45,8 +45,6 @@ class TestAccessorConformance:
             except Exception:  # noqa: BLE001, S112 - indicators that need extra inputs are out of scope here
                 continue
 
-            if result is None and name in self.NEEDS_AN_EXTRA_ARGUMENT:
-                continue
             if not isinstance(result, (Series, DataFrame)):
                 failures.append(f"{name}: got {type(result).__name__}")
 

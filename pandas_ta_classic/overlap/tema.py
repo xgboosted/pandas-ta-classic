@@ -28,9 +28,6 @@ def tema(
     adjust = kwargs.get("adjust")
     seed_sma = kwargs.get("sma")
 
-    if close is None:
-        return None
-
     # Calculate Result
     if Imports["talib"] and talib and not adjust and seed_sma:
         from talib import TEMA
@@ -38,8 +35,6 @@ def tema(
         tema = TEMA(close, length)
     else:
         emas = _ema_chain(close, length, 3, **kwargs)
-        if emas is None or len(emas) < 3:
-            return None
         ema1, ema2, ema3 = emas[0], emas[1], emas[2]
         tema = 3 * (ema1 - ema2) + ema3
 

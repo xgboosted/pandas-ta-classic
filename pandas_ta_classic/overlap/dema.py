@@ -29,9 +29,6 @@ def dema(
     adjust = kwargs.get("adjust")
     seed_sma = kwargs.get("sma")
 
-    if close is None:
-        return None
-
     # Calculate Result
     if Imports["talib"] and talib and not adjust and seed_sma:
         from talib import DEMA
@@ -39,8 +36,6 @@ def dema(
         dema = DEMA(close, length)
     else:
         emas = _ema_chain(close, length, 2, **kwargs)
-        if emas is None or len(emas) < 2:
-            return None
         ema1, ema2 = emas[0], emas[1]
         dema = 2 * ema1 - ema2
 

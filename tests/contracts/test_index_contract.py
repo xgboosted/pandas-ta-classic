@@ -773,7 +773,7 @@ def test_the_accessor_sweeps_actually_compute() -> None:
         result = method(**_accessor_kwargs(name, method, frame))
         if result is df:
             identity.append(name)
-        elif result is None or not np.asarray(result.notna()).any():
+        elif not np.asarray(result.notna()).any():
             empty.append(name)
 
     assert not identity, f"the accessor handed the input frame back for {identity} -- the sweeps above did not run them"
@@ -875,7 +875,7 @@ class TestApplyFillHonoured:
         del cls.df
 
     def _assert_fillna_removes_nans(self, result, indicator_name):
-        assert result is not None, f"{indicator_name} returned None unexpectedly"
+        assert isinstance(result, (pd.Series, pd.DataFrame)), f"{indicator_name} returned {type(result).__name__}"
         if isinstance(result, pd.DataFrame):
             nan_count = int(result.isna().sum().sum())
         else:

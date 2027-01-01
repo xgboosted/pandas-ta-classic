@@ -12,19 +12,11 @@ from pandas_ta_classic.utils._core import Bound, Flag, OneOf, nan_on_short_input
 def _rvi_compute(source: Series, length: int, scalar: float, mode: str, drift: int) -> Series | None:
     """Core RVI computation for a single source series."""
     std = stdev(source, length)
-    if std is None:
-        # stdev returned None (input shorter than its window): propagate None
-        # instead of multiplying by it.
-        return None
     pos, neg = unsigned_differences(source, amount=drift)
     pos_std = pos * std
     neg_std = neg * std
     pos_avg = ma(mode, pos_std, length=length)
-    if pos_avg is None:
-        return None
     neg_avg = ma(mode, neg_std, length=length)
-    if neg_avg is None:
-        return None
     # A window with zero standard deviation has no up or down deviation to
     # weigh, so this divides 0/0. It reads 0.0, the convention TA-Lib applies
     # for a degenerate window; see tests/contracts/test_degenerate_input.py.
@@ -33,28 +25,18 @@ def _rvi_compute(source: Series, length: int, scalar: float, mode: str, drift: i
 
 
 def _rvi_mode(refined, thirds, high, low, close, length, scalar, mamode, drift):
-    """Compute RVI for the requested mode; returns (series, mode_str) or None."""
+    """Compute RVI for the requested mode; returns (series, mode_str)."""
     if refined:
         high_rvi = _rvi_compute(high, length, scalar, mamode, drift)
-        if high_rvi is None:
-            return None
         low_rvi = _rvi_compute(low, length, scalar, mamode, drift)
-        if low_rvi is None:
-            return None
         return 0.5 * (high_rvi + low_rvi), "r"
     if thirds:
         high_rvi = _rvi_compute(high, length, scalar, mamode, drift)
-        if high_rvi is None:
-            return None
         low_rvi = _rvi_compute(low, length, scalar, mamode, drift)
-        if low_rvi is None:
-            return None
         close_rvi = _rvi_compute(close, length, scalar, mamode, drift)
-        if close_rvi is None:
-            return None
         return (high_rvi + low_rvi + close_rvi) / 3.0, "t"
     result = _rvi_compute(close, length, scalar, mamode, drift)
-    return (result, "") if result is not None else None
+    return result, ""
 
 
 @nan_on_short_input
@@ -80,9 +62,6 @@ def rvi(
     drift = get_drift(drift)
     offset = get_offset(offset)
 
-    if close is None:
-        return None
-
     if refined or thirds:
         # Not given at all is a caller error: both modes are defined over
         # high/low, and returning None made rvi(close, refined=True) look like
@@ -92,13 +71,9 @@ def rvi(
             raise ValueError(f"rvi() {mode}=True needs both high and low")
         high = verify_series(high)
         low = verify_series(low)
-        if high is None or low is None:
-            return None
 
     # Calculate Result
     result = _rvi_mode(refined, thirds, high, low, close, length, scalar, mamode, drift)
-    if result is None:
-        return None
     rvi, _mode = result
 
     # Offset
