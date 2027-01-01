@@ -169,7 +169,7 @@ def pascals_triangle(n: int | None = None, *, weighted: bool = False, inverse: b
 
     # Calculation
     triangle = np.array([combination(n=n, r=i) for i in range(n + 1)])
-    triangle_sum: float = np.sum(triangle)
+    triangle_sum = np.sum(triangle)
     triangle_weights = triangle / triangle_sum
     inverse_weights = 1 - triangle_weights
 
