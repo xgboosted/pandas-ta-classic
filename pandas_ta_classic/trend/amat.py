@@ -60,9 +60,14 @@ def amat(
 
 amat.__doc__ = """Archer Moving Averages Trends (AMAT)
 
-The Archer Moving Averages Trends indicator identifies trend direction by comparing
-fast and slow moving averages. It generates long and short run signals based on the
-relationship between the two moving averages over a lookback period.
+The Archer Moving Averages Trends indicator reads the trend from the direction of
+the fast moving average: the long run is 1 where it is higher than ``lookback``
+bars ago, the short run is 1 where it is lower.
+
+The two averages are not compared with each other. ``slow`` sets the warm-up and
+the column names; it changes a signal only where the slow average is exactly flat
+over ``lookback`` bars, which reads 0 in both columns (see ``long_run`` and
+``short_run``).
 
 Sources:
     https://www.tradingview.com/script/w8HQj6kR-Trade-Archer-Moving-Averages-v1/
@@ -80,7 +85,7 @@ Calculation:
 Args:
     close (pd.Series): Series of 'close's
     fast (int): Fast MA period. At most slow. Default: 8
-    slow (int): Slow MA period. Default: 21
+    slow (int): Slow MA period. Sets the warm-up, not the signals. Default: 21
     lookback (int): Lookback period for trend detection. Default: 2
     mamode (str): See ```help(ta.ma)```. Default: 'ema'
     offset (int): How many periods to offset the result. Default: 0

@@ -45,9 +45,14 @@ def long_run(
 
 long_run.__doc__ = """Long Run
 
-Identifies potential long (bullish) trend conditions by detecting when the fast 
-moving average is increasing while the slow moving average is either decreasing 
-(potential bottom) or also increasing (confirmed uptrend).
+Identifies potential long (bullish) trend conditions: 1 where the fast moving
+average is higher than ``length`` bars ago, 0 where it is not.
+
+The direction of the slow moving average does not matter: a falling one
+(potential bottom) and a rising one (confirmed uptrend) both count. It affects
+the result only through its warm-up, and where it is exactly flat over
+``length`` bars, which reads 0. To require an uptrend, combine the result with
+``fast > slow``.
 
 Sources:
     Used in AMAT (Archer Moving Averages Trends) indicator
@@ -58,7 +63,7 @@ Calculation:
     
     PB = INCREASING(fast, length) AND DECREASING(slow, length)  # Potential bottom
     BI = INCREASING(fast, length) AND INCREASING(slow, length)  # Both increasing
-    LONG_RUN = PB OR BI
+    LONG_RUN = PB OR BI  # INCREASING(fast, length), unless slow is exactly flat
 
 Args:
     fast (pd.Series): Fast moving average Series (e.g. EMA(5)). Pre-computed,

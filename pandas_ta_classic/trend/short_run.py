@@ -45,9 +45,14 @@ def short_run(
 
 short_run.__doc__ = """Short Run
 
-Identifies potential short (bearish) trend conditions by detecting when the fast 
-moving average is decreasing while the slow moving average is either increasing 
-(potential top) or also decreasing (confirmed downtrend).
+Identifies potential short (bearish) trend conditions: 1 where the fast moving
+average is lower than ``length`` bars ago, 0 where it is not.
+
+The direction of the slow moving average does not matter: a rising one
+(potential top) and a falling one (confirmed downtrend) both count. It affects
+the result only through its warm-up, and where it is exactly flat over
+``length`` bars, which reads 0. To require a downtrend, combine the result with
+``fast < slow``.
 
 Sources:
     Used in AMAT (Archer Moving Averages Trends) indicator
@@ -58,7 +63,7 @@ Calculation:
     
     PT = DECREASING(fast, length) AND INCREASING(slow, length)  # Potential top
     BD = DECREASING(fast, length) AND DECREASING(slow, length)  # Both decreasing
-    SHORT_RUN = PT OR BD
+    SHORT_RUN = PT OR BD  # DECREASING(fast, length), unless slow is exactly flat
 
 Args:
     fast (pd.Series): Fast moving average Series (e.g. EMA(5)). Pre-computed,

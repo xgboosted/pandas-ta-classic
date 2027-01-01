@@ -73,7 +73,7 @@ def aobv(
         f"OBV_max_{max_lookback}": obv_max,
         f"OBV{_mode}_{fast}": maf,
         f"OBV{_mode}_{slow}": mas,
-        # The runs compare the fast and the slow MA, so their periods name them too.
+        # The runs take the fast and the slow MA as input, so their periods name them too.
         f"AOBV_LR_{run_length}" + _name_tokens(("fast", fast, 4), ("slow", slow, 12)): obv_long,
         f"AOBV_SR_{run_length}" + _name_tokens(("fast", fast, 4), ("slow", slow, 12)): obv_short,
     }
@@ -91,6 +91,11 @@ aobv.__doc__ = """Archer On Balance Volume (AOBV)
 Archer On Balance Volume enhances the traditional OBV indicator by applying moving
 averages and detecting long/short run trends. It provides multiple signals including
 OBV with min/max bounds, fast/slow moving averages of OBV, and trend direction signals.
+
+The run signals follow the direction of the fast average over ``run_length`` bars.
+The slow average has its own column, but it changes a run signal only through its
+warm-up and where it is exactly flat over ``run_length`` bars, which reads 0 (see
+``long_run`` and ``short_run``).
 
 Sources:
     Derived from OBV (On Balance Volume)
