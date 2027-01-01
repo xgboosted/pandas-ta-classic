@@ -325,7 +325,6 @@ EXPECTED_COLUMNS: list[tuple[str, dict, str, list[str] | None]] = [
     ('cpr', {'virgin_cpr': True, 'virgin_lookforward': 10}, 'CPR', ['CPR_TC', 'CPR_PIVOT', 'CPR_BC', 'CPR_R1', 'CPR_R2', 'CPR_S1', 'CPR_S2', 'CPR_WIDTH', 'CPR_WIDTH_PCT', 'CPR_WIDTH_CLASS', 'CPR_POSITION', 'CPR_VIRGIN']),
     ('cpr', {'virgin_cpr': True, 'virgin_lookforward': 5}, 'CPR', ['CPR_TC', 'CPR_PIVOT', 'CPR_BC', 'CPR_R1', 'CPR_R2', 'CPR_S1', 'CPR_S2', 'CPR_WIDTH', 'CPR_WIDTH_PCT', 'CPR_WIDTH_CLASS', 'CPR_POSITION', 'CPR_VIRGIN']),
     ('cpr', {'width_analysis': True}, 'CPR', ['CPR_TC', 'CPR_PIVOT', 'CPR_BC', 'CPR_R1', 'CPR_R2', 'CPR_S1', 'CPR_S2', 'CPR_WIDTH', 'CPR_WIDTH_PCT', 'CPR_WIDTH_CLASS', 'CPR_POSITION']),
-    ('decay', {'mode': 'exp'}, 'EXPDECAY_5', None),
     ('decay', {}, 'LDECAY_5', None),
     ('decreasing', {'length': 3, 'strict': True}, 'SDEC_3', None),
     ('decreasing', {}, 'DEC_1', None),

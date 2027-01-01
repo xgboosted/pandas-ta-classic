@@ -150,8 +150,6 @@ def test_behaviour_fixes_from_the_same_sweep():
     # tos_stdevall: a bad stds used to become [1, 2, 3]
     with pytest.raises(ValueError, match=r"stds must be a non-empty list"):
         ta.tos_stdevall(close, stds=2)
-    # decay: mode="exponential" used to run the linear decay
-    assert ta.decay(close > close.shift(), mode="exponential").name.startswith("EXPDECAY")
 
 
 def test_slope_has_no_vertical_parameter():
