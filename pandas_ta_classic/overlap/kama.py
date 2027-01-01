@@ -47,16 +47,13 @@ def kama(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Kaufman's Adaptive Moving Average (KAMA)"""
     # Validate Arguments
     _windows_in_order("kama", fast=fast, slow=slow)
     close = verify_series(close, max(fast, slow, length))
     drift = get_drift(drift)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     # TA-Lib cannot express a non-default drift; run natively instead of ignoring it

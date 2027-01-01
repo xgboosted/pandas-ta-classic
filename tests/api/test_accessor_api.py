@@ -392,16 +392,12 @@ class TestAccessorSettablePropertiesPersist:
         assert "ms" in result.timed
         assert any("sma" in line for line in logs)
 
-    def test_timed_run_warns_when_the_indicator_returns_none(self, caplog):
-        # Short input yields an all-NaN result, not None, so use an indicator
-        # that really declines: vp has no causal mode and returns None (with a
-        # UserWarning of its own) when lookahead=False.
-        import warnings
-
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", UserWarning)
-            with assert_logs(caplog, "pandas_ta_classic.core", "WARNING") as logs:
-                assert self.df.ta(kind="vp", timed=True, lookahead=False) is None
+    def test_timed_run_warns_when_the_indicator_returns_none(self, caplog, monkeypatch):
+        # No package indicator returns None (a short input reads all NaN, a missing
+        # column raises), but a custom one bound with custom.bind() can.
+        monkeypatch.setattr(pandas_ta_classic.AnalysisIndicators, "sma", lambda self, **kwargs: None)
+        with assert_logs(caplog, "pandas_ta_classic.core", "WARNING") as logs:
+            assert self.df.ta(kind="sma", timed=True) is None
         assert any("produced no result" in line for line in logs)
 
 

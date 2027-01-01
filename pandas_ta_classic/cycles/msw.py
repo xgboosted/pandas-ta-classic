@@ -16,7 +16,7 @@ def msw(
     period: Annotated[int, Bound(gt=1)] = 5,
     offset: int | None = None,
     **kwargs: Annotated[Any, Options(tulipy=Flag(False))],
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Mesa Sine Wave (MSW)
 
     Identifies cycles using a DFT-based approach from Ehlers (2001).
@@ -25,9 +25,6 @@ def msw(
     # Validate Arguments
     close = verify_series(close, period + 1)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Tulipy passthrough, opt-in: tulipy truncates pi to 3.1415926, so its values differ from
     # the exact formula by up to 3e-4. It used to be the default whenever tulipy was installed,

@@ -80,7 +80,7 @@ def cdl_hikkakemod(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Modified Hikkake
 
     Like the standard Hikkake but adds a requirement that the second
@@ -100,7 +100,7 @@ def cdl_hikkakemod(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with pattern signals, or None.
+        A Series with pattern signals.
 
     Example:
         >>> result = cdl_hikkakemod(df.open, df.high, df.low, df.close)

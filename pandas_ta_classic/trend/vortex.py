@@ -24,7 +24,7 @@ def vortex(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Vortex"""
     # Validate arguments
     min_periods = _pos_int(kwargs.get("min_periods"), length, "min_periods", gt=None, ge=0, lt=length + 1)
@@ -34,9 +34,6 @@ def vortex(
     close = verify_series(close, _length)
     drift = get_drift(drift)
     offset = get_offset(offset)
-
-    if high is None or low is None or close is None:
-        return None
 
     # Calculate Result
     tr = true_range(high=high, low=low, close=close)

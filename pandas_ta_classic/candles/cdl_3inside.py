@@ -55,7 +55,7 @@ def cdl_3inside(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Three Inside Up/Down
 
     A long candle, a short candle whose real body lies inside the first
@@ -72,7 +72,7 @@ def cdl_3inside(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with 100 (bullish) / -100 (bearish) / 0, or None.
+        A Series with 100 (bullish) / -100 (bearish) / 0.
 
     Example:
         >>> result = cdl_3inside(df.open, df.high, df.low, df.close)

@@ -75,7 +75,7 @@ def cdl_3blackcrows(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Three Black Crows
 
     Three consecutive declining black (bearish) candlesticks, each with
@@ -92,7 +92,7 @@ def cdl_3blackcrows(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with -100 (bearish) / 0, or None.
+        A Series with -100 (bearish) / 0.
 
     Example:
         >>> result = cdl_3blackcrows(df.open, df.high, df.low, df.close)

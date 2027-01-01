@@ -15,7 +15,7 @@ def linregintercept(
     talib: bool | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Linear Regression Intercept (LINEARREG_INTERCEPT)
 
     The y-intercept of the linear regression line.
@@ -23,9 +23,6 @@ def linregintercept(
     """
     close = verify_series(close, length)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Only the fill reaches linreg(): its mode flags (slope, intercept, angle, ...)
     # would otherwise change which line this function returns.

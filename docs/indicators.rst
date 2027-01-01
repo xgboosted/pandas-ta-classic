@@ -28,6 +28,10 @@ input's index and the usual name and columns, so
 ``None``; test for short data with ``result.isna().all()``. Empty input
 is the zero-row case of the same rule.
 
+No indicator returns ``None``. A required input passed as ``None`` is no
+input at all, so ``ta.rsi(None)`` raises ``ValueError`` naming the parameter;
+it used to return ``None``.
+
 Inputs of different lengths are aligned on the index labels they share, so a
 benchmark with a longer history or a volume series that starts later works as
 expected. Inputs with no label in common (a ``RangeIndex`` next to a
@@ -218,10 +222,13 @@ generators. Using one to drive entries or exits will inflate backtest results.
    honoured by ``dpo()``, ``ichimoku()`` and ``cpr()`` — for ``cpr()`` it forces
    ``virgin_cpr`` off, so the ``CPR_VIRGIN`` column is not produced.
    ``tos_stdevall()`` and ``vp()`` have no causal mode to switch to, so they
-   decline: they emit a ``UserWarning`` and return ``None`` rather than hand back
-   forward-looking values under a keyword that promises the opposite. That means
-   ``df.ta.strategy("all", lookahead=False)`` produces a set of columns you can
-   actually backtest — the non-causal ones are simply absent.
+   refuse: they raise ``ValueError`` rather than hand back forward-looking
+   values under a keyword that promises the opposite.
+   ``df.ta.strategy("all", lookahead=False)`` leaves ``tos_stdevall()`` out,
+   with a ``UserWarning``, and never runs ``vp()``, so it produces a set of
+   columns you can actually backtest. A custom ``Strategy`` run with
+   ``lookahead=False`` leaves out either one with a warning; an entry's own
+   ``"lookahead": False`` for one of them raises.
 
 This list is enforced, not just documented. ``tests/contracts/test_lookahead.py`` evaluates
 every registered indicator over the full series and over two shorter prefixes and

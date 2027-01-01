@@ -13,14 +13,14 @@ from .short_run import short_run
 
 @nan_on_short_input
 def amat(
-    close: Series | None = None,
+    close: Series,
     fast: Annotated[int, Bound(gt=0)] = 8,
     slow: Annotated[int, Bound(gt=0)] = 21,
     lookback: Annotated[int, Bound(gt=0)] = 2,
     mamode: Annotated[str, OneOf(tuple(ma()))] = 'ema',
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: Archer Moving Averages Trends (AMAT)"""
     # Validate Arguments
     _windows_in_order("amat", fast=fast, slow=slow)
@@ -30,16 +30,9 @@ def amat(
     # The fill applies to the result only: forwarded, it filled the inner warm-up and changed real values
     fill_kwargs = {key: kwargs.pop(key) for key in ("fillna", "fill_method") if key in kwargs}
 
-    if close is None:
-        return None
-
     # # Calculate Result
     fast_ma = ma(mamode, close, length=fast, **kwargs)
-    if fast_ma is None:
-        return None
     slow_ma = ma(mamode, close, length=slow, **kwargs)
-    if slow_ma is None:
-        return None
 
     mas_long = long_run(fast_ma, slow_ma, length=lookback)
     mas_short = short_run(fast_ma, slow_ma, length=lookback)

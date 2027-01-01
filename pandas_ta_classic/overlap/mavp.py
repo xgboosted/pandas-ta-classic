@@ -43,7 +43,7 @@ def mavp(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Moving Average with Variable Period (MAVP)"""
     # Validate Arguments
     maxperiod = _pos_int(maxperiod, 30, "maxperiod", gt=minperiod)
@@ -54,20 +54,9 @@ def mavp(
     # length a function of the total number of bars, so appending data changed
     # already reported values.  There is no causal way to invent a schedule
     # from the series itself, so the caller has to supply one.
-    #
-    # Omitting it is a TypeError from the signature, which type checkers catch.
-    # The explicit guard below is still reachable: the accessor wrapper fills
-    # missing required arguments with None (_indicator_loader._make_ta_wrapper),
-    # so without it df.ta.mavp() would quietly return the source DataFrame.
-    if periods is None:
-        raise ValueError("mavp() requires a 'periods' Series; it has no default.")
-
     close = verify_series(close, maxperiod)
     periods = verify_series(periods)
     offset = get_offset(offset)
-
-    if close is None or periods is None:
-        return None
 
     # Calculate Result
     if Imports["talib"] and talib:

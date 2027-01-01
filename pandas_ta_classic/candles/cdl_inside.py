@@ -17,7 +17,7 @@ def cdl_inside(
     scalar: Annotated[float, Bound()] = 100,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Candle Type - Inside Bar"""
     # Validate arguments
     open_ = verify_series(open_)
@@ -25,9 +25,6 @@ def cdl_inside(
     low = verify_series(low)
     close = verify_series(close)
     offset = get_offset(offset)
-
-    if open_ is None or high is None or low is None or close is None:
-        return None
 
     # Calculate Result
     # Compare with the previous finite bar, as if NaN rows were dropped, so the

@@ -15,22 +15,16 @@ def vosc(
     slow: Annotated[int, Bound(gt=0)] = 28,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Volume Oscillator (VOSC)"""
     # Validate Arguments
     _windows_in_order("vosc", fast=fast, slow=slow)
     volume = verify_series(volume, slow)
     offset = get_offset(offset)
 
-    if volume is None:
-        return None
-
     # Calculate Result
     fast_sma = sma(volume, length=fast)
     slow_sma = sma(volume, length=slow)
-
-    if fast_sma is None or slow_sma is None:
-        return None
 
     vosc_ = 100 * (fast_sma - slow_sma) / slow_sma
 

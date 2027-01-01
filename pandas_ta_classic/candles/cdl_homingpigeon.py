@@ -51,7 +51,7 @@ def cdl_homingpigeon(
     scalar: float | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Candle Pattern: Homingpigeon
 
     A long black candle, then a short black candle whose real body lies
@@ -66,7 +66,7 @@ def cdl_homingpigeon(
         offset: Number of periods to shift the result.
 
     Returns:
-        A Series with 100 (bullish) / 0, or None.
+        A Series with 100 (bullish) / 0.
 
     Example:
         >>> result = cdl_homingpigeon(df.open, df.high, df.low, df.close)

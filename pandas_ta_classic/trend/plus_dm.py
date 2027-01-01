@@ -24,7 +24,7 @@ def plus_dm(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Plus Directional Movement (+DM, PLUS_DM)
 
     Raw Wilder-smoothed positive directional movement.
@@ -34,9 +34,6 @@ def plus_dm(
     low = verify_series(low, length)
     drift = get_drift(drift)
     offset = get_offset(offset)
-
-    if high is None or low is None:
-        return None
 
     # TA-Lib cannot express a non-default drift; run natively instead of ignoring it
     if Imports["talib"] and talib and drift == 1:

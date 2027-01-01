@@ -25,16 +25,13 @@ def po(
     length: Annotated[int, Bound(gt=1)] = 14,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Projection Oscillator (PO)"""
     # Validate arguments
     high = verify_series(high, length)
     low = verify_series(low, length)
     close = verify_series(close, length)
     offset = get_offset(offset)
-
-    if high is None or low is None or close is None:
-        return None
 
     # Calculate Result
     upper = _projected_windows(high, length).max(axis=1)

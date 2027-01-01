@@ -21,15 +21,12 @@ def vhf(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: Vertical Horizontal Filter (VHF)"""
     # Validate arguments
     close = verify_series(close, length)
     drift = get_drift(drift)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result
     hcp = close.rolling(length).max()

@@ -22,13 +22,11 @@ def obv(
     talib: Annotated[bool, Flag()] = False,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: On Balance Volume (OBV)"""
     # Validate arguments
     close = verify_series(close)
     volume = verify_series(volume)
-    if close is None or volume is None:
-        return None
     offset = get_offset(offset)
 
     # Calculate Result

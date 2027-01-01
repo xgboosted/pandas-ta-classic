@@ -25,7 +25,7 @@ def brar(
     drift: int | None = None,
     offset: int | None = None,
     **kwargs: Any,
-) -> DataFrame | None:
+) -> DataFrame:
     """Indicator: BRAR (BRAR)"""
     # Validate Arguments
     open_ = verify_series(open_, length)
@@ -34,9 +34,6 @@ def brar(
     close = verify_series(close, length)
     drift = get_drift(drift)
     offset = get_offset(offset)
-
-    if open_ is None or high is None or low is None or close is None:
-        return None
 
     # All four differences are exact: an epsilon in a numerator would make a
     # fully flat window divide eps / 0 and read inf instead of the 0.0 marker.

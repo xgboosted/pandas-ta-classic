@@ -14,15 +14,12 @@ def rma(
     length: Annotated[int, Bound(gt=0)] = 10,
     offset: int | None = None,
     **kwargs: Any,
-) -> Series | None:
+) -> Series:
     """Indicator: wildeR's Moving Average (RMA)"""
     # Validate Arguments
     alpha = (1.0 / length) if length > 0 else 0.5
     close = verify_series(close, length)
     offset = get_offset(offset)
-
-    if close is None:
-        return None
 
     # Calculate Result — SMA-seeded Wilder smoothing (matches TA-Lib)
     close = close.copy()
