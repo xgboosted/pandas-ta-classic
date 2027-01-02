@@ -6,14 +6,13 @@ from pandas import Series
 
 from pandas_ta_classic import Imports
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
-from pandas_ta_classic.utils._core import Bound, Flag, _name_tokens, _pos_int, nan_on_short_input
+from pandas_ta_classic.utils._core import Bound, Flag, _name_tokens, _pos_int, _window_blocks, nan_on_short_input
 
 
 def _numpy_rolling_variance(values, length, ddof, min_periods):
     """Compute rolling variance using NumPy, respecting *min_periods*.
 
-    For windows of size *length* and beyond the standard
-    :func:`numpy.lib.stride_tricks.sliding_window_view` approach is used.
+    The full windows are reduced in blocks of rows (:func:`_window_blocks`).
     When *min_periods* is smaller than *length* the leading partial windows
     are filled individually so that they are not left as ``NaN``.
 
@@ -29,9 +28,10 @@ def _numpy_rolling_variance(values, length, ddof, min_periods):
     """
     n = len(values)
     result_arr = np.full(n, np.nan, dtype=np.float64)
-    windows = np.lib.stride_tricks.sliding_window_view(values, length)
+    full = result_arr[length - 1 :]
     with np.errstate(invalid="ignore", divide="ignore", over="ignore"):
-        result_arr[length - 1 :] = windows.var(axis=1, ddof=ddof)
+        for rows, windows in _window_blocks(values, length):
+            full[rows] = windows.var(axis=1, ddof=ddof)
     if min_periods < length:
         for pos in range(min_periods - 1, length - 1):
             w = values[: pos + 1]

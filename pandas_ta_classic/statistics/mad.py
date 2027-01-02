@@ -5,7 +5,7 @@ import numpy as np
 from pandas import Series
 
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
-from pandas_ta_classic.utils._core import Bound, _pos_int, nan_on_short_input
+from pandas_ta_classic.utils._core import Bound, _pos_int, _window_blocks, nan_on_short_input
 
 
 @nan_on_short_input
@@ -25,9 +25,9 @@ def mad(
     values = close.values.astype(np.float64)
     n = len(values)
     result_arr = np.full(n, np.nan, dtype=np.float64)
-    windows = np.lib.stride_tricks.sliding_window_view(values, length)
-    means = windows.mean(axis=1, keepdims=True)
-    result_arr[length - 1 :] = np.abs(windows - means).mean(axis=1)
+    full = result_arr[length - 1 :]
+    for rows, windows in _window_blocks(values, length):
+        full[rows] = np.abs(windows - windows.mean(axis=1, keepdims=True)).mean(axis=1)
     if min_periods < length:
         for pos in range(min_periods - 1, length - 1):
             w = values[: pos + 1]

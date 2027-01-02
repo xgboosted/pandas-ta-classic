@@ -6,7 +6,7 @@ import logging
 import math
 import sys
 import warnings
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from numbers import Real
 from typing import Annotated, Any, get_args, get_origin
@@ -950,6 +950,23 @@ def verify_series(series: Series, min_length: float | None = None) -> Series | N
     return None
 
 
+# Values of a rolling-window matrix held at once by _window_blocks(): 8 MiB of float64
+_BLOCK_VALUES = 2**20
+
+
+def _window_blocks(values: np.ndarray, length: int) -> Iterator[tuple[slice, np.ndarray]]:
+    """Yield ``(rows, windows)``: the rolling windows of *values*, a block of rows at a time.
+
+    A reduction over every window at once copies all of them, bars times *length* values: 300,000 bars
+    at a length of 100,000 asked for 149 GiB. A block holds about ``_BLOCK_VALUES`` values, or one window
+    if that is longer. Row ``i`` is the window that ends on bar ``i + length - 1``.
+    """
+    windows = np.lib.stride_tricks.sliding_window_view(values, length)
+    step = max(1, _BLOCK_VALUES // length)
+    for start in range(0, len(windows), step):
+        yield slice(start, start + step), windows[start : start + step]
+
+
 def _sliding_weighted_ma(close: Series, length: int, weights: Any) -> Series:
     """Vectorised weighted MA via sliding_window_view.
 
@@ -991,11 +1008,12 @@ def _sliding_argextreme(series: Series, length: int, argfunc: Any, reverse: bool
     arr = series.to_numpy(dtype=float)
     m = arr.shape[0]
     result = np.full(m, np.nan)
-    windows = np.lib.stride_tricks.sliding_window_view(arr, length)
-    if reverse:
-        windows = windows[:, ::-1]
-    # argmax/argmin take a NaN for the extreme, so a window holding a missing
-    # bar pointed at the gap (maxindex jumped from 1 to 29). rolling.apply
-    # gives NaN for such a window; so does this.
-    result[length - 1 :] = np.where(np.isnan(windows).any(axis=1), np.nan, argfunc(windows, axis=1))
+    full = result[length - 1 :]
+    for rows, windows in _window_blocks(arr, length):
+        if reverse:
+            windows = windows[:, ::-1]
+        # argmax/argmin take a NaN for the extreme, so a window holding a missing
+        # bar pointed at the gap (maxindex jumped from 1 to 29). rolling.apply
+        # gives NaN for such a window; so does this.
+        full[rows] = np.where(np.isnan(windows).any(axis=1), np.nan, argfunc(windows, axis=1))
     return Series(result, index=series.index)
