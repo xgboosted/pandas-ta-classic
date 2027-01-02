@@ -137,6 +137,14 @@ def test_big_endian_input_matches_float64(dtype, frames):
         pd.testing.assert_frame_equal(_call(name, swapped), _call(name, base), obj=f"{name} {dtype}")
 
 
+@pytest.mark.parametrize("dtype", ["uint8", "uint64"])
+def test_unsigned_differences_of_unsigned_input(dtype):
+    values = pd.Series([3, 2, 2, 1, 5, 6, 3])
+    expected = ta.unsigned_differences(values.astype(float))
+    for got, want in zip(ta.unsigned_differences(values.astype(dtype)), expected, strict=True):
+        pd.testing.assert_series_equal(got, want)
+
+
 def test_pyarrow_boolean_trend_matches_float64(frames):
     pytest.importorskip("pyarrow")
     c = frames[0]["close"]
