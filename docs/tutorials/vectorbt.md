@@ -89,4 +89,4 @@ def macd_trend(df: pd.DataFrame) -> pd.Series:
 
 ---
 
-> **Full example:** See [`examples/VectorBT_Backtest_with_Pandas_TA.ipynb`](https://github.com/xgboosted/pandas-ta-classic/blob/main/examples/VectorBT_Backtest_with_Pandas_TA.ipynb) for a complete workflow including multi-ticker data acquisition, benchmark comparison, and full equity curve plots.
+> **Full example:** See [`examples/VectorBT_Backtest_with_Pandas_TA.ipynb`](https://github.com/AnyTA-org/pandas-ta-classic/blob/main/examples/VectorBT_Backtest_with_Pandas_TA.ipynb) for a complete workflow including multi-ticker data acquisition, benchmark comparison, and full equity curve plots.

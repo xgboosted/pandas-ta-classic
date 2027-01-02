@@ -47,7 +47,7 @@ ni.__doc__ = """Example indicator (NI)
 Is an indicator provided solely as an example
 
 Sources:
-    https://github.com/xgboosted/pandas-ta-classic/issues/264
+    https://github.com/AnyTA-org/pandas-ta-classic/issues/264
 
 Calculation:
     Default Inputs:

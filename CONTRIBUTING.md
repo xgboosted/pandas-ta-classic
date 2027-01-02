@@ -15,7 +15,7 @@ We welcome contributions from the community! This document provides guidelines a
 ### Development Setup
 
 1. **Fork and Clone**
- 1. Go to [github.com/xgboosted/pandas-ta-classic](https://github.com/xgboosted/pandas-ta-classic) and click **Fork**.
+ 1. Go to [github.com/AnyTA-org/pandas-ta-classic](https://github.com/AnyTA-org/pandas-ta-classic) and click **Fork**.
  2. Clone your fork:
  ```bash
  git clone https://github.com/your-username/pandas-ta-classic.git
@@ -304,7 +304,7 @@ Versions are managed automatically via [setuptools-scm](https://github.com/pypa/
 - An untagged commit produces a dev version (`X.Y.(Z+1).devN`, N commits after the tag `X.Y.Z`)
 - Clone with full history — not a shallow clone — so setuptools-scm can find tags:
   ```bash
-  git clone https://github.com/xgboosted/pandas-ta-classic.git
+  git clone https://github.com/AnyTA-org/pandas-ta-classic.git
   ```
 
 - GitHub source archives (`archive/<ref>.zip`, *Download ZIP*) have no `.git`; they carry the version in `.git_archival.txt`, which `git archive` fills in (`export-subst` in `.gitattributes`). There is no `0.0.0` fallback: a source copy with neither `.git` nor that file fails to build with `LookupError`; include `.git` or set `SETUPTOOLS_SCM_PRETEND_VERSION`.
@@ -321,7 +321,7 @@ Follow **Release Process** in [AGENTS.md](AGENTS.md#release-process): choose the
 
 ## Roadmap
 
-See [GitHub Issues](https://github.com/xgboosted/pandas-ta-classic/issues) for the full list. Current priority areas:
+See [GitHub Issues](https://github.com/AnyTA-org/pandas-ta-classic/issues) for the full list. Current priority areas:
 
 - Plugin system improvements
 
@@ -336,7 +336,7 @@ Contributions in these areas are especially welcome. Check the issues list for a
 - Focus on the technical merits of contributions
 
 ### Getting Help
-- Check existing [Issues](https://github.com/xgboosted/pandas-ta-classic/issues)
+- Check existing [Issues](https://github.com/AnyTA-org/pandas-ta-classic/issues)
 - Review documentation and examples
 
 ### Reporting Issues

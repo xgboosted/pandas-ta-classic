@@ -10,12 +10,12 @@ Pandas TA Classic Documentation
    - **Version Management**: Python version support (the latest stable plus the prior 4 versions, currently 3.11–3.15) follows ``LATEST_PYTHON_VERSION`` in the CI workflow, which sets the test matrix and, at each release, the PyPI classifiers and ``requires-python``
    - Both ensure the library metadata stays in sync with actual capabilities
 
-.. image:: https://img.shields.io/github/license/xgboosted/pandas-ta-classic
+.. image:: https://img.shields.io/github/license/AnyTA-org/pandas-ta-classic
    :target: #license
    :alt: License
 
-.. image:: https://github.com/xgboosted/pandas-ta-classic/workflows/CI/badge.svg
-   :target: https://github.com/xgboosted/pandas-ta-classic/actions
+.. image:: https://github.com/AnyTA-org/pandas-ta-classic/workflows/CI/badge.svg
+   :target: https://github.com/AnyTA-org/pandas-ta-classic/actions
    :alt: Build Status
 
 .. image:: https://img.shields.io/pypi/v/pandas-ta-classic?style=flat
@@ -69,9 +69,9 @@ Table of Contents
    :caption: Additional Resources:
 
    testing
-   GitHub Repository <https://github.com/xgboosted/pandas-ta-classic>
-   Examples <https://github.com/xgboosted/pandas-ta-classic/tree/main/examples>
-   Changelog <https://github.com/xgboosted/pandas-ta-classic/blob/main/CHANGELOG.md>
+   GitHub Repository <https://github.com/AnyTA-org/pandas-ta-classic>
+   Examples <https://github.com/AnyTA-org/pandas-ta-classic/tree/main/examples>
+   Changelog <https://github.com/AnyTA-org/pandas-ta-classic/blob/main/CHANGELOG.md>
 
 Indices and tables
 ==================
