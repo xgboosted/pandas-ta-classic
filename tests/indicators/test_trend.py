@@ -364,6 +364,31 @@ def test_cpr_weekly_pivot_on_spy():
     pd.testing.assert_series_equal(got, expected, check_names=False)
 
 
+@pytest.mark.parametrize("method", ["classic", "camarilla", "fibonacci", "woodie"])
+def test_cpr_top_is_the_upper_line(method):
+    # A close below the middle of the bar puts the mirrored line under the midpoint
+    d = _spy().iloc[-400:]
+    got = pandas_ta.cpr(d.open, d.high, d.low, d.close, method=method, virgin_cpr=True, virgin_lookforward=1).iloc[1:]
+    middle = ((d.high + d.low) / 2).shift(1).iloc[1:]
+    assert (got.CPR_TC == middle).any() and (got.CPR_BC == middle).any()
+    assert (got.CPR_TC >= got.CPR_BC).all()
+    assert (got.CPR_WIDTH >= 0).all()
+    close, high, low = (d[c].iloc[1:] for c in ("close", "high", "low"))
+    inside = (close <= got.CPR_TC) & (close >= got.CPR_BC)
+    np.testing.assert_array_equal(got.CPR_POSITION == 0, inside)
+    touched_next = (high.shift(-1) >= got.CPR_BC) & (low.shift(-1) <= got.CPR_TC)
+    np.testing.assert_array_equal(got.CPR_VIRGIN.iloc[:-1], ~touched_next.iloc[:-1])
+
+
+def test_cpr_width_class_of_mirrored_bars():
+    # The same range mirrored at 10: a close near the low is as wide as one near the high
+    for close in (8.6, 11.4):
+        bars = [Series([x, 10.0]) for x in (10.0, 12.0, 8.0, close)]
+        got = pandas_ta.cpr(*bars).iloc[-1]
+        assert got.CPR_WIDTH == pytest.approx(2 * abs(close - 10) / 3)
+        assert got.CPR_WIDTH_CLASS == 1.0
+
+
 # ---------------------------------------------------------------------------
 # cpr interval removal: interval= was accepted and never read; passing it
 # raises TypeError instead of being swallowed by **kwargs.

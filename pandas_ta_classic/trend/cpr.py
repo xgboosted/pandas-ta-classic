@@ -1,6 +1,7 @@
 # Central Pivot Range (CPR)
 from typing import Annotated, Any
 
+import numpy as np
 from pandas import DataFrame, Series
 
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
@@ -140,7 +141,12 @@ def cpr(
     elif method == "woodie":
         pivot_result = _calculate_woodie_pivots(prev_high, prev_low, prev_close, prev_open, levels)
 
-    tc, pivot, bc = pivot_result["tc"], pivot_result["pivot"], pivot_result["bc"]
+    # After a close below the middle of its bar the mirrored line is the lower one:
+    # TC is the upper line at every bar, as in TA-Lib.
+    middle, mirrored = pivot_result["bc"], pivot_result["tc"]
+    tc = pivot_result["tc"] = np.maximum(middle, mirrored)
+    bc = pivot_result["bc"] = np.minimum(middle, mirrored)
+    pivot = pivot_result["pivot"]
 
     # Optional analysis (stored directly in pivot_result for unified offset/fill)
     if width_analysis:
@@ -357,8 +363,10 @@ Calculation:
 
     Classic Floor Pivots:
         Pivot = (H + L + C) / 3
-        BC = (H + L) / 2
-        TC = (Pivot - BC) + Pivot
+        Middle = (H + L) / 2
+        Mirrored = (Pivot - Middle) + Pivot
+        TC = max(Middle, Mirrored)
+        BC = min(Middle, Mirrored)
         R1 = (2 * Pivot) - L
         S1 = (2 * Pivot) - H
         R2 = Pivot + (H - L)
@@ -370,8 +378,10 @@ Calculation:
 
     Camarilla Pivots:
         Pivot = (H + L + C) / 3
-        BC = (H + L) / 2
-        TC = (Pivot - BC) + Pivot
+        Middle = (H + L) / 2
+        Mirrored = (Pivot - Middle) + Pivot
+        TC = max(Middle, Mirrored)
+        BC = min(Middle, Mirrored)
         Range = H - L
         R1 = C + (Range * 1.1/12)
         R2 = C + (Range * 1.1/6)
@@ -384,8 +394,10 @@ Calculation:
 
     Fibonacci Pivots:
         Pivot = (H + L + C) / 3
-        BC = (H + L) / 2
-        TC = (Pivot - BC) + Pivot
+        Middle = (H + L) / 2
+        Mirrored = (Pivot - Middle) + Pivot
+        TC = max(Middle, Mirrored)
+        BC = min(Middle, Mirrored)
         Range = H - L
         R1 = Pivot + (Range * 0.382)
         R2 = Pivot + (Range * 0.618)
@@ -396,8 +408,10 @@ Calculation:
 
     Woodie's Pivots:
         Pivot = (H + L + 2*C) / 4
-        BC = (H + L) / 2
-        TC = (Pivot - BC) + Pivot
+        Middle = (H + L) / 2
+        Mirrored = (Pivot - Middle) + Pivot
+        TC = max(Middle, Mirrored)
+        BC = min(Middle, Mirrored)
         R1 = (2 * Pivot) - L
         S1 = (2 * Pivot) - H
         R2 = Pivot + (H - L)
@@ -438,7 +452,7 @@ Kwargs:
 
 Returns:
     pd.DataFrame: CPR levels and analysis columns.
-        Core columns: CPR_TC, CPR_PIVOT, CPR_BC
+        Core columns: CPR_TC (the upper line), CPR_PIVOT, CPR_BC (the lower line)
         S/R columns (depends on 'levels'): CPR_R1, CPR_R2, CPR_S1, CPR_S2, etc.
         Analysis columns: CPR_WIDTH (float), CPR_WIDTH_PCT (float),
             CPR_WIDTH_CLASS (float64: -1=narrow, 0=medium, 1=wide; NaN before the first completed period),

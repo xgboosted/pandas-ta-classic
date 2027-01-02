@@ -316,11 +316,13 @@ def pvr(c, v):
 
 
 def cpr_daily(h, l, c):
-    """Classic daily CPR from the previous bar: pivot, BC, TC and the first two R/S levels."""
+    """Classic daily CPR from the previous bar: pivot, the lower (BC) and upper (TC) line and the first two R/S levels."""
     ph, pl, pc = (np.r_[np.nan, x[:-1]] for x in (h, l, c))
     p = (ph + pl + pc) / 3
-    bc = (ph + pl) / 2
-    return {"PIVOT": p, "BC": bc, "TC": 2 * p - bc, "R1": 2 * p - pl, "S1": 2 * p - ph, "R2": p + (ph - pl), "S2": p - (ph - pl)}
+    middle = (ph + pl) / 2
+    mirrored = 2 * p - middle
+    lines = {"PIVOT": p, "BC": np.minimum(middle, mirrored), "TC": np.maximum(middle, mirrored)}
+    return lines | {"R1": 2 * p - pl, "S1": 2 * p - ph, "R2": p + (ph - pl), "S2": p - (ph - pl)}
 
 
 def vwap(high, low, close, volume, keys):
