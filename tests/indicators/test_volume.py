@@ -263,7 +263,7 @@ class TestMfiTies:
 
     @pytest.mark.parametrize("step, expected", [(1e-7, 50.0), (1e-8, 0.0)])
     def test_a_move_counts_from_the_threshold_talib_uses(self, step, expected):
-        # 1e-14 of the sum of the two prices, 2e-8 here
+        # 2e-14 of the price, 2e-8 here
         price = pd.Series([1e6, 1e6 + step] * 10)
         result = pandas_ta.mfi(price, price, price, pd.Series(1.0, index=price.index), length=2)
         np.testing.assert_allclose(result.iloc[2:], expected, rtol=1e-6)
@@ -274,6 +274,13 @@ class TestMfiTies:
         result = pandas_ta.mfi(price, price, price, pd.Series(1.0, index=price.index), length=3)
         assert result.iloc[5:8].isna().all()
         assert result.iloc[8:].notna().all()
+
+    def test_object_prices_read_as_floats(self):
+        price = pd.Series([10.0, 11, 12, 11, 11, 13])
+        volume = pd.Series([1.0, 2, 4, 8, 16, 32])
+        expected = pandas_ta.mfi(price, price, price, volume, length=2)
+        result = pandas_ta.mfi(*[price.astype(object)] * 3, volume, length=2)
+        pd.testing.assert_series_equal(result, expected)
 
 
 class TestRvol:

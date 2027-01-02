@@ -51,12 +51,10 @@ def mfi(
 
         # where(), not a .loc assignment: assigning a Series aligns it by label,
         # which raises on a duplicated index label.
-        previous_price = typical_price.shift(drift)
-        change = typical_price - previous_price
-        # Equal typical prices can round apart; TA-Lib reads a difference within this
-        # share of the two prices as no move.
-        tie = change.abs() <= 1e-14 * (typical_price.abs() + previous_price.abs())
-        change = change.mask(tie & np.isfinite(change), 0.0)
+        change = typical_price.diff(drift)
+        # Equal typical prices can round apart; like TA-Lib, read a difference below this
+        # share of the price as no move.
+        change = change.mask(change.abs() < 2e-14 * typical_price.abs(), 0.0)
         positive_flow = raw_money_flow.where(change > 0, 0.0)
         negative_flow = raw_money_flow.where(change < 0, 0.0)
         # The first `drift` bars have no previous price, so their flow is undefined,
@@ -104,8 +102,8 @@ Calculation:
 
     pmf = pos_money_flow = SUM(rmf, length) if tp.diff(drift) > 0 else 0
     nmf = neg_money_flow = SUM(rmf, length) if tp.diff(drift) < 0 else 0
-    Equal typical prices add to neither; a difference within 1e-14 of the sum of
-    the two prices is rounding and reads as equal, as in TA-Lib.
+    Equal typical prices add to neither; a difference below 2e-14 of the price
+    is rounding and reads as equal, as in TA-Lib.
 
     MFR = money_flow_ratio = pmf / nmf
     MFI = money_flow_index = 100 * pmf / (pmf + nmf)
