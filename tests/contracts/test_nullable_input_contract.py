@@ -128,6 +128,15 @@ def test_unsigned_and_narrow_integers_match_float64(dtype, frames):
         pd.testing.assert_frame_equal(_call(name, integers), _call(name, base), obj=f"{name} {dtype}")
 
 
+@pytest.mark.parametrize("dtype", [">f8", ">i8"])
+def test_big_endian_input_matches_float64(dtype, frames):
+    # Binary feeds and FITS or netCDF files arrive big-endian, which pandas and numba reject
+    base = frames[0].round()
+    swapped = base.astype(dtype)
+    for name in INDICATORS:
+        pd.testing.assert_frame_equal(_call(name, swapped), _call(name, base), obj=f"{name} {dtype}")
+
+
 def test_pyarrow_boolean_trend_matches_float64(frames):
     pytest.importorskip("pyarrow")
     c = frames[0]["close"]
