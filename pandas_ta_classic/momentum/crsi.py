@@ -9,7 +9,7 @@ from pandas_ta_classic.momentum.roc import roc
 from pandas_ta_classic.momentum.rsi import rsi
 from pandas_ta_classic.statistics.percentrank import percentrank
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
-from pandas_ta_classic.utils._core import Bound, Flag, _positive_inputs, nan_on_short_input
+from pandas_ta_classic.utils._core import _TAL_MAX_PERIOD, Bound, Flag, _positive_inputs, nan_on_short_input
 from pandas_ta_classic.utils._njit import njit
 
 
@@ -54,7 +54,7 @@ def crsi(
     offset = get_offset(offset)
 
     # Calculate Result
-    if Imports["talib"] and talib:
+    if Imports["talib"] and talib and max(length, streak) <= _TAL_MAX_PERIOD and rank <= 10_000:
         from talib import CRSI
 
         crsi = CRSI(close, length, streak, rank)

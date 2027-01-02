@@ -5,7 +5,7 @@ from pandas import Series
 
 from pandas_ta_classic import Imports
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
-from pandas_ta_classic.utils._core import Bound, Flag, _pos_int, nan_on_short_input
+from pandas_ta_classic.utils._core import _TAL_MAX_PERIOD, Bound, Flag, _pos_int, nan_on_short_input
 
 
 @nan_on_short_input
@@ -28,7 +28,7 @@ def willr(
     offset = get_offset(offset)
 
     # Calculate Result
-    if Imports["talib"] and talib and min_periods == length and length > 1:
+    if Imports["talib"] and talib and min_periods == length and 1 < length <= _TAL_MAX_PERIOD:
         from talib import WILLR
 
         willr = WILLR(high, low, close, length)

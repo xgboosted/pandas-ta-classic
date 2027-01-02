@@ -11,7 +11,7 @@ from pandas_ta_classic.utils import (
     get_offset,
     verify_series,
 )
-from pandas_ta_classic.utils._core import Bound, Flag, OneOf, degenerate_zero, nan_on_short_input
+from pandas_ta_classic.utils._core import _TAL_MAX_PERIOD, Bound, Flag, OneOf, degenerate_zero, nan_on_short_input
 
 from .rsi import rsi
 
@@ -68,7 +68,7 @@ def stochrsi(
     # %K smoothing).  Its timeperiod is the RSI period (rsi_length), its
     # fastk_period the stochastic range (length), and fastd_period the %D
     # smoothing (d).  Any other k or mamode runs natively.
-    if Imports["talib"] and talib and mamode == "sma" and k == 1:
+    if Imports["talib"] and talib and mamode == "sma" and k == 1 and max(length, rsi_length, d) <= _TAL_MAX_PERIOD:
         from talib import STOCHRSI as _STOCHRSI
 
         fastk, fastd = _STOCHRSI(close, timeperiod=rsi_length, fastk_period=length, fastd_period=d)

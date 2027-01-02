@@ -12,7 +12,7 @@ from pandas_ta_classic.utils import (
     get_offset,
     verify_series,
 )
-from pandas_ta_classic.utils._core import Bound, Flag, _windows_in_order, nan_on_short_input, skip_leading_nan
+from pandas_ta_classic.utils._core import _TAL_MAX_PERIOD, Bound, Flag, _windows_in_order, nan_on_short_input, skip_leading_nan
 from pandas_ta_classic.utils._njit import njit
 
 
@@ -57,7 +57,7 @@ def kama(
 
     # Calculate Result
     # TA-Lib cannot express a non-default drift; run natively instead of ignoring it
-    if Imports["talib"] and talib and fast == 2 and slow == 30 and drift == 1:
+    if Imports["talib"] and talib and fast == 2 and slow == 30 and drift == 1 and length <= _TAL_MAX_PERIOD:
         from talib import KAMA as _KAMA
 
         kama = Series(_KAMA(close, timeperiod=length), index=close.index)

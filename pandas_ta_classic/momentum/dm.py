@@ -12,7 +12,7 @@ from pandas_ta_classic.utils import (
     get_offset,
     verify_series,
 )
-from pandas_ta_classic.utils._core import Bound, Flag, OneOf, nan_on_short_input
+from pandas_ta_classic.utils._core import _TAL_MAX_PERIOD, Bound, Flag, OneOf, nan_on_short_input
 from pandas_ta_classic.utils._wilder import directional_movement, wilder_smooth
 
 
@@ -35,7 +35,7 @@ def dm(
     offset = get_offset(offset)
 
     # TA-Lib cannot express a non-default drift, mamode; run natively instead of ignoring it
-    if Imports["talib"] and talib and mamode == "rma" and drift == 1:
+    if Imports["talib"] and talib and mamode == "rma" and drift == 1 and length <= _TAL_MAX_PERIOD:
         from talib import MINUS_DM, PLUS_DM
 
         pos = PLUS_DM(high, low, length)

@@ -11,7 +11,7 @@ from pandas_ta_classic.utils import (
     get_offset,
     verify_series,
 )
-from pandas_ta_classic.utils._core import Bound, Flag, nan_on_short_input
+from pandas_ta_classic.utils._core import _TAL_MAX_PERIOD, Bound, Flag, nan_on_short_input
 from pandas_ta_classic.utils._wilder import directional_movement, wilder_smooth
 
 
@@ -36,7 +36,7 @@ def minus_dm(
     offset = get_offset(offset)
 
     # TA-Lib cannot express a non-default drift; run natively instead of ignoring it
-    if Imports["talib"] and talib and drift == 1:
+    if Imports["talib"] and talib and drift == 1 and length <= _TAL_MAX_PERIOD:
         from talib import MINUS_DM as _MINUS_DM
 
         result = _MINUS_DM(high, low, timeperiod=length)

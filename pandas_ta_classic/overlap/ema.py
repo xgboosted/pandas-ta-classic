@@ -6,7 +6,7 @@ from pandas import Series
 
 from pandas_ta_classic import Imports
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
-from pandas_ta_classic.utils._core import Bound, Flag, Options, _ShortInput, nan_on_short_input, pad_positions
+from pandas_ta_classic.utils._core import _TAL_MAX_PERIOD, Bound, Flag, Options, _ShortInput, nan_on_short_input, pad_positions
 
 
 @nan_on_short_input
@@ -25,7 +25,7 @@ def ema(
     offset = get_offset(offset)
 
     # Calculate Result
-    if Imports["talib"] and talib and not adjust and sma:
+    if Imports["talib"] and talib and not adjust and sma and length <= _TAL_MAX_PERIOD:
         from talib import EMA
 
         ema = EMA(close, length)

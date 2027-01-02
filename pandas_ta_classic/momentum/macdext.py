@@ -6,7 +6,7 @@ from pandas import DataFrame, Series
 
 from pandas_ta_classic import Imports
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
-from pandas_ta_classic.utils._core import Bound, Flag, _name_tokens, _windows_in_order, nan_on_short_input
+from pandas_ta_classic.utils._core import _TAL_MAX_PERIOD, Bound, Flag, _name_tokens, _windows_in_order, nan_on_short_input
 
 # TA-Lib MA type integer → string kind for the native path. KAMA (6) and
 # MAMA (7) have no native equivalent here; they need TA-Lib.
@@ -46,7 +46,7 @@ def macdext(
     offset = get_offset(offset)
 
     # Calculate Result
-    if Imports["talib"] and talib and fast > 1:
+    if Imports["talib"] and talib and fast > 1 and max(slow, signal) <= _TAL_MAX_PERIOD:
         from talib import MACDEXT as _MACDEXT
 
         macd_line, signal_line, histogram = _MACDEXT(

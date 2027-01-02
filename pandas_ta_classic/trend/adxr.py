@@ -7,7 +7,7 @@ from pandas_ta_classic import Imports
 from pandas_ta_classic.overlap.ma import ma
 from pandas_ta_classic.trend.adx import adx
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_drift, get_offset, verify_series
-from pandas_ta_classic.utils._core import Bound, Flag, OneOf, nan_on_short_input
+from pandas_ta_classic.utils._core import _TAL_MAX_PERIOD, Bound, Flag, OneOf, nan_on_short_input
 
 
 @nan_on_short_input
@@ -34,7 +34,7 @@ def adxr(
 
     # Calculate Result
     # TA-Lib cannot express a non-default drift, mamode, scalar; run natively instead of ignoring it
-    if Imports["talib"] and talib and scalar == 100 and mamode == "rma" and drift == 1 and lensig == length and length > 1:
+    if Imports["talib"] and talib and scalar == 100 and mamode == "rma" and drift == 1 and lensig == length and 1 < length <= _TAL_MAX_PERIOD:
         from talib import ADXR, MINUS_DI, PLUS_DI
 
         adxr_series = Series(ADXR(high, low, close, length), index=close.index)

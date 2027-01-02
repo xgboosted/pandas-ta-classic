@@ -12,7 +12,7 @@ from pandas_ta_classic.utils import (
     tal_ma,
     verify_series,
 )
-from pandas_ta_classic.utils._core import _TAL_MA_TYPES, Bound, Flag, OneOf, _windows_in_order, nan_on_short_input
+from pandas_ta_classic.utils._core import _TAL_MA_TYPES, _TAL_MAX_PERIOD, Bound, Flag, OneOf, _windows_in_order, nan_on_short_input
 from pandas_ta_classic.utils._keywords import _MA_OPTIONS
 
 
@@ -37,7 +37,7 @@ def apo(
     # TA-Lib has no hma, rma, zlma, ..., nor an option the chosen MA reads (ema's
     # adjust, ...); run natively instead of failing in tal_ma() or ignoring it
     ma_kwargs = {key: kwargs[key] for key in _MA_OPTIONS.get(mamode, ()) if key in kwargs}
-    if Imports["talib"] and talib and mamode in _TAL_MA_TYPES and not ma_kwargs and fast > 1:
+    if Imports["talib"] and talib and mamode in _TAL_MA_TYPES and not ma_kwargs and fast > 1 and slow <= _TAL_MAX_PERIOD:
         from talib import APO
 
         apo = APO(close, fast, slow, tal_ma(mamode))

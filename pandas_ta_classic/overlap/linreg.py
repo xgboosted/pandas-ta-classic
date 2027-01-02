@@ -6,7 +6,7 @@ from pandas import Series
 
 from pandas_ta_classic import Imports
 from pandas_ta_classic.utils import apply_fill, apply_offset, degenerate_zero, get_offset, verify_series
-from pandas_ta_classic.utils._core import Bound, Flag, Options, _window_blocks, nan_on_short_input
+from pandas_ta_classic.utils._core import _TAL_MAX_PERIOD, Bound, Flag, Options, _window_blocks, nan_on_short_input
 
 # TA-Lib dispatch map: (angle, intercept, slope, tsf) → (module, function)
 _TALIB_DISPATCH = {
@@ -113,7 +113,7 @@ def linreg(
     tsf = kwargs.pop("tsf")
 
     # TA-Lib dispatch (not available for `r` or angle-in-radians).
-    _use_talib = Imports["talib"] and talib and not r and not (angle and not degrees)
+    _use_talib = Imports["talib"] and talib and not r and not (angle and not degrees) and length <= _TAL_MAX_PERIOD
     if _use_talib:
         _close_arr = np.array(close, dtype=float)
         _talib_fn = _TALIB_DISPATCH.get((angle, intercept, slope, tsf))

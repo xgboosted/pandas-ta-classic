@@ -6,7 +6,7 @@ from pandas import DataFrame, Series
 
 from pandas_ta_classic import Imports
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
-from pandas_ta_classic.utils._core import Bound, Flag, _sliding_argextreme, nan_on_short_input, skip_leading_nan
+from pandas_ta_classic.utils._core import _TAL_MAX_PERIOD, Bound, Flag, _sliding_argextreme, nan_on_short_input, skip_leading_nan
 
 
 @nan_on_short_input
@@ -28,7 +28,7 @@ def aroon(
 
     # Calculate Result
     # TA-Lib cannot express a non-default scalar; run natively instead of ignoring it
-    if Imports["talib"] and talib and scalar == 100:
+    if Imports["talib"] and talib and scalar == 100 and length <= _TAL_MAX_PERIOD:
         from talib import AROON, AROONOSC
 
         aroon_down, aroon_up = AROON(high, low, length)

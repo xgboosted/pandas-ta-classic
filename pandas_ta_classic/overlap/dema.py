@@ -5,7 +5,7 @@ from pandas import Series
 
 from pandas_ta_classic import Imports
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
-from pandas_ta_classic.utils._core import Bound, Flag, Options, nan_on_short_input
+from pandas_ta_classic.utils._core import _TAL_MAX_PERIOD, Bound, Flag, Options, nan_on_short_input
 
 from .ema import _ema_chain
 
@@ -30,7 +30,7 @@ def dema(
     seed_sma = kwargs.get("sma")
 
     # Calculate Result
-    if Imports["talib"] and talib and not adjust and seed_sma:
+    if Imports["talib"] and talib and not adjust and seed_sma and length <= _TAL_MAX_PERIOD:
         from talib import DEMA
 
         dema = DEMA(close, length)

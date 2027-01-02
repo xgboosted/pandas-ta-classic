@@ -6,7 +6,7 @@ from pandas import DataFrame, Series
 
 from pandas_ta_classic import Imports
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
-from pandas_ta_classic.utils._core import Bound, Flag, _windows_in_order, nan_on_short_input, skip_leading_nan
+from pandas_ta_classic.utils._core import _TAL_MAX_PERIOD, Bound, Flag, _windows_in_order, nan_on_short_input, skip_leading_nan
 from pandas_ta_classic.utils._njit import njit
 from pandas_ta_classic.utils._talib_stages import ema_stage, ema_weights
 
@@ -60,7 +60,7 @@ def stoch_mi(
     offset = get_offset(offset)
 
     # Calculate Result
-    if Imports["talib"] and talib:
+    if Imports["talib"] and talib and max(length, slow, signal) <= _TAL_MAX_PERIOD:
         from talib import SMI
 
         smi, smi_signal = SMI(high, low, close, length, fast, slow, signal)
