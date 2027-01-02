@@ -1,4 +1,5 @@
 # Projection Oscillator (PO)
+from collections.abc import Callable
 from typing import Annotated, Any
 
 import numpy as np
@@ -6,15 +7,17 @@ from pandas import Series
 
 from pandas_ta_classic.overlap.linregslope import linregslope
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
-from pandas_ta_classic.utils._core import Bound, nan_on_short_input
+from pandas_ta_classic.utils._core import Bound, _window_blocks, nan_on_short_input
 
 
-def _projected_windows(series: Series, length: int) -> np.ndarray:
-    """Each window of *series*, its bars moved along the window's regression slope to its last bar."""
+def _projected_extreme(series: Series, length: int, extreme: Callable) -> np.ndarray:
+    """*extreme* of each window of *series*, its bars moved along the window's regression slope to its last bar."""
     slopes = linregslope(series, length=length).to_numpy(dtype=float)[length - 1 :]
-    windows = np.lib.stride_tricks.sliding_window_view(series.to_numpy(dtype=float), length)
     bars_ahead = np.arange(length - 1, -1, -1, dtype=float)
-    return windows + slopes[:, None] * bars_ahead
+    result = np.empty(slopes.size)
+    for rows, windows in _window_blocks(series.to_numpy(dtype=float), length):
+        result[rows] = extreme(windows + slopes[rows, None] * bars_ahead, axis=1)
+    return result
 
 
 @nan_on_short_input
@@ -34,8 +37,8 @@ def po(
     offset = get_offset(offset)
 
     # Calculate Result
-    upper = _projected_windows(high, length).max(axis=1)
-    lower = _projected_windows(low, length).min(axis=1)
+    upper = _projected_extreme(high, length, np.max)
+    lower = _projected_extreme(low, length, np.min)
     band_width = upper - lower
     # Bands that meet leave 0/0, or the rounding of the projection: bars without a
     # range on a straight line. They read 0.0, the convention TA-Lib applies for a

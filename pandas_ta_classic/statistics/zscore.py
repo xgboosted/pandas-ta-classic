@@ -5,7 +5,7 @@ import numpy as np
 from pandas import Series
 
 from pandas_ta_classic.utils import apply_fill, apply_offset, degenerate_zero, get_offset, verify_series
-from pandas_ta_classic.utils._core import Bound, _name_tokens, _pos_int, nan_on_short_input
+from pandas_ta_classic.utils._core import Bound, _name_tokens, _pos_int, _window_blocks, nan_on_short_input
 
 
 @nan_on_short_input
@@ -31,9 +31,11 @@ def zscore(
     values = close.values.astype(np.float64)
     n = len(values)
     result_arr = np.full(n, np.nan, dtype=np.float64)
-    windows = np.lib.stride_tricks.sliding_window_view(values, length)
-    window_mean = windows.mean(axis=1)
-    window_std = windows.std(axis=1, ddof=ddof)
+    window_mean = np.empty(n - length + 1)
+    window_std = np.empty(n - length + 1)
+    for rows, windows in _window_blocks(values, length):
+        window_mean[rows] = windows.mean(axis=1)
+        window_std[rows] = windows.std(axis=1, ddof=ddof)
     # A window with zero variance divides 0/0. TA-Lib reads 0.0 for the
     # degenerate case throughout, and this follows it; see
     # tests/contracts/test_degenerate_input.py. degenerate_zero, not ``== 0``, so a
