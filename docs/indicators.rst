@@ -124,7 +124,11 @@ the same as for the data in float64, dtype included: float64, not ``Float64``.
 As with any float64 data, ``Int64`` values beyond 2**53 lose precision.
 **float32 input** (and float16) is computed as float64 too, so the result is
 the float64 one, dtype included; it used to stay float32 and lose digits.
-numpy integer input is computed as numpy computes it, so integer-valued
+**Unsigned and narrow integer input** (``uint64``, ``uint32``, ``int32``, ...) is
+computed as float64 as well, because a falling price would wrap around in a
+difference and a price times a volume would overflow. ``uint64`` values beyond
+2**53 lose precision.
+numpy ``int64`` input is computed as numpy computes it, so integer-valued
 results (``ceil``, ``npround``, ...) keep ``int64``.
 ``tests/contracts/test_nullable_input_contract.py`` checks every registered indicator.
 
