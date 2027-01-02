@@ -55,7 +55,8 @@ def mfi(
         change = typical_price - previous_price
         # Equal typical prices can round apart; TA-Lib reads a difference within this
         # share of the two prices as no move.
-        change = change.mask(change.abs() <= 1e-14 * (typical_price.abs() + previous_price.abs()), 0.0)
+        tie = change.abs() <= 1e-14 * (typical_price.abs() + previous_price.abs())
+        change = change.mask(tie & np.isfinite(change), 0.0)
         positive_flow = raw_money_flow.where(change > 0, 0.0)
         negative_flow = raw_money_flow.where(change < 0, 0.0)
         # The first `drift` bars have no previous price, so their flow is undefined,
