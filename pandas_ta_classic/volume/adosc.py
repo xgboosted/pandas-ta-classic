@@ -6,7 +6,7 @@ from pandas import Series
 
 from pandas_ta_classic import Imports
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
-from pandas_ta_classic.utils._core import Bound, Flag, _windows_in_order, nan_on_short_input, skip_leading_nan
+from pandas_ta_classic.utils._core import _TAL_MAX_PERIOD, Bound, Flag, _windows_in_order, nan_on_short_input, skip_leading_nan
 from pandas_ta_classic.utils._njit import njit
 
 from .ad import ad
@@ -51,7 +51,7 @@ def adosc(
     offset = get_offset(offset)
 
     # Calculate Result
-    if Imports["talib"] and talib and open_ is None and fast > 1:
+    if Imports["talib"] and talib and open_ is None and fast > 1 and slow <= _TAL_MAX_PERIOD:
         from talib import ADOSC
 
         adosc = ADOSC(high, low, close, volume, fast, slow)

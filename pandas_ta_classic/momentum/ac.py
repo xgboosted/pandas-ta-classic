@@ -7,7 +7,7 @@ from pandas_ta_classic import Imports
 from pandas_ta_classic.momentum.ao import ao
 from pandas_ta_classic.overlap.sma import sma
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
-from pandas_ta_classic.utils._core import Bound, Flag, _windows_in_order, nan_on_short_input
+from pandas_ta_classic.utils._core import _TAL_MAX_PERIOD, Bound, Flag, _windows_in_order, nan_on_short_input
 
 
 @nan_on_short_input
@@ -30,7 +30,7 @@ def ac(
     offset = get_offset(offset)
 
     # Calculate Result
-    if Imports["talib"] and talib:
+    if Imports["talib"] and talib and max(slow, signal) <= _TAL_MAX_PERIOD:
         from talib import AC
 
         ac = AC(high, low, fast, slow, signal)

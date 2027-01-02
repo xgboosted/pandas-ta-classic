@@ -7,6 +7,7 @@ Those indicators now run natively whenever such a parameter is not at its
 default, so talib=True and talib=False agree on it.
 """
 
+import functools
 import inspect
 import re
 import warnings
@@ -261,16 +262,25 @@ def _outcome(func, **kwargs) -> str:
     return "computes"
 
 
+@functools.cache
+def _long_spy(bars: int) -> pd.DataFrame:
+    """The SPY sample, repeated up to *bars* bars."""
+    frame = _spy().astype(float)
+    values = np.resize(frame.to_numpy(), (bars, frame.shape[1]))
+    return pd.DataFrame(values, columns=frame.columns, index=pd.date_range("2000-01-01", periods=bars, freq="min"))
+
+
 # The arguments, besides the required inputs, under which talib=True can run TA-Lib at all;
 # at the defaults these compute natively, by rule 6, because TA-Lib cannot express them.
 _TALIB_BASE = {"stochrsi": {"k": 1}}  # TA-Lib's STOCHRSI has no %K smoothing; the default is k=3
 
 
-def _talib_inputs(name: str) -> dict:
+def _talib_inputs(name: str, frame: pd.DataFrame | None = None) -> dict:
     """The required inputs of *name* and its `_TALIB_BASE`: an optional input such as
     `open_` selects a form TA-Lib lacks (ad's and adosc's Open form) and turns its path off."""
+    frame = _spy(300).astype(float) if frame is None else frame
     params = inspect.signature(_find_indicator_func(name)).parameters
-    required = {k: v for k, v in inputs(name, _spy(300).astype(float)).items() if params[k].default is inspect.Parameter.empty}
+    required = {k: v for k, v in inputs(name, frame).items() if params[k].default is inspect.Parameter.empty}
     return {**required, **_TALIB_BASE.get(name, {})}
 
 
@@ -298,7 +308,7 @@ def test_a_value_talib_rejects_runs_natively(name, param, talib_calls):
     """willr(length=1, talib=True) raised TA-Lib's bare Exception("Bad Parameter") where
     talib=False computes. A value TA-Lib rejects is one it cannot express, so the call
     computes natively, and both paths compute or raise alike at the edges below
-    (AGENTS.md rule 6). TA-Lib's upper bound on periods (100000) is not checked here.
+    (AGENTS.md rule 6). The next test covers TA-Lib's longest periods.
 
     The comparison proves nothing unless the TA-Lib path runs: with adosc's optional
     `open_` passed, or stochrsi at its default k, talib=True computed natively, and
@@ -315,6 +325,18 @@ def test_a_value_talib_rejects_runs_natively(name, param, talib_calls):
         if native != talib:
             differ.append(f"{param}={value}: talib=False {native}, talib=True {talib}")
     assert not differ, f"{name}: " + "; ".join(differ)
+
+
+@pytest.mark.parametrize("limit", [10_000, 100_000])
+@pytest.mark.parametrize(("name", "param"), [(n, p) for n, p in _bounded_parameters() if declared(n)[p].integer])
+def test_a_period_above_talibs_limit_runs_natively(name, param, limit):
+    """rsi(length=100001, talib=True) raised TA-Lib's bare Exception("Bad Parameter"), and so did
+    percentrank above 10,000 (#471). The indicators' own errors are ValueErrors. The step is 2
+    because frama takes even lengths; the input is just longer than the period, to keep this fast."""
+    kwargs = _talib_inputs(name, _long_spy(limit + 400))
+    for value in (limit, limit + 2):
+        outcome = _outcome(getattr(ta, name), **{**kwargs, param: value}, talib=True)
+        assert outcome in ("computes", "ValueError"), f"{name}({param}={value}, talib=True) raised TA-Lib's {outcome}"
 
 
 # TA-Lib's longest period for each SWAK filter, far below the 100000 of its other functions.

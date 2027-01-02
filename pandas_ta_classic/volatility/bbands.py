@@ -16,6 +16,7 @@ from pandas_ta_classic.utils import (
 )
 from pandas_ta_classic.utils._core import (
     _TAL_MA_TYPES,
+    _TAL_MAX_MA_PERIOD,
     Bound,
     Flag,
     OneOf,
@@ -77,7 +78,7 @@ def bbands(
     # run natively instead of ignoring it or failing in tal_ma().
     # The accessor's own options (append, col_names, prefix) are not for the MA.
     ma_options = set(kwargs) & _MA_OPTIONS.get(mamode, frozenset())
-    if Imports["talib"] and talib and ddof == 0 and not ma_options and mamode in _TAL_MA_TYPES:
+    if Imports["talib"] and talib and ddof == 0 and not ma_options and mamode in _TAL_MA_TYPES and length <= _TAL_MAX_MA_PERIOD:
         from talib import BBANDS
 
         upper, mid, lower = BBANDS(close, length, std, std, tal_ma(mamode))

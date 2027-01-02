@@ -14,6 +14,7 @@ from pandas_ta_classic.utils import (
     verify_series,
 )
 from pandas_ta_classic.utils._core import (
+    _TAL_MAX_PERIOD,
     Bound,
     Flag,
     Options,
@@ -80,7 +81,7 @@ def macd(
     as_mode = kwargs.pop("asmode")
 
     # Calculate Result
-    if Imports["talib"] and talib and fast > 1:
+    if Imports["talib"] and talib and fast > 1 and max(slow, signal) <= _TAL_MAX_PERIOD:
         from talib import MACD
 
         macd, signalma, histogram = MACD(close, fast, slow, signal)

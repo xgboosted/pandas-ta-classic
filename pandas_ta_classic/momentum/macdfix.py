@@ -6,7 +6,7 @@ from pandas import DataFrame, Series
 from pandas_ta_classic import Imports
 from pandas_ta_classic.momentum.macd import macd
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
-from pandas_ta_classic.utils._core import Bound, Flag, Options, nan_on_short_input
+from pandas_ta_classic.utils._core import _TAL_MAX_PERIOD, Bound, Flag, Options, nan_on_short_input
 
 
 @nan_on_short_input
@@ -36,7 +36,7 @@ def macdfix(
 
     # TA-Lib's MACDFIX returns the three lines only; run natively instead of
     # dropping the signal columns or the AS variant it cannot produce
-    if Imports["talib"] and talib and not signal_indicators and not asmode:
+    if Imports["talib"] and talib and not signal_indicators and not asmode and signal <= _TAL_MAX_PERIOD:
         from talib import MACDFIX as _MACDFIX
 
         macd_line, signal_line, hist = _MACDFIX(close, signalperiod=signal)

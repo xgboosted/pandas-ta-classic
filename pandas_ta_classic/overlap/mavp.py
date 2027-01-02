@@ -59,7 +59,7 @@ def mavp(
     offset = get_offset(offset)
 
     # Calculate Result
-    if Imports["talib"] and talib:
+    if Imports["talib"] and talib and maxperiod <= 10_000:
         from talib import MAVP as TAMAVP
 
         mavp_ = TAMAVP(

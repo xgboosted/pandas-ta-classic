@@ -12,7 +12,7 @@ from pandas_ta_classic.utils import (
     get_offset,
     verify_series,
 )
-from pandas_ta_classic.utils._core import Bound, Flag, OneOf, nan_on_short_input
+from pandas_ta_classic.utils._core import _TAL_MAX_PERIOD, Bound, Flag, OneOf, nan_on_short_input
 from pandas_ta_classic.utils._wilder import directional_movement, wilder_smooth
 
 
@@ -39,7 +39,7 @@ def dx(
 
     # Calculate Result
     # TA-Lib cannot express a non-default drift, mamode, scalar; run natively instead of ignoring it
-    if Imports["talib"] and talib and scalar == 100 and mamode == "rma" and drift == 1:
+    if Imports["talib"] and talib and scalar == 100 and mamode == "rma" and drift == 1 and length <= _TAL_MAX_PERIOD:
         from talib import DX as TADX
 
         dx_ = TADX(high, low, close, length)

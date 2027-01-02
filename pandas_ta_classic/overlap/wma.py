@@ -6,7 +6,7 @@ from pandas import Series
 
 from pandas_ta_classic import Imports
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series, weights
-from pandas_ta_classic.utils._core import Bound, Flag, _name_tokens, nan_on_short_input
+from pandas_ta_classic.utils._core import _TAL_MAX_PERIOD, Bound, Flag, _name_tokens, nan_on_short_input
 
 
 @nan_on_short_input
@@ -24,7 +24,7 @@ def wma(
     offset = get_offset(offset)
 
     # Calculate Result
-    if Imports["talib"] and talib and asc:  # TA-Lib WMA has no descending weights
+    if Imports["talib"] and talib and asc and length <= _TAL_MAX_PERIOD:  # TA-Lib WMA has no descending weights
         from talib import WMA
 
         wma = WMA(close, length)

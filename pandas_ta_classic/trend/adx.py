@@ -12,7 +12,7 @@ from pandas_ta_classic.utils import (
     get_offset,
     verify_series,
 )
-from pandas_ta_classic.utils._core import Bound, Flag, OneOf, nan_on_short_input
+from pandas_ta_classic.utils._core import _TAL_MAX_PERIOD, Bound, Flag, OneOf, nan_on_short_input
 from pandas_ta_classic.utils._wilder import directional_movement, wilder_di
 from pandas_ta_classic.volatility.atr import atr
 from pandas_ta_classic.volatility.true_range import true_range
@@ -44,7 +44,7 @@ def adx(
 
     # Calculate Result
     # TA-Lib cannot express a non-default drift, mamode, scalar; run natively instead of ignoring it
-    if Imports["talib"] and talib and scalar == 100 and mamode == "rma" and drift == 1 and lensig == length and length > 1:
+    if Imports["talib"] and talib and scalar == 100 and mamode == "rma" and drift == 1 and lensig == length and 1 < length <= _TAL_MAX_PERIOD:
         from talib import ADX, MINUS_DI, PLUS_DI
 
         adx_arr = Series(ADX(high, low, close, length), index=close.index)

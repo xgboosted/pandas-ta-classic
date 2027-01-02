@@ -833,6 +833,12 @@ def signed_series(series: Series, initial: int | None = None) -> Series:
     return sign
 
 
+# TA-Lib's longest period: it rejects a longer one, so the talib=True path computes natively there.
+# PERCENTRANK, MAVP, CRSI's rank and the SWAK filters have a lower one, written in their own guards.
+_TAL_MAX_PERIOD = 100_000
+# The same for a period smoothed with a moving average of a chosen type: 10,000 since TA-Lib 0.8.4, 100,000 before.
+_TAL_MAX_MA_PERIOD = 10_000
+
 # TA-Lib MA_Type enum values are frozen ABI constants, so they are mapped
 # directly here rather than importing talib just to read them. This keeps
 # tal_ma usable (and testable) without the optional talib dependency.

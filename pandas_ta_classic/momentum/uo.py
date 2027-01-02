@@ -12,7 +12,7 @@ from pandas_ta_classic.utils import (
     get_offset,
     verify_series,
 )
-from pandas_ta_classic.utils._core import Bound, Flag, _name_tokens, _windows_in_order, nan_on_short_input
+from pandas_ta_classic.utils._core import _TAL_MAX_PERIOD, Bound, Flag, _name_tokens, _windows_in_order, nan_on_short_input
 
 
 def _uo_native(high, low, close, fast, medium, slow, fast_w, medium_w, slow_w, drift):
@@ -87,7 +87,7 @@ def uo(
 
     # Calculate Result
     # TA-Lib cannot express a non-default drift, fast_w, medium_w, slow_w; run natively instead of ignoring it
-    if Imports["talib"] and talib and fast_w == 4.0 and medium_w == 2.0 and slow_w == 1.0 and drift == 1:
+    if Imports["talib"] and talib and fast_w == 4.0 and medium_w == 2.0 and slow_w == 1.0 and drift == 1 and slow <= _TAL_MAX_PERIOD:
         from talib import ULTOSC
 
         uo = ULTOSC(high, low, close, fast, medium, slow)

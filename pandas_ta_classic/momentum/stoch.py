@@ -11,7 +11,7 @@ from pandas_ta_classic.utils import (
     get_offset,
     verify_series,
 )
-from pandas_ta_classic.utils._core import Bound, Flag, OneOf, _on_valid_rows, nan_on_short_input
+from pandas_ta_classic.utils._core import _TAL_MAX_MA_PERIOD, _TAL_MAX_PERIOD, Bound, Flag, OneOf, _on_valid_rows, nan_on_short_input
 
 
 @nan_on_short_input
@@ -38,7 +38,7 @@ def stoch(
 
     # Calculate Result
     # TA-Lib cannot express a non-default mamode; run natively instead of ignoring it
-    if Imports["talib"] and talib and mamode == "sma":
+    if Imports["talib"] and talib and mamode == "sma" and k <= _TAL_MAX_PERIOD and max(d, smooth_k) <= _TAL_MAX_MA_PERIOD:
         from talib import STOCH
 
         _k, _d = STOCH(

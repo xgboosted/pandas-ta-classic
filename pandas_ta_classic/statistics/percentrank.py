@@ -23,7 +23,7 @@ def percentrank(
     offset = get_offset(offset)
 
     # Calculate Result
-    if Imports["talib"] and talib:
+    if Imports["talib"] and talib and length <= 10_000:
         from talib import PERCENTRANK
 
         percentrank = PERCENTRANK(close, length)

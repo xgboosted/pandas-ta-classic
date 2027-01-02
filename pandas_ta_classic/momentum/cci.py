@@ -8,7 +8,7 @@ from pandas_ta_classic.overlap.hlc3 import hlc3
 from pandas_ta_classic.overlap.sma import sma
 from pandas_ta_classic.statistics.mad import mad
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
-from pandas_ta_classic.utils._core import Bound, Flag, nan_on_short_input
+from pandas_ta_classic.utils._core import _TAL_MAX_PERIOD, Bound, Flag, nan_on_short_input
 
 
 @nan_on_short_input
@@ -30,7 +30,7 @@ def cci(
     offset = get_offset(offset)
 
     # Calculate Result
-    if Imports["talib"] and talib and c == 0.015:
+    if Imports["talib"] and talib and c == 0.015 and length <= _TAL_MAX_PERIOD:
         from talib import CCI
 
         cci = CCI(high, low, close, length)

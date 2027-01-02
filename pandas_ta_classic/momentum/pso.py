@@ -7,7 +7,7 @@ from pandas import Series
 
 from pandas_ta_classic import Imports
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
-from pandas_ta_classic.utils._core import Bound, Flag, nan_on_short_input, skip_leading_nan
+from pandas_ta_classic.utils._core import _TAL_MAX_PERIOD, Bound, Flag, nan_on_short_input, skip_leading_nan
 from pandas_ta_classic.utils._njit import njit
 from pandas_ta_classic.utils._talib_stages import ema_stage, ema_weights
 
@@ -52,7 +52,7 @@ def pso(
     offset = get_offset(offset)
 
     # Calculate Result
-    if Imports["talib"] and talib:
+    if Imports["talib"] and talib and max(length, smooth) <= _TAL_MAX_PERIOD:
         from talib import PSO
 
         pso = PSO(high, low, close, length, smooth)
