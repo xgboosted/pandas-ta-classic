@@ -11,7 +11,7 @@ from pandas import DataFrame, Series
 
 import pandas_ta_classic as ta
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_drift, get_offset, verify_series
-from pandas_ta_classic.utils._core import _bool_param, _number, _pos_float, _pos_int, _str_param
+from pandas_ta_classic.utils._core import _bool_param, _number, _pos_float, _pos_int, _sliding_argextreme, _str_param
 from tests.config import get_sample_data
 from tests.strategies import price_series
 
@@ -727,3 +727,21 @@ class TestOffsetDriftProperties:
         """Zero and negative drifts raise instead of becoming 1."""
         with pytest.raises(ValueError, match="drift must be an integer > 0"):
             get_drift(x)
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("argfunc", [np.argmax, np.argmin])
+def test_sliding_argextreme_matches_every_window(argfunc, reverse):
+    """Short series of few distinct values: ties, missing bars, infinities, and windows up to the whole series."""
+    rng = np.random.default_rng(471)
+    for _ in range(300):
+        size = int(rng.integers(1, 40))
+        length = int(rng.integers(1, size + 1))
+        values = rng.choice([-np.inf, -1.0, -0.0, 0.0, 1.0, 2.0, np.inf, np.nan], size, p=[0.03, 0.2, 0.1, 0.2, 0.2, 0.2, 0.03, 0.04])
+        expected = np.full(size, np.nan)
+        for end in range(length, size + 1):
+            window = values[end - length : end]
+            if not np.isnan(window).any():
+                expected[end - 1] = argfunc(window[::-1] if reverse else window)
+        result = _sliding_argextreme(Series(values), length, argfunc, reverse)
+        np.testing.assert_array_equal(result, expected, err_msg=f"length={length}, values={values.tolist()}")

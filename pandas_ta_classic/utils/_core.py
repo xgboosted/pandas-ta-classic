@@ -1002,7 +1002,7 @@ def _sliding_weighted_ma(close: Series, length: int, weights: Any) -> Series:
 
 
 def _sliding_argextreme(series: Series, length: int, argfunc: Any, reverse: bool = False) -> Series:
-    """Vectorised rolling ``argfunc`` (arg-position of a window extreme).
+    """Rolling ``argfunc`` (arg-position of a window extreme), in a time that does not depend on *length*.
 
     Bit-identical to ``series.rolling(length).apply(argfunc, raw=True)`` — an
     integer arg-position over each window, with ``NaN`` for the first
@@ -1015,15 +1015,35 @@ def _sliding_argextreme(series: Series, length: int, argfunc: Any, reverse: bool
         argfunc: ``np.argmax`` or ``np.argmin``.
         reverse: Flip each window before applying *argfunc*.
     """
-    arr = series.to_numpy(dtype=float)
-    m = arr.shape[0]
-    result = np.full(m, np.nan)
-    full = result[length - 1 :]
-    for rows, windows in _window_blocks(arr, length):
-        if reverse:
-            windows = windows[:, ::-1]
-        # argmax/argmin take a NaN for the extreme, so a window holding a missing
-        # bar pointed at the gap (maxindex jumped from 1 to 29). rolling.apply
-        # gives NaN for such a window; so does this.
-        full[rows] = np.where(np.isnan(windows).any(axis=1), np.nan, argfunc(windows, axis=1))
+    values = series.to_numpy(dtype=float)
+    if argfunc is np.argmin:
+        values = -values
+    if reverse:
+        values = values[::-1]
+    size = len(values)
+    missing = np.isnan(values)
+
+    # van Herk's method, O(n) at any length: cut the series into blocks of *length* bars, so that a
+    # window is the tail of one block and the head of the next. Keep the running maximum and its
+    # position from both ends of each block; the window's maximum is the larger of the two.
+    padding = -size % length
+    blocks = np.concatenate([np.where(missing, -np.inf, values), np.full(padding, -np.inf)]).reshape(-1, length)
+    bars = np.arange(blocks.size).reshape(-1, length)
+    is_new = np.ones(blocks.shape, dtype=bool)
+    head = np.maximum.accumulate(blocks, axis=1)
+    is_new[:, 1:] = blocks[:, 1:] > head[:, :-1]  # a tie keeps the earlier bar, as argmax does
+    head_bar = np.maximum.accumulate(np.where(is_new, bars, 0), axis=1)
+    tail = np.maximum.accumulate(blocks[:, ::-1], axis=1)[:, ::-1]
+    is_new[:, :-1] = blocks[:, :-1] >= tail[:, 1:]
+    is_new[:, -1] = True
+    tail_bar = np.minimum.accumulate(np.where(is_new, bars, blocks.size)[:, ::-1], axis=1)[:, ::-1]
+
+    first = np.arange(size - length + 1)
+    last = first + length - 1
+    position = np.where(tail.ravel()[first] >= head.ravel()[last], tail_bar.ravel()[first], head_bar.ravel()[last]) - first
+    # A window holding a missing bar has no extreme, as rolling.apply gives NaN for it.
+    seen = np.concatenate([[0], np.cumsum(missing)])
+    position = np.where(seen[last + 1] > seen[first], np.nan, position)
+    result = np.full(size, np.nan)
+    result[length - 1 :] = position[::-1] if reverse else position
     return Series(result, index=series.index)
