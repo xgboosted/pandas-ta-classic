@@ -8,6 +8,7 @@ import numpy as np
 from pandas import DataFrame, Series
 
 from ._core import _bool_param, _pos_int, _require_input, degenerate_zero, verify_series
+from ._rolling_moments import rolling_moments as _rolling_moments
 
 logger = logging.getLogger(__name__)
 
@@ -38,29 +39,8 @@ def np_rolling_moments(values: np.ndarray, length: int, *orders: int, min_period
     # and wrote the last bar.
     min_periods = _pos_int(min_periods, length, "min_periods", gt=None, ge=1, lt=length + 1)
 
-    arr = values.astype(np.float64)
-    n = len(arr)
-
-    # Pre-allocate output arrays filled with NaN.
-    results: list[np.ndarray] = [np.full(n, np.nan, dtype=np.float64) for _ in orders]
-
-    # Vectorised computation over all full-length windows.
-    if n >= length:
-        windows = np.lib.stride_tricks.sliding_window_view(arr, length)
-        mean = windows.mean(axis=1, keepdims=True)
-        dev = windows - mean
-        for i, k in enumerate(orders):
-            results[i][length - 1 :] = (dev**k).sum(axis=1)
-
-    # Scalar computation for partial windows when min_periods < length.
-    if min_periods < length:
-        for pos in range(min_periods - 1, min(length - 1, n)):
-            window = arr[: pos + 1]
-            dev = window - window.mean()
-            for i, k in enumerate(orders):
-                results[i][pos] = (dev**k).sum()
-
-    return tuple(results)
+    arr = np.asarray(values, dtype=np.float64)
+    return _rolling_moments(arr, length, orders, min_periods)
 
 
 def combination(*, n: int = 1, r: int = 0, repetition: bool = False) -> int:
