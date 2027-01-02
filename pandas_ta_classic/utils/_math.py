@@ -167,21 +167,20 @@ def pascals_triangle(n: int | None = None, *, weighted: bool = False, inverse: b
     weighted = _bool_param(weighted, False, "weighted")
     inverse = _bool_param(inverse, False, "inverse")
 
-    # Calculation
-    triangle = np.array([combination(n=n, r=i) for i in range(n + 1)])
-    triangle_sum = np.sum(triangle)
-    triangle_weights = triangle / triangle_sum
-    inverse_weights = 1 - triangle_weights
-
     if inverse and not weighted:
         # it used to return None
         raise ValueError("pascals_triangle() inverse=True needs weighted=True")
-    if weighted and inverse:
-        return inverse_weights
+
+    # Calculation — sum in Python int so 2**n cannot wrap in int64 (n=63 -> -2**63, n=64..66 -> 0)
+    terms = [combination(n=n, r=i) for i in range(n + 1)]
     if weighted:
+        triangle_sum = sum(terms)
+        triangle_weights = np.array([term / triangle_sum for term in terms], dtype=float)
+        if inverse:
+            return 1 - triangle_weights
         return triangle_weights
 
-    return triangle
+    return np.array(terms, dtype=object if terms[-1] > np.iinfo(np.int64).max else np.int64)
 
 
 def symmetric_triangle(n: int | None = None, *, weighted: bool = False) -> list[int] | np.ndarray:
