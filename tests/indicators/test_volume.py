@@ -205,6 +205,40 @@ class TestCmfInputValidation:
         assert isinstance(result, pd.Series)
 
 
+class TestKvoTies:
+    """Equal typical prices have no direction, also where (high + low + close) / 3 rounds them apart."""
+
+    @pytest.mark.parametrize("tick", [0.01, 0.1, 1.0])
+    def test_the_direction_is_that_of_the_exact_sum(self, tick):
+        # Whole ticks, so the sums of high, low and close compare exactly as integers
+        rng = np.random.default_rng(3)
+        low = 14_000 + rng.integers(0, 4, 2_000)
+        close = low + rng.integers(0, 4, 2_000)
+        high = close + rng.integers(0, 4, 2_000)
+        volume = pd.Series(rng.integers(1, 1_000, 2_000).astype(float))
+        direction = pd.Series(np.sign(np.diff(high + low + close, prepend=np.nan)))
+        typical = pd.Series(high * tick + low * tick + close * tick) / 3
+        assert ((direction == 0) & (typical.diff() != 0)).any() or tick == 1.0
+        # A signed volume of one window each: fast=1 is the bar itself, slow=2 the mean of two bars
+        signed = volume * direction
+        expected = signed - signed.rolling(2).mean()
+        result = pandas_ta.kvo(*(pd.Series(x * tick) for x in (high, low, close)), volume, fast=1, slow=2, signal=1, mamode="sma")
+        np.testing.assert_allclose(result["KVO_1_2_1"], expected, atol=1e-9)
+
+    @pytest.mark.parametrize("step, moves", [(1e-7, True), (1e-8, False)])
+    def test_a_move_counts_from_the_threshold(self, step, moves):
+        # 1e-14 of the sum of the two prices, 2e-8 here
+        price = pd.Series([1e6, 1e6 + step] * 10)
+        result = pandas_ta.kvo(price, price, price, pd.Series(1.0, index=price.index), fast=1, slow=2, signal=1, mamode="sma")
+        np.testing.assert_array_equal(result["KVO_1_2_1"].iloc[2:].abs(), 1.0 if moves else 0.0)
+
+    def test_an_infinite_price_has_a_direction(self):
+        # inf is within any share of itself, which must not read as no move
+        price = pd.Series([10.0, 11, 12, np.inf, 12, 13])
+        result = pandas_ta.kvo(price, price, price, pd.Series([1.0, 2, 4, 8, 16, 32]), fast=1, slow=2, signal=1, mamode="sma")
+        np.testing.assert_array_equal(result["KVO_1_2_1"], [np.nan, np.nan, 1.0, 2.0, -12.0, 24.0])
+
+
 # ---------------------------------------------------------------------------
 # mfi warmup counted an undefined flow
 # ---------------------------------------------------------------------------
