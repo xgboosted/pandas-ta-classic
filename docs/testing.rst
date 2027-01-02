@@ -205,7 +205,8 @@ Edge-Case Tests
   nullable ``Float64`` / ``Int64`` input gives the same result, dtype
   included, as the same data in float64, with ``pd.NA`` read as NaN; so do the
   indicators that take derived series and, where pyarrow is installed,
-  ``double[pyarrow]`` / ``int64[pyarrow]`` input.
+  ``double[pyarrow]`` / ``int64[pyarrow]`` input. ``float32``, unsigned and
+  32-bit integer input gives the float64 result too.
 - ``test_degenerate_input.py`` — for every registered indicator, a flat
   series, a flat block, bars with no range, malformed OHLC and zero-volume
   sessions give no all-NaN column, no infinity, no output inflated beyond the
