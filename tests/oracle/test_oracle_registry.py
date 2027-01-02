@@ -614,7 +614,8 @@ _CHOP_DIVISION = (
 )
 # TA-Lib changed between 0.7 and 0.8 (measured with 0.7.1 and 0.8.2, the
 # version CI installs): 0.8 fixed the CCI residue, CORREL's zero test and
-# STOCHRSI's flat-block noise (as native stochrsi does), and
+# STOCHRSI's flat-block noise (as native stochrsi does), reads typical prices
+# that only round apart as equal in MFI, and
 # clamps WILLR to -100..0 where malformed bars put the close outside the range.
 # The behaviour is the C library's, read from it: a source build can link a C
 # library of another version than the Python wrapper (wrapper 0.8.2 ships C 0.8.1).
