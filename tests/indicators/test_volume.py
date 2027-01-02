@@ -261,11 +261,19 @@ class TestMfiTies:
         start = 13 + drift
         np.testing.assert_allclose(result.iloc[start:], (100 * up / (up + down)).iloc[start:], rtol=1e-9)
 
-    def test_the_smallest_real_move_still_counts(self):
-        # One tick of a small price unit at a high price is far above the rounding of the sum
-        price = pd.Series([1e6, 1e6 + 1e-6] * 10)
+    @pytest.mark.parametrize("step, expected", [(1e-7, 50.0), (1e-8, 0.0)])
+    def test_a_move_counts_from_the_threshold_talib_uses(self, step, expected):
+        # 1e-14 of the sum of the two prices, 2e-8 here
+        price = pd.Series([1e6, 1e6 + step] * 10)
         result = pandas_ta.mfi(price, price, price, pd.Series(1.0, index=price.index), length=2)
-        np.testing.assert_allclose(result.iloc[2:], 50.0, rtol=1e-6)
+        np.testing.assert_allclose(result.iloc[2:], expected, rtol=1e-6)
+
+    def test_an_infinite_price_has_no_value(self):
+        # inf is within any share of itself, so the bar read as no move and its flow vanished
+        price = pd.Series([10.0, 11, 10, 11, 12, np.inf, 12, 13, 12, 13, 14])
+        result = pandas_ta.mfi(price, price, price, pd.Series(1.0, index=price.index), length=3)
+        assert result.iloc[5:8].isna().all()
+        assert result.iloc[8:].notna().all()
 
 
 class TestRvol:
