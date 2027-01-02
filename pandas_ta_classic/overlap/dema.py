@@ -1,13 +1,14 @@
 # Double Exponential Moving Average (DEMA)
 from typing import Annotated, Any
 
+import numpy as np
 from pandas import Series
 
 from pandas_ta_classic import Imports
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
 from pandas_ta_classic.utils._core import Bound, Flag, Options, nan_on_short_input
 
-from .ema import _ema_chain
+from .ema import _ema_chain, _ema_chain_weighted
 
 
 @nan_on_short_input
@@ -35,9 +36,14 @@ def dema(
 
         dema = DEMA(close, length)
     else:
-        emas = _ema_chain(close, length, 2, **kwargs)
-        ema1, ema2 = emas[0], emas[1]
-        dema = 2 * ema1 - ema2
+        if adjust:
+            emas = _ema_chain(close, length, 2, **kwargs)
+            ema1, ema2 = emas[0], emas[1]
+            dema = 2 * ema1 - ema2
+        else:
+            arr = close.to_numpy(dtype=np.float64, na_value=np.nan)
+            out = _ema_chain_weighted(arr, length, 2, 0, np.array([2.0, -1.0], dtype=np.float64), bool(seed_sma))
+            dema = Series(out, index=close.index)
 
     # Offset
     dema = apply_offset(dema, offset)

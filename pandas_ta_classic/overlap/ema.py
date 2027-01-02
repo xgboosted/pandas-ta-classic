@@ -6,7 +6,523 @@ from pandas import Series
 
 from pandas_ta_classic import Imports
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
-from pandas_ta_classic.utils._core import Bound, Flag, Options, _ShortInput, nan_on_short_input, pad_positions
+from pandas_ta_classic.utils._core import Bound, Flag, Options, _ShortInput, nan_on_short_input
+from pandas_ta_classic.utils._njit import njit
+
+
+@njit(cache=True)
+def _classify_inf(pos_inf: int, neg_inf: int) -> float:
+    if pos_inf > 0 and neg_inf > 0:
+        return np.nan
+    if pos_inf > 0:
+        return np.inf
+    if neg_inf > 0:
+        return -np.inf
+    return np.nan
+
+
+@njit(cache=True)
+def _sma_window_mean_nb(arr: np.ndarray, start: int, end: int) -> float:
+    s = 0.0
+    cnt = 0
+    pos_inf = 0
+    neg_inf = 0
+    for j in range(start, end):
+        v = arr[j]
+        if np.isnan(v):
+            continue
+        if np.isfinite(v):
+            s += v
+            cnt += 1
+        elif v > 0.0:
+            pos_inf += 1
+        else:
+            neg_inf += 1
+    if pos_inf > 0 or neg_inf > 0:
+        return _classify_inf(pos_inf, neg_inf)
+    return s / cnt
+
+
+@njit(cache=True)
+def _sma_seed_nb(arr: np.ndarray, length: int) -> tuple[int, float, bool]:
+    n = arr.size
+    fv_pos = -1
+    for i in range(n):
+        if not np.isnan(arr[i]):
+            fv_pos = i
+            break
+    if fv_pos < 0 or fv_pos + length > n:
+        return -1, np.nan, False
+    return fv_pos, _sma_window_mean_nb(arr, fv_pos, fv_pos + length), True
+
+
+@njit(cache=True)
+def _ema_seed_state_nb(arr: np.ndarray, out: np.ndarray, start: int, seed_val: float) -> tuple[bool, bool, int]:
+    if not np.isfinite(seed_val):
+        out[start] = np.nan
+        return False, False, -1
+    if not np.isnan(arr[start]):
+        out[start] = seed_val
+        return True, False, start
+    out[start] = np.nan
+    return True, True, -1
+
+
+@njit(cache=True)
+def _ema_adjust_miss_step(x: float, num: float, den: float, decay: float, started: bool) -> tuple[float, float, float]:
+    if not started:
+        return num, den, np.nan
+    num *= decay
+    den *= decay
+    if not np.isnan(x) and den > 0.0:
+        return num, den, num / den
+    return num, den, np.nan
+
+
+@njit(cache=True)
+def _ema_ewm_adjust_nb(
+    arr: np.ndarray,
+    out: np.ndarray,
+    start: int,
+    seed_val: float,
+    has_seed: bool,
+    decay: float,
+) -> int:
+    n = arr.size
+    num = 0.0
+    den = 0.0
+    started = False
+    fv = -1
+    i = 0
+    if has_seed:
+        started, _, fv = _ema_seed_state_nb(arr, out, start, seed_val)
+        if started:
+            num = seed_val
+            den = 1.0
+        i = start + 1
+
+    while i < n:
+        x = arr[i]
+        if not np.isfinite(x):
+            num, den, out[i] = _ema_adjust_miss_step(x, num, den, decay, started)
+            if fv < 0 and not np.isnan(out[i]):
+                fv = i
+            i += 1
+            continue
+        if not started:
+            num = x
+            den = 1.0
+            started = True
+        else:
+            num = decay * num + x
+            den = decay * den + 1.0
+        out[i] = num / den
+        if fv < 0:
+            fv = i
+        i += 1
+        while i < n and np.isfinite(arr[i]):
+            num = decay * num + arr[i]
+            den = decay * den + 1.0
+            out[i] = num / den
+            i += 1
+    return fv
+
+
+@njit(cache=True)
+def _ema_recursive_miss_step(x: float, avg: float, old_wt: float, decay: float, started: bool) -> tuple[float, float]:
+    if not started:
+        return old_wt, np.nan
+    old_wt *= decay
+    return old_wt, (avg if not np.isnan(x) else np.nan)
+
+
+@njit(cache=True)
+def _ema_recursive_valid_step(
+    x: float, avg: float, old_wt: float, alpha: float, decay: float, started: bool, prev_miss: bool
+) -> tuple[float, float, bool, bool]:
+    if not started:
+        return x, 1.0, True, False
+    if prev_miss:
+        old_wt *= decay
+        s = old_wt + alpha
+        return (old_wt * avg + alpha * x) / s, 1.0, True, False
+    return decay * avg + alpha * x, old_wt, True, False
+
+
+@njit(cache=True)
+def _ema_ewm_recursive_nb(
+    arr: np.ndarray,
+    out: np.ndarray,
+    start: int,
+    seed_val: float,
+    has_seed: bool,
+    alpha: float,
+    decay: float,
+) -> int:
+    n = arr.size
+    avg = 0.0
+    old_wt = 1.0
+    started = False
+    prev_miss = False
+    fv = -1
+    i = 0
+    if has_seed:
+        started, prev_miss, fv = _ema_seed_state_nb(arr, out, start, seed_val)
+        if started:
+            avg = seed_val
+        i = start + 1
+
+    while i < n:
+        x = arr[i]
+        if not np.isfinite(x):
+            old_wt, out[i] = _ema_recursive_miss_step(x, avg, old_wt, decay, started)
+            if started:
+                prev_miss = True
+            if fv < 0 and not np.isnan(out[i]):
+                fv = i
+            i += 1
+            continue
+        avg, old_wt, started, prev_miss = _ema_recursive_valid_step(x, avg, old_wt, alpha, decay, started, prev_miss)
+        out[i] = avg
+        if fv < 0:
+            fv = i
+        i += 1
+        while i < n and np.isfinite(arr[i]):
+            avg = decay * avg + alpha * arr[i]
+            out[i] = avg
+            i += 1
+    return fv
+
+
+@njit(cache=True)
+def _ema_stage_nb(arr: np.ndarray, out: np.ndarray, length: int, adjust: bool, sma: bool) -> int:
+    n = arr.size
+    if n < length or length <= 0:
+        for i in range(n):
+            out[i] = np.nan
+        return -1
+
+    alpha = 2.0 / (length + 1.0)
+    decay = 1.0 - alpha
+    has_seed = False
+    start = 0
+    seed_val = np.nan
+
+    if sma:
+        fv_pos, seed_val, has_seed = _sma_seed_nb(arr, length)
+        if not has_seed:
+            for i in range(n):
+                out[i] = np.nan
+            return -1
+        for i in range(fv_pos + length - 1):
+            out[i] = np.nan
+        start = fv_pos + length - 1
+
+    if adjust:
+        return _ema_ewm_adjust_nb(arr, out, start, seed_val, has_seed, decay)
+    return _ema_ewm_recursive_nb(arr, out, start, seed_val, has_seed, alpha, decay)
+
+
+@njit(cache=True)
+def _ema_chain_nb(arr: np.ndarray, length: int, depth: int, adjust: bool, sma: bool) -> tuple[np.ndarray, bool]:
+    n = arr.size
+    out = np.empty((depth, n), dtype=np.float64)
+    if depth <= 0:
+        return out, True
+    cur = arr
+    start = 0
+    for d in range(depth):
+        for i in range(start):
+            out[d, i] = np.nan
+        rem = n - start
+        if rem < length:
+            for dd in range(d, depth):
+                for i in range(start, n):
+                    out[dd, i] = np.nan
+            return out, d + 1 >= depth
+        fv = _ema_stage_nb(cur, out[d, start:], length, adjust, sma)
+        if fv < 0:
+            for dd in range(d + 1, depth):
+                for i in range(start, n):
+                    out[dd, i] = np.nan
+            return out, d + 1 >= depth
+        start += fv
+        cur = out[d, start:]
+    return out, True
+
+
+@njit(cache=True)
+def _ema_chain_steady_nb(
+    arr: np.ndarray,
+    out: np.ndarray,
+    i: int,
+    depth: int,
+    min_stage: int,
+    weights: np.ndarray,
+    alpha: float,
+    decay: float,
+    avg: np.ndarray,
+) -> int:
+    n = arr.size
+    if depth == 2 and min_stage == 0:
+        w0 = weights[0]
+        w1 = weights[1]
+        a0 = avg[0]
+        a1 = avg[1]
+        while i < n and np.isfinite(arr[i]):
+            x = arr[i]
+            a0 = decay * a0 + alpha * x
+            a1 = decay * a1 + alpha * a0
+            out[i] = w0 * a0 + w1 * a1
+            i += 1
+        avg[0] = a0
+        avg[1] = a1
+        return i
+    if depth == 3 and min_stage == 0:
+        w0 = weights[0]
+        w1 = weights[1]
+        w2 = weights[2]
+        a0 = avg[0]
+        a1 = avg[1]
+        a2 = avg[2]
+        while i < n and np.isfinite(arr[i]):
+            x = arr[i]
+            a0 = decay * a0 + alpha * x
+            a1 = decay * a1 + alpha * a0
+            a2 = decay * a2 + alpha * a1
+            out[i] = w0 * a0 + w1 * a1 + w2 * a2
+            i += 1
+        avg[0] = a0
+        avg[1] = a1
+        avg[2] = a2
+        return i
+    if depth == 6 and min_stage == 2:
+        w2 = weights[2]
+        w3 = weights[3]
+        w4 = weights[4]
+        w5 = weights[5]
+        a0 = avg[0]
+        a1 = avg[1]
+        a2 = avg[2]
+        a3 = avg[3]
+        a4 = avg[4]
+        a5 = avg[5]
+        while i < n and np.isfinite(arr[i]):
+            x = arr[i]
+            a0 = decay * a0 + alpha * x
+            a1 = decay * a1 + alpha * a0
+            a2 = decay * a2 + alpha * a1
+            a3 = decay * a3 + alpha * a2
+            a4 = decay * a4 + alpha * a3
+            a5 = decay * a5 + alpha * a4
+            out[i] = w2 * a2 + w3 * a3 + w4 * a4 + w5 * a5
+            i += 1
+        avg[0] = a0
+        avg[1] = a1
+        avg[2] = a2
+        avg[3] = a3
+        avg[4] = a4
+        avg[5] = a5
+        return i
+    while i < n and np.isfinite(arr[i]):
+        val = arr[i]
+        acc = 0.0
+        for d in range(depth):
+            avg[d] = decay * avg[d] + alpha * val
+            val = avg[d]
+            if d >= min_stage:
+                acc += weights[d] * val
+        out[i] = acc
+        i += 1
+    return i
+
+
+@njit(cache=True)
+def _ema_chain_seed_step(
+    val: float,
+    length: int,
+    seed_pos: np.ndarray,
+    seed_valid: np.ndarray,
+    seed_sum: np.ndarray,
+    seed_pinf: np.ndarray,
+    seed_ninf: np.ndarray,
+    seed_done: np.ndarray,
+    d: int,
+) -> float:
+    if seed_pos[d] == 0 and np.isnan(val):
+        return np.nan
+    seed_pos[d] += 1
+    if not np.isnan(val):
+        seed_valid[d] += 1
+        if np.isfinite(val):
+            seed_sum[d] += val
+        elif val > 0.0:
+            seed_pinf[d] += 1
+        else:
+            seed_ninf[d] += 1
+    if seed_pos[d] < length:
+        return np.nan
+    seed_done[d] = True
+    if seed_pinf[d] > 0 or seed_ninf[d] > 0:
+        return _classify_inf(seed_pinf[d], seed_ninf[d])
+    return seed_sum[d] / seed_valid[d]
+
+
+@njit(cache=True)
+def _ema_chain_update_stage(
+    val: float,
+    alpha: float,
+    decay: float,
+    started: np.ndarray,
+    prev_miss: np.ndarray,
+    old_wt: np.ndarray,
+    avg: np.ndarray,
+    d: int,
+    max_started: int,
+) -> tuple[float, int]:
+    if not np.isfinite(val):
+        if started[d]:
+            old_wt[d] *= decay
+            prev_miss[d] = True
+            return (avg[d] if not np.isnan(val) else np.nan), max_started
+        return np.nan, max_started
+    if not started[d]:
+        avg[d] = val
+        old_wt[d] = 1.0
+        started[d] = True
+        return val, max(max_started, d)
+    if not prev_miss[d]:
+        avg[d] = decay * avg[d] + alpha * val
+        return avg[d], max_started
+    old_wt[d] *= decay
+    s = old_wt[d] + alpha
+    avg[d] = (old_wt[d] * avg[d] + alpha * val) / s
+    old_wt[d] = 1.0
+    prev_miss[d] = False
+    return avg[d], max_started
+
+
+@njit(cache=True)
+def _ema_chain_slow_step(
+    val: float,
+    length: int,
+    depth: int,
+    min_stage: int,
+    weights: np.ndarray,
+    alpha: float,
+    decay: float,
+    sma: bool,
+    started: np.ndarray,
+    prev_miss: np.ndarray,
+    old_wt: np.ndarray,
+    avg: np.ndarray,
+    seed_pos: np.ndarray,
+    seed_valid: np.ndarray,
+    seed_sum: np.ndarray,
+    seed_pinf: np.ndarray,
+    seed_ninf: np.ndarray,
+    seed_done: np.ndarray,
+    max_started: int,
+) -> tuple[float, bool, int]:
+    acc = 0.0
+    acc_valid = True
+    for d in range(depth):
+        if sma and not seed_done[d]:
+            val = _ema_chain_seed_step(val, length, seed_pos, seed_valid, seed_sum, seed_pinf, seed_ninf, seed_done, d)
+        val, max_started = _ema_chain_update_stage(val, alpha, decay, started, prev_miss, old_wt, avg, d, max_started)
+        if d >= min_stage:
+            if np.isnan(val):
+                acc_valid = False
+            elif acc_valid:
+                acc += weights[d] * val
+
+    return acc, acc_valid and max_started >= min_stage, max_started
+
+
+@njit(cache=True)
+def _ema_chain_weighted_nb(
+    arr: np.ndarray,
+    length: int,
+    depth: int,
+    min_stage: int,
+    weights: np.ndarray,
+    sma: bool,
+) -> tuple[np.ndarray, bool]:
+    n = arr.size
+    if depth <= 0:
+        return np.full(n, np.nan), True
+    min_rows = depth * (length - 1) + 1 if sma else length
+    if n < min_rows or length <= 0:
+        return np.empty(0, dtype=np.float64), False
+    out = np.full(n, np.nan)
+
+    alpha = 2.0 / (length + 1.0)
+    decay = 1.0 - alpha
+
+    started = np.zeros(depth, dtype=np.bool_)
+    prev_miss = np.zeros(depth, dtype=np.bool_)
+    old_wt = np.ones(depth, dtype=np.float64)
+    avg = np.zeros(depth, dtype=np.float64)
+    seed_pos = np.zeros(depth, dtype=np.int64)
+    seed_valid = np.zeros(depth, dtype=np.int64)
+    seed_sum = np.zeros(depth, dtype=np.float64)
+    seed_pinf = np.zeros(depth, dtype=np.int64)
+    seed_ninf = np.zeros(depth, dtype=np.int64)
+    seed_done = np.zeros(depth, dtype=np.bool_)
+    max_started = -1
+
+    i = 0
+    while i < n:
+        if max_started == depth - 1:
+            any_miss = False
+            for d in range(depth):
+                if prev_miss[d]:
+                    any_miss = True
+                    break
+            if not any_miss and np.isfinite(arr[i]):
+                i = _ema_chain_steady_nb(arr, out, i, depth, min_stage, weights, alpha, decay, avg)
+                continue
+
+        acc, valid_out, max_started = _ema_chain_slow_step(
+            arr[i],
+            length,
+            depth,
+            min_stage,
+            weights,
+            alpha,
+            decay,
+            sma,
+            started,
+            prev_miss,
+            old_wt,
+            avg,
+            seed_pos,
+            seed_valid,
+            seed_sum,
+            seed_pinf,
+            seed_ninf,
+            seed_done,
+            max_started,
+        )
+        if valid_out:
+            out[i] = acc
+        i += 1
+
+    return out, max_started >= depth - 1
+
+
+def _ema_chain_weighted(
+    arr: np.ndarray,
+    length: int,
+    depth: int,
+    min_stage: int,
+    weights: np.ndarray,
+    sma: bool,
+) -> np.ndarray:
+    out, ok = _ema_chain_weighted_nb(arr, length, depth, min_stage, weights, sma)
+    if not ok:
+        raise _ShortInput
+    return out
 
 
 @nan_on_short_input
@@ -30,29 +546,10 @@ def ema(
 
         ema = EMA(close, length)
     else:
-        missing = close.isna()
-        if sma:
-            close = close.copy()
-            # Find the first valid (non-NaN) position so the SMA seed is
-            # computed from exactly `length` consecutive valid values — matching
-            # TA-Lib's EMA lookback behaviour for chained/lagged inputs.
-            first_valid = close.first_valid_index()
-            fv_pos = None if first_valid is None else close.index.get_loc(first_valid)
-            if fv_pos is not None and fv_pos + length <= close.size:
-                sma_nth = close.iloc[fv_pos : fv_pos + length].mean()
-                close.iloc[: fv_pos + length - 1] = np.nan
-                close.iloc[fv_pos + length - 1] = sma_nth
-            elif fv_pos is not None:
-                # Fewer than `length` valid values follow the first valid one, so
-                # the SMA seed does not exist and the EMA is undefined throughout.
-                # Callers reach this by chaining (trix applies ema three times, so
-                # each inner NaN prefix pushes the seed further out), which the
-                # single-window min_length check in verify_series cannot model.
-                close.iloc[:] = np.nan
-        ema = close.ewm(span=length, adjust=adjust).mean()
-        # ewm() writes its last average on a missing bar; the bar has no value
-        # (the recursion still carries its state across it)
-        ema = ema.mask(missing)
+        arr = close.to_numpy(dtype=np.float64, na_value=np.nan)
+        out = np.empty(arr.size, dtype=np.float64)
+        _ema_stage_nb(arr, out, length, bool(adjust), bool(sma))
+        ema = Series(out, index=close.index)
 
     # Offset
     ema = apply_offset(ema, offset)
@@ -130,20 +627,12 @@ def _ema_chain(close: Series, length: int, depth: int, **kwargs):
         all NaN before the last raises :class:`_ShortInput`: the input is
         too short for the chain, as for any window inside an indicator.
     """
-    results = []
-    feed = close
-    start = 0  # position of feed's first row in close
-    for _ in range(depth):
-        e = ema(close=feed, length=length, talib=False, **kwargs)
-        # Each stage is fed a trimmed series, so pad it back before handing it
-        # back: callers combine the stages arithmetically and expect close's index.
-        results.append(pad_positions(e, close.index, np.arange(start, close.size)))
-        # Strip leading NaN so the next EMA seeds at the right bar.
-        valid = e.notna().to_numpy()
-        if not valid.any():
-            if len(results) < depth:
-                raise _ShortInput
-            return results
-        start += int(valid.argmax())
-        feed = e.iloc[int(valid.argmax()) :]
-    return results
+    if depth <= 0:
+        return []
+    adjust = bool(kwargs.get("adjust", False))
+    sma = bool(kwargs.get("sma", True))
+    arr = close.to_numpy(dtype=np.float64, na_value=np.nan)
+    stages, ok = _ema_chain_nb(arr, length, depth, adjust, sma)
+    if not ok:
+        raise _ShortInput
+    return [Series(stages[d], index=close.index) for d in range(depth)]

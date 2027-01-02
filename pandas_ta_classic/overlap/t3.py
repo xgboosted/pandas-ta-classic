@@ -1,13 +1,14 @@
 # T3 (T3)
 from typing import Annotated, Any
 
+import numpy as np
 from pandas import Series
 
 from pandas_ta_classic import Imports
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
 from pandas_ta_classic.utils._core import Bound, Flag, Options, nan_on_short_input
 
-from .ema import _ema_chain
+from .ema import _ema_chain, _ema_chain_weighted
 
 
 @nan_on_short_input
@@ -40,9 +41,15 @@ def t3(
         c3 = -6 * a**2 - 3 * a - 3 * a**3
         c4 = a**3 + 3 * a**2 + 3 * a + 1
 
-        emas = _ema_chain(close, length, 6, **kwargs)
-        _, _, e3, e4, e5, e6 = emas
-        t3 = c1 * e6 + c2 * e5 + c3 * e4 + c4 * e3
+        if adjust:
+            emas = _ema_chain(close, length, 6, **kwargs)
+            _, _, e3, e4, e5, e6 = emas
+            t3 = c1 * e6 + c2 * e5 + c3 * e4 + c4 * e3
+        else:
+            arr = close.to_numpy(dtype=np.float64, na_value=np.nan)
+            weights = np.array([0.0, 0.0, c4, c3, c2, c1], dtype=np.float64)
+            out = _ema_chain_weighted(arr, length, 6, 2, weights, bool(seed_sma))
+            t3 = Series(out, index=close.index)
 
     # Offset
     t3 = apply_offset(t3, offset)
