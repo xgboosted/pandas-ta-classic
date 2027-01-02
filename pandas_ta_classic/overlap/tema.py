@@ -1,13 +1,14 @@
 # Triple Exponential Moving Average (TEMA)
 from typing import Annotated, Any
 
+import numpy as np
 from pandas import Series
 
 from pandas_ta_classic import Imports
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
 from pandas_ta_classic.utils._core import Bound, Flag, Options, nan_on_short_input
 
-from .ema import _ema_chain
+from .ema import _ema_chain, _ema_chain_weighted
 
 
 @nan_on_short_input
@@ -34,9 +35,14 @@ def tema(
 
         tema = TEMA(close, length)
     else:
-        emas = _ema_chain(close, length, 3, **kwargs)
-        ema1, ema2, ema3 = emas[0], emas[1], emas[2]
-        tema = 3 * (ema1 - ema2) + ema3
+        if adjust:
+            emas = _ema_chain(close, length, 3, **kwargs)
+            ema1, ema2, ema3 = emas[0], emas[1], emas[2]
+            tema = 3 * (ema1 - ema2) + ema3
+        else:
+            arr = close.to_numpy(dtype=np.float64, na_value=np.nan)
+            out = _ema_chain_weighted(arr, length, 3, 0, np.array([3.0, -3.0, 1.0], dtype=np.float64), bool(seed_sma))
+            tema = Series(out, index=close.index)
 
     # Offset
     tema = apply_offset(tema, offset)
