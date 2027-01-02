@@ -1,4 +1,4 @@
-"""Indicators that reduce whole rolling windows work in blocks of rows (#471).
+"""Long windows take little memory; most indicators that reduce whole windows work in blocks of rows (#471).
 
 Copying every window at once takes bars times length values: 149 GiB for 300,000 bars at a length of 100,000.
 """
@@ -38,6 +38,8 @@ WINDOWED = [
     "variance",
     "zscore",
 ]
+# These do not go through whole windows, so they use no blocks
+NOT_IN_BLOCKS = {"aroon", "maxindex", "median", "minindex", "minmaxindex", "quantile"}
 
 
 def ohlcv(bars: int) -> pd.DataFrame:
@@ -64,7 +66,7 @@ def test_a_long_window_does_not_copy_every_window(name):
 
 
 @pytest.mark.parametrize("gap", [False, True], ids=["whole", "missing bars"])
-@pytest.mark.parametrize("name", WINDOWED)
+@pytest.mark.parametrize("name", [name for name in WINDOWED if name not in NOT_IN_BLOCKS])
 def test_the_block_size_does_not_change_a_value(name, gap, monkeypatch):
     frame = ohlcv(600)
     if gap:
