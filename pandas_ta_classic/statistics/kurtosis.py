@@ -7,12 +7,12 @@ from pandas import Series
 from pandas_ta_classic.utils import (
     apply_fill,
     apply_offset,
-    degenerate_zero,
     get_offset,
     np_rolling_moments,
     verify_series,
 )
 from pandas_ta_classic.utils._core import Bound, _pos_int, nan_on_short_input
+from pandas_ta_classic.utils._rolling_moments import _kurtosis_from_moments_nb
 
 
 @nan_on_short_input
@@ -33,34 +33,8 @@ def kurtosis(
     offset = get_offset(offset)
 
     # Pure numpy rolling excess kurtosis (Fisher) for cross-version determinism.
-    m2, m4 = np_rolling_moments(close.values, length, 2, 4, min_periods=min_periods)
-    # n_eff[i] is the actual window size used at position i.  When
-    # min_periods == length (the default) every position uses length, so a
-    # scalar is sufficient and avoids the array-allocation overhead.
-    n_eff: np.ndarray | np.float64
-    if min_periods < length:
-        n_eff = np.full(len(close), np.float64(length))
-        for pos in range(min_periods - 1, length - 1):
-            n_eff[pos] = pos + 1
-    else:
-        n_eff = np.float64(length)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        numer = n_eff * (n_eff + 1) * (n_eff - 1) * m4
-        denom = (n_eff - 2) * (n_eff - 3) * m2**2
-        adj = 3.0 * (n_eff - 1) ** 2 / ((n_eff - 2) * (n_eff - 3))
-        result = numer / denom - adj
-    # A window with zero variance has m2 == 0, so the division is 0/0. It reads
-    # 0.0, the convention TA-Lib applies throughout for a degenerate window;
-    # see tests/contracts/test_degenerate_input.py. degenerate_zero catches the ~1e-33
-    # residue a flat 0.3 leaves in m2. Masking on m2 rather than denom avoids
-    # reading 0.0 for every window narrower than four bars as well, where the
-    # formula is undefined rather than degenerate.
-    result = np.where(degenerate_zero(m2), 0.0, result)
-    if min_periods < length:
-        # Only then can a window be narrower than the four points the formula
-        # needs, and those leading bars have no kurtosis to report. Guarded, so
-        # the default path keeps the scalar `n_eff` free of an array copy.
-        result = np.where(n_eff < 4, np.nan, result)
+    m2, m4 = np_rolling_moments(close.to_numpy(dtype=np.float64), length, 2, 4, min_periods=min_periods)
+    result = _kurtosis_from_moments_nb(m2, m4, length, min_periods)
     kurtosis = Series(result, index=close.index, dtype=np.float64)
 
     # Offset
