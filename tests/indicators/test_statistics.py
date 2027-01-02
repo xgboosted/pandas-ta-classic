@@ -199,3 +199,21 @@ class TestPercentrank:
         result = pandas_ta.percentrank(x, 2)
         assert result.iloc[:4].isna().all()
         assert result.iloc[4] == 100.0
+
+
+def test_median_and_quantile_match_every_window():
+    """Random series with ties, missing bars and infinities, against numpy on each whole window."""
+    rng = np.random.default_rng(471)
+    for run in range(300):
+        size = int(rng.integers(2, 50))
+        length = int(rng.integers(1, size + 1))
+        values = rng.normal(0, 10, size) if run % 2 else rng.integers(-3, 4, size) * 0.1
+        values[rng.random(size) < 0.04] = np.nan
+        values[rng.random(size) < 0.02] = np.inf
+        q = float(rng.choice([0.01, 0.25, 1 / 3, 0.5, 0.9, 0.99]))
+        windows = np.lib.stride_tricks.sliding_window_view(values, length)
+        with np.errstate(invalid="ignore"):  # inf - inf between two infinite values
+            median, quantile = np.median(windows, axis=1), np.quantile(windows, q, axis=1)
+            got_median, got_quantile = (f.iloc[length - 1 :] for f in (pandas_ta.median(Series(values), length), pandas_ta.quantile(Series(values), length, q)))
+        np.testing.assert_array_equal(got_median, median, err_msg=f"length={length}, values={values.tolist()}")
+        np.testing.assert_array_equal(got_quantile, quantile, err_msg=f"length={length}, q={q}, values={values.tolist()}")

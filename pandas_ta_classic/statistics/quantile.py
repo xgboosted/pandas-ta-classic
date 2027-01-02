@@ -5,7 +5,7 @@ import numpy as np
 from pandas import Series
 
 from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
-from pandas_ta_classic.utils._core import Bound, _pos_int, _window_blocks, nan_on_short_input
+from pandas_ta_classic.utils._core import Bound, _pos_int, _sorted_window_pairs, nan_on_short_input
 
 
 @nan_on_short_input
@@ -26,9 +26,10 @@ def quantile(
     values = close.values.astype(np.float64)
     n = len(values)
     result_arr = np.full(n, np.nan, dtype=np.float64)
-    full = result_arr[length - 1 :]
-    for rows, windows in _window_blocks(values, length):
-        full[rows] = np.quantile(windows, q, axis=1)
+    # np.quantile interpolates between the two values around position (length - 1) * q of the sorted window
+    position = (length - 1) * q
+    pairs = _sorted_window_pairs(values, length, int(position))
+    result_arr[length - 1 :] = np.quantile(pairs, position - int(position), axis=1)
     if min_periods < length:
         for pos in range(min_periods - 1, length - 1):
             result_arr[pos] = np.quantile(values[: pos + 1], q)

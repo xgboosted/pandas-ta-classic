@@ -6,6 +6,7 @@ import logging
 import math
 import sys
 import warnings
+from bisect import bisect_left, insort
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from numbers import Real
@@ -975,6 +976,28 @@ def _window_blocks(values: np.ndarray, length: int) -> Iterator[tuple[slice, np.
     step = max(1, _BLOCK_VALUES // length)
     for start in range(0, len(windows), step):
         yield slice(start, start + step), windows[start : start + step]
+
+
+def _sorted_window_pairs(values: np.ndarray, length: int, rank: int) -> np.ndarray:
+    """The values of rank *rank* and *rank* + 1 (0 is the smallest) of each rolling window, one row per window.
+
+    One sorted window is kept and updated bar by bar, so the time hardly depends on *length*.
+    A window holding a missing bar reads NaN. Row ``i`` is the window that ends on bar ``i + length - 1``.
+    """
+    pairs = np.full((len(values) - length + 1, 2), np.nan)
+    lower, upper = pairs[:, 0], pairs[:, 1]
+    above = min(rank + 1, length - 1)
+    bars = values.tolist()
+    window: list[float] = []
+    for i, new in enumerate(bars, start=1 - length):
+        if i > 0 and not math.isnan(bars[i - 1]):  # NaN never entered the window
+            del window[bisect_left(window, bars[i - 1])]
+        if not math.isnan(new):
+            insort(window, new)
+        if len(window) == length:
+            lower[i] = window[rank]
+            upper[i] = window[above]
+    return pairs
 
 
 def _sliding_weighted_ma(close: Series, length: int, weights: Any) -> Series:
