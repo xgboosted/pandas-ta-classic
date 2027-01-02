@@ -116,6 +116,18 @@ def test_integer_ticks_match_float64(dtype, frames):
         pd.testing.assert_frame_equal(_call(name, ticks), _call(name, base), check_dtype=dtype == "Int64", obj=f"{name} {dtype}")
 
 
+@pytest.mark.parametrize("dtype", ["uint64", "uint32", "int32"])
+def test_unsigned_and_narrow_integers_match_float64(dtype, frames):
+    # A falling price wraps in an unsigned difference (rsi read 100), and a
+    # price times a volume overflows 32 bits. Both compute in float64 now, so the
+    # result equals the same values given as float64, dtype included.
+    base = frames[0].round()
+    assert base.to_numpy().max() <= np.iinfo(dtype).max, "the frame must fit the dtype"
+    integers = base.astype(dtype)
+    for name in INDICATORS:
+        pd.testing.assert_frame_equal(_call(name, integers), _call(name, base), obj=f"{name} {dtype}")
+
+
 def test_pyarrow_boolean_trend_matches_float64(frames):
     pytest.importorskip("pyarrow")
     c = frames[0]["close"]
