@@ -1,24 +1,24 @@
 <p align="center">
- <a href="https://github.com/xgboosted/pandas-ta-classic">
- <img src="https://raw.githubusercontent.com/xgboosted/pandas-ta-classic/main/docs/images/logo.png" width="150" height="150" alt="Pandas TA Classic">
+ <a href="https://github.com/AnyTA-org/AnyTA">
+ <img src="https://raw.githubusercontent.com/AnyTA-org/AnyTA/main/docs/images/logo.png" width="150" height="150" alt="Pandas TA Classic">
  </a>
 </p>
 
 # Pandas TA Classic - Technical Analysis Library
 
-[![License](https://img.shields.io/github/license/xgboosted/pandas-ta-classic?style=flat)](https://github.com/xgboosted/pandas-ta-classic/blob/main/LICENSE)
-[![Build Status](https://img.shields.io/github/actions/workflow/status/xgboosted/pandas-ta-classic/ci.yml?branch=main&style=flat)](https://github.com/xgboosted/pandas-ta-classic/actions/workflows/ci.yml)
-[![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://xgboosted.github.io/pandas-ta-classic/)
+[![License](https://img.shields.io/github/license/AnyTA-org/AnyTA?style=flat)](https://github.com/AnyTA-org/AnyTA/blob/main/LICENSE)
+[![Build Status](https://img.shields.io/github/actions/workflow/status/AnyTA-org/AnyTA/ci.yml?branch=main&style=flat)](https://github.com/AnyTA-org/AnyTA/actions/workflows/ci.yml)
+[![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://anyta-org.github.io/AnyTA/)
 [![Python Version](https://img.shields.io/pypi/pyversions/pandas-ta-classic?style=flat)](https://pypi.org/project/pandas-ta-classic/)
 [![PyPI Version](https://img.shields.io/pypi/v/pandas-ta-classic?style=flat)](https://pypi.org/project/pandas-ta-classic/)
 [![Package Status](https://img.shields.io/pypi/status/pandas-ta-classic?style=flat)](https://pypi.org/project/pandas-ta-classic/)
 [![Downloads](https://img.shields.io/pypi/dm/pandas-ta-classic?style=flat)](https://pypistats.org/packages/pandas-ta-classic)
-[![Stars](https://img.shields.io/github/stars/xgboosted/pandas-ta-classic?style=flat)](https://github.com/xgboosted/pandas-ta-classic/stargazers)
-[![Forks](https://img.shields.io/github/forks/xgboosted/pandas-ta-classic?style=flat)](https://github.com/xgboosted/pandas-ta-classic/forks)
-[![Dependents](https://img.shields.io/badge/dependents-GitHub-blue?style=flat)](https://github.com/xgboosted/pandas-ta-classic/network/dependents)
-[![Contributors](https://img.shields.io/github/contributors/xgboosted/pandas-ta-classic?style=flat)](https://github.com/xgboosted/pandas-ta-classic/graphs/contributors)
+[![Stars](https://img.shields.io/github/stars/AnyTA-org/AnyTA?style=flat)](https://github.com/AnyTA-org/AnyTA/stargazers)
+[![Forks](https://img.shields.io/github/forks/AnyTA-org/AnyTA?style=flat)](https://github.com/AnyTA-org/AnyTA/forks)
+[![Dependents](https://img.shields.io/badge/dependents-GitHub-blue?style=flat)](https://github.com/AnyTA-org/AnyTA/network/dependents)
+[![Contributors](https://img.shields.io/github/contributors/AnyTA-org/AnyTA?style=flat)](https://github.com/AnyTA-org/AnyTA/graphs/contributors)
 
-![Example Chart](https://raw.githubusercontent.com/xgboosted/pandas-ta-classic/main/docs/images/TA_Chart.png)
+![Example Chart](https://raw.githubusercontent.com/AnyTA-org/AnyTA/main/docs/images/TA_Chart.png)
 
 > **Pandas TA Classic** is an easy-to-use library that leverages the Pandas package with **245 indicators and utility functions** and **62 native candlestick patterns** (**305 total unique** — no TA-Lib required). Many commonly used indicators are included, such as: _Simple Moving Average_ (**sma**), _Moving Average Convergence Divergence_ (**macd**), _Hull Exponential Moving Average_ (**hma**), _Bollinger Bands_ (**bbands**), _On-Balance Volume_ (**obv**), _Aroon & Aroon Oscillator_ (**aroon**), _Squeeze_ (**squeeze**) and **many more**.
 
@@ -28,8 +28,8 @@ This is the **classic/community maintained version** of the popular pandas-ta li
 
 **Get started quickly with our comprehensive guides:**
 
-- **[Quickstart Guide](https://github.com/xgboosted/pandas-ta-classic/blob/main/docs/quickstart.md)** - Installation, your first indicators, and common workflows
-- **[Tutorials](https://github.com/xgboosted/pandas-ta-classic/blob/main/docs/tutorials.md)** - Step-by-step tutorials for real-world use cases:
+- **[Quickstart Guide](https://github.com/AnyTA-org/AnyTA/blob/main/docs/quickstart.md)** - Installation, your first indicators, and common workflows
+- **[Tutorials](https://github.com/AnyTA-org/AnyTA/blob/main/docs/tutorials.md)** - Step-by-step tutorials for real-world use cases:
  - Moving Average Crossover Strategy
  - Building Custom Indicator Strategies 
  - Backtesting with Performance Metrics
@@ -41,7 +41,7 @@ This is the **classic/community maintained version** of the popular pandas-ta li
  - Creating Custom Indicators
  - Candlestick Pattern Recognition
 
-**Complete documentation:** [**https://xgboosted.github.io/pandas-ta-classic/**](https://xgboosted.github.io/pandas-ta-classic/)
+**Complete documentation:** [**https://anyta-org.github.io/AnyTA/**](https://anyta-org.github.io/AnyTA/)
 
 ### Key Features
 
@@ -77,12 +77,12 @@ pip install pandas-ta-classic
 
 Using `uv`:
 ```bash
-uv pip install git+https://github.com/xgboosted/pandas-ta-classic
+uv pip install git+https://github.com/AnyTA-org/AnyTA
 ```
 
 Using `pip`:
 ```bash
-pip install -U git+https://github.com/xgboosted/pandas-ta-classic
+pip install -U git+https://github.com/AnyTA-org/AnyTA
 ```
 
 **Development Installation**
@@ -90,8 +90,8 @@ pip install -U git+https://github.com/xgboosted/pandas-ta-classic
 Using `uv`:
 ```bash
 # Clone the repository
-git clone https://github.com/xgboosted/pandas-ta-classic.git
-cd pandas-ta-classic
+git clone https://github.com/AnyTA-org/AnyTA.git
+cd AnyTA
 
 # Install with all core dependencies (excludes the platform-fragile
 # backtest extra — install it explicitly if needed)
@@ -107,8 +107,8 @@ uv pip install -e ".[backtest]" # Backtesting: backtesting, vectorbt, backtrader
 Using `pip`:
 ```bash
 # Clone the repository
-git clone https://github.com/xgboosted/pandas-ta-classic.git
-cd pandas-ta-classic
+git clone https://github.com/AnyTA-org/AnyTA.git
+cd AnyTA
 
 # Install with all core dependencies (excludes the platform-fragile
 # backtest extra — install it explicitly if needed)
@@ -167,26 +167,26 @@ df.ta.strategy(ta.CommonStrategy) # Runs commonly used indicators
 
 ## Documentation
 
-**Complete documentation is available at:** [**https://xgboosted.github.io/pandas-ta-classic/**](https://xgboosted.github.io/pandas-ta-classic/)
+**Complete documentation is available at:** [**https://anyta-org.github.io/AnyTA/**](https://anyta-org.github.io/AnyTA/)
 
 ### Learning Resources
 
 **Start Here:**
-- [**Quickstart Guide**](https://github.com/xgboosted/pandas-ta-classic/blob/main/docs/quickstart.md) - Get up and running in minutes
-- [**Tutorials**](https://github.com/xgboosted/pandas-ta-classic/blob/main/docs/tutorials.md) - Step-by-step guides for common workflows
-- [**Examples**](https://github.com/xgboosted/pandas-ta-classic/tree/main/examples) - Jupyter notebooks with real examples
+- [**Quickstart Guide**](https://github.com/AnyTA-org/AnyTA/blob/main/docs/quickstart.md) - Get up and running in minutes
+- [**Tutorials**](https://github.com/AnyTA-org/AnyTA/blob/main/docs/tutorials.md) - Step-by-step guides for common workflows
+- [**Examples**](https://github.com/AnyTA-org/AnyTA/tree/main/examples) - Jupyter notebooks with real examples
 
 **Reference Documentation:**
-- [**Strategy System**](https://xgboosted.github.io/pandas-ta-classic/strategies.html) - Bulk indicator processing, with opt-in multiprocessing 
-- [**Indicators Reference**](https://xgboosted.github.io/pandas-ta-classic/indicators.html) - Complete list of 245 indicators plus 62 CDL patterns (305 unique total)
-- [**DataFrame API**](https://xgboosted.github.io/pandas-ta-classic/dataframe_api.html) - Programming conventions, properties and methods reference
-- [**Performance Metrics**](https://xgboosted.github.io/pandas-ta-classic/performance.html) - Backtesting and performance analysis
+- [**Strategy System**](https://anyta-org.github.io/AnyTA/strategies.html) - Bulk indicator processing, with opt-in multiprocessing 
+- [**Indicators Reference**](https://anyta-org.github.io/AnyTA/indicators.html) - Complete list of 245 indicators plus 62 CDL patterns (305 unique total)
+- [**DataFrame API**](https://anyta-org.github.io/AnyTA/dataframe_api.html) - Programming conventions, properties and methods reference
+- [**Performance Metrics**](https://anyta-org.github.io/AnyTA/performance.html) - Backtesting and performance analysis
 
 ## Python Version Support
 
 **Pandas TA Classic** follows a **rolling support policy** for the latest stable Python version plus 4 preceding minor versions: currently **Python 3.11–3.15**.
 
-> **Note:** The window is set by `LATEST_PYTHON_VERSION` in the [CI workflow](https://github.com/xgboosted/pandas-ta-classic/blob/main/.github/workflows/ci.yml). A maintainer raises it after a new Python release; the CI test matrix follows from it, and each release derives the PyPI classifiers and `requires-python` from it.
+> **Note:** The window is set by `LATEST_PYTHON_VERSION` in the [CI workflow](https://github.com/AnyTA-org/AnyTA/blob/main/.github/workflows/ci.yml). A maintainer raises it after a new Python release; the CI test matrix follows from it, and each release derives the PyPI classifiers and `requires-python` from it.
 
 **TA-Lib and tulipy serve different roles** — both are fully optional and skip gracefully when not installed.
 
@@ -230,18 +230,18 @@ pip install tulipy && python -m tests.fixtures.generate_tulipy_oracle
 
 ## Contributing
 
-We welcome contributions! Please see our [contributing guidelines](https://github.com/xgboosted/pandas-ta-classic/blob/main/CONTRIBUTING.md) and [issues page](https://github.com/xgboosted/pandas-ta-classic/issues).
+We welcome contributions! Please see our [contributing guidelines](https://github.com/AnyTA-org/AnyTA/blob/main/CONTRIBUTING.md) and [issues page](https://github.com/AnyTA-org/AnyTA/issues).
 
 ### Reporting Issues
-- Check [existing issues](https://github.com/xgboosted/pandas-ta-classic/issues) first
+- Check [existing issues](https://github.com/AnyTA-org/AnyTA/issues) first
 - Provide reproducible code examples 
 - Include relevant error messages and data samples
 
 ## Changelog
 
-For detailed information about changes, improvements, and new features, please see the [CHANGELOG.md](https://github.com/xgboosted/pandas-ta-classic/blob/main/CHANGELOG.md) file.
+For detailed information about changes, improvements, and new features, please see the [CHANGELOG.md](https://github.com/AnyTA-org/AnyTA/blob/main/CHANGELOG.md) file.
 
-**Upgrading from 0.8.x:** 0.9.0 is a breaking release. Invalid arguments and non-Series input now raise instead of falling back to a default, short input returns an all-NaN result instead of `None`, and some results and column names change. Read [Upgrading from 0.8.x](https://github.com/xgboosted/pandas-ta-classic/blob/main/CHANGELOG.md#upgrading-from-08x) before you upgrade.
+**Upgrading from 0.8.x:** 0.9.0 is a breaking release. Invalid arguments and non-Series input now raise instead of falling back to a default, short input returns an all-NaN result instead of `None`, and some results and column names change. Read [Upgrading from 0.8.x](https://github.com/AnyTA-org/AnyTA/blob/main/CHANGELOG.md#upgrading-from-08x) before you upgrade.
 
 ## Sources
 
@@ -255,4 +255,4 @@ If you find this library helpful, please consider:
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](https://github.com/xgboosted/pandas-ta-classic/blob/main/LICENSE) file for details.
+This project is licensed under the MIT License - see the [LICENSE](https://github.com/AnyTA-org/AnyTA/blob/main/LICENSE) file for details.

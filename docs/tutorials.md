@@ -823,14 +823,14 @@ You've completed the tutorials! Here's what to explore next:
 1. **Experiment with Different Timeframes** - Test strategies on various intervals
 2. **Optimize Parameters** - Use grid search to find best indicator settings
 3. **Paper Trade** - Test strategies in real-time without risk
-4. **Read the Docs** - Deep dive into the [full documentation](https://xgboosted.github.io/pandas-ta-classic/)
-5. **Join the Community** - Share your strategies and questions in [Issues](https://github.com/xgboosted/pandas-ta-classic/issues)
+4. **Read the Docs** - Deep dive into the [full documentation](https://anyta-org.github.io/AnyTA/)
+5. **Join the Community** - Share your strategies and questions in [Issues](https://github.com/AnyTA-org/AnyTA/issues)
 
 ## Additional Resources
 
-- [quickstart.md](https://github.com/xgboosted/pandas-ta-classic/blob/main/docs/quickstart.md) - Quick reference guide
-- [Examples Directory](https://github.com/xgboosted/pandas-ta-classic/tree/main/examples) - Jupyter notebooks
-- [Indicator Reference](https://xgboosted.github.io/pandas-ta-classic/indicators.html) - All indicators
-- [Strategy Guide](https://xgboosted.github.io/pandas-ta-classic/strategies.html) - Advanced strategies
+- [quickstart.md](https://github.com/AnyTA-org/AnyTA/blob/main/docs/quickstart.md) - Quick reference guide
+- [Examples Directory](https://github.com/AnyTA-org/AnyTA/tree/main/examples) - Jupyter notebooks
+- [Indicator Reference](https://anyta-org.github.io/AnyTA/indicators.html) - All indicators
+- [Strategy Guide](https://anyta-org.github.io/AnyTA/strategies.html) - Advanced strategies
 
 Happy Trading! 
