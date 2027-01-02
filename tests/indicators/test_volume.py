@@ -238,6 +238,36 @@ class TestMfiWarmup:
         np.testing.assert_allclose(result.iloc[14:], expected.iloc[14:], rtol=1e-12)
 
 
+class TestMfiTies:
+    """Equal typical prices are no move, also where (high + low + close) / 3 rounds them apart."""
+
+    @pytest.mark.parametrize("drift", [1, 3])
+    @pytest.mark.parametrize("tick", [0.01, 0.1, 1.0])
+    def test_the_direction_is_that_of_the_exact_sum(self, tick, drift):
+        # Whole ticks, so the sums of high, low and close compare exactly as integers
+        rng = np.random.default_rng(3)
+        low = 14_000 + rng.integers(0, 4, 2_000)
+        close = low + rng.integers(0, 4, 2_000)
+        high = close + rng.integers(0, 4, 2_000)
+        volume = rng.integers(1, 1_000, 2_000).astype(float)
+        total = pd.Series(high + low + close)
+        change = total.diff(drift)
+        typical = pd.Series(high * tick + low * tick + close * tick) / 3
+        assert ((change == 0) & (typical.diff(drift) != 0)).any() or tick == 1.0
+        flow = total * volume
+        up = flow.where(change > 0, 0.0).rolling(14).sum()
+        down = flow.where(change < 0, 0.0).rolling(14).sum()
+        result = pandas_ta.mfi(*(pd.Series(x * tick) for x in (high, low, close)), pd.Series(volume), drift=drift)
+        start = 13 + drift
+        np.testing.assert_allclose(result.iloc[start:], (100 * up / (up + down)).iloc[start:], rtol=1e-9)
+
+    def test_the_smallest_real_move_still_counts(self):
+        # One tick of a small price unit at a high price is far above the rounding of the sum
+        price = pd.Series([1e6, 1e6 + 1e-6] * 10)
+        result = pandas_ta.mfi(price, price, price, pd.Series(1.0, index=price.index), length=2)
+        np.testing.assert_allclose(result.iloc[2:], 50.0, rtol=1e-6)
+
+
 class TestRvol:
     def test_the_bar_is_not_part_of_its_own_average(self):
         volume = pd.Series([10.0, 10.0, 10.0, 40.0])

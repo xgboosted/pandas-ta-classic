@@ -703,12 +703,11 @@ if _TALIB_08:
         "does not clamp STOCH or STOCHF, so clamping willr would split it from stochf, and clamping all four "
         "would break STOCH/STOCHF parity"
     )
-    KNOWN_DIFFERENCES[("mfi", "spy_full")] = (
-        "TALIB: TA-Lib 0.8 (not 0.7) is off by up to 6.7 on 28 bars between 333 and 458 of SPY_D, starting where "
-        "two typical prices are equal in exact arithmetic but 1.4e-14 apart in floating point; native counts that "
-        "as an up move and matches a plain loop over the definition to 3e-14"
-    )
 else:
+    KNOWN_DIFFERENCES[("mfi", "spy_full")] = (
+        "TALIB: TA-Lib 0.7 counts two typical prices that are equal in exact arithmetic but round apart as a move; "
+        "TA-Lib 0.8 and native do not"
+    )
     KNOWN_DIFFERENCES[("stochrsi", "flat_block")] = _STOCHRSI_NOISE
     KNOWN_DIFFERENCES[("stochrsi", "planted")] = _STOCHRSI_NOISE
     KNOWN_DIFFERENCES[("cci", "flat_block")] = _TALIB_CCI_RESIDUE
