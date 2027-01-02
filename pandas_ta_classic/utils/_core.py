@@ -876,6 +876,7 @@ def unsigned_differences(series: Series, amount: int | None = None, *, asint: bo
     negative = Series([0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 1])
     """
     _require_input(series, "unsigned_differences", "series")
+    series = verify_series(series)
     asint = _bool_param(asint, False, "asint")
     amount = _pos_int(amount, 1, "amount")
     negative = series.diff(amount)
