@@ -1,6 +1,7 @@
 # Klinger Volume Oscillator (KVO)
 from typing import Annotated, Any
 
+import numpy as np
 from pandas import DataFrame, Series
 
 from pandas_ta_classic.overlap.hlc3 import hlc3
@@ -41,7 +42,13 @@ def kvo(
     offset = get_offset(offset)
 
     # Calculate Result
-    signed_volume = volume * signed_series(hlc3(high, low, close))
+    typical_price = hlc3(high, low, close)
+    previous_price = typical_price.shift(1)
+    change = typical_price - previous_price
+    # Equal typical prices can round apart; a difference within this share of the two
+    # prices is no direction.
+    tie = change.abs() <= 1e-14 * (typical_price.abs() + previous_price.abs())
+    signed_volume = volume * signed_series(typical_price).mask(tie & np.isfinite(change), 0.0)
     _kvo_fast = _on_valid_rows(signed_volume, lambda s: ma(mamode, s, length=fast))
     _kvo_slow = _on_valid_rows(signed_volume, lambda s: ma(mamode, s, length=slow))
     kvo = _kvo_fast - _kvo_slow
@@ -82,6 +89,8 @@ Calculation:
     EMA = Exponential Moving Average
 
     SV = volume * signed_series(HLC3)  # NaN on the first bar: no direction yet
+    Equal typical prices have no direction (SV = 0); a difference within 1e-14 of
+    the sum of the two prices is rounding and reads as equal.
     KVO = EMA(SV, fast) - EMA(SV, slow)
     Signal = EMA(KVO, signal)
 
