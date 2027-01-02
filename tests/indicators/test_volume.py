@@ -225,10 +225,11 @@ class TestKvoTies:
         result = pandas_ta.kvo(*(pd.Series(x * tick) for x in (high, low, close)), volume, fast=1, slow=2, signal=1, mamode="sma")
         np.testing.assert_allclose(result["KVO_1_2_1"], expected, atol=1e-9)
 
+    @pytest.mark.parametrize("scale", [1.0, 1e-6])
     @pytest.mark.parametrize("step, moves", [(1e-7, True), (1e-8, False)])
-    def test_a_move_counts_from_the_threshold(self, step, moves):
-        # 1e-14 of the sum of the two prices, 2e-8 here
-        price = pd.Series([1e6, 1e6 + step] * 10)
+    def test_a_move_counts_from_a_share_of_the_price(self, step, moves, scale):
+        # 2e-14 of the price, 2e-8 at a price of 1e6
+        price = pd.Series([1e6, 1e6 + step] * 10) * scale
         result = pandas_ta.kvo(price, price, price, pd.Series(1.0, index=price.index), fast=1, slow=2, signal=1, mamode="sma")
         np.testing.assert_array_equal(result["KVO_1_2_1"].iloc[2:].abs(), 1.0 if moves else 0.0)
 
@@ -237,6 +238,13 @@ class TestKvoTies:
         price = pd.Series([10.0, 11, 12, np.inf, 12, 13])
         result = pandas_ta.kvo(price, price, price, pd.Series([1.0, 2, 4, 8, 16, 32]), fast=1, slow=2, signal=1, mamode="sma")
         np.testing.assert_array_equal(result["KVO_1_2_1"], [np.nan, np.nan, 1.0, 2.0, -12.0, 24.0])
+
+    def test_object_prices_read_as_floats(self):
+        price = pd.Series([10.0, 11, 12, 11, 11, 13])
+        volume = pd.Series([1.0, 2, 4, 8, 16, 32])
+        expected = pandas_ta.kvo(price, price, price, volume, fast=1, slow=2, signal=1)
+        result = pandas_ta.kvo(*[price.astype(object)] * 3, volume, fast=1, slow=2, signal=1)
+        pd.testing.assert_frame_equal(result, expected)
 
 
 # ---------------------------------------------------------------------------
