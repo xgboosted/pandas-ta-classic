@@ -915,7 +915,7 @@ def verify_series(series: Series, min_length: float | None = None) -> Series | N
     A nullable or pyarrow numeric or boolean Series (``Float64``, ``Int64``,
     ``boolean``, ``int64[pyarrow]``, ``bool[pyarrow]``, ...) is returned as a
     new float64 Series with ``pd.NA`` as NaN, and so is a numpy ``float32`` or
-    ``float16``, unsigned or narrower than 64-bit integer Series. Indicators
+    ``float16`` Series and every numpy integer one but native ``int64``. Indicators
     compute on float64:
     with the nullable dtype a comparison against a NaN warm-up value gives
     ``pd.NA`` instead of False, and ``astype(int)`` or a truth test on it
@@ -939,8 +939,8 @@ def verify_series(series: Series, min_length: float | None = None) -> Series | N
         # 54 indicators, mixed with float64 in 4 more, and lost digits on the way.
         # So do unsigned integers, where a falling price wraps around in a difference,
         # and narrow ones, where a price times a volume overflows.
-        # numpy int64 is left alone (tests/contracts/test_nullable_input_contract.py).
-        if series.dtype.kind == "u" or (series.dtype.kind in "fi" and series.dtype.itemsize < 8):
+        # Native int64 is left alone (tests/contracts/test_nullable_input_contract.py).
+        if series.dtype.kind in "fiu" and series.dtype not in (np.float64, np.int64):
             return series.astype(np.float64)
         return series
     if series is not None:
