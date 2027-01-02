@@ -269,7 +269,7 @@ pandas_ta_classic.
 
 If you at some late point would like to push them into the pandas_ta_classic library
 you can do so very easily by following the contributor guide:
-https://github.com/AnyTA-org/pandas-ta-classic/blob/main/CONTRIBUTING.md
+https://github.com/AnyTA-org/AnyTA/blob/main/CONTRIBUTING.md
 
 A brief example of usage:
 

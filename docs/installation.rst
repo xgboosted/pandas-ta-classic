@@ -11,7 +11,7 @@ Requirements
 - numpy >= 2.4.6 (the newest numpy that still supports Python 3.11)
 
 .. note::
-   Python version support follows a **rolling policy**: the latest stable Python version plus 4 preceding minor versions, currently **Python 3.11–3.15**. The window is set by ``LATEST_PYTHON_VERSION`` in the `CI workflow <https://github.com/AnyTA-org/pandas-ta-classic/blob/main/.github/workflows/ci.yml>`_, which a maintainer raises after a new Python release.
+   Python version support follows a **rolling policy**: the latest stable Python version plus 4 preceding minor versions, currently **Python 3.11–3.15**. The window is set by ``LATEST_PYTHON_VERSION`` in the `CI workflow <https://github.com/AnyTA-org/AnyTA/blob/main/.github/workflows/ci.yml>`_, which a maintainer raises after a new Python release.
 
 Optional Dependencies
 ---------------------
@@ -50,7 +50,7 @@ Using ``pip``:
    **Upgrading from 0.8.x:** 0.9.0 is a breaking release. Invalid arguments and
    non-Series input now raise instead of falling back to a default, short input
    returns an all-NaN result instead of ``None``, and some results and column
-   names change. Read `Upgrading from 0.8.x <https://github.com/AnyTA-org/pandas-ta-classic/blob/main/CHANGELOG.md#upgrading-from-08x>`_ before you upgrade.
+   names change. Read `Upgrading from 0.8.x <https://github.com/AnyTA-org/AnyTA/blob/main/CHANGELOG.md#upgrading-from-08x>`_ before you upgrade.
 
 Latest Development Version
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -61,13 +61,13 @@ Using ``uv``:
 
 .. code-block:: bash
 
-    uv pip install git+https://github.com/AnyTA-org/pandas-ta-classic
+    uv pip install git+https://github.com/AnyTA-org/AnyTA
 
 Using ``pip``:
 
 .. code-block:: bash
 
-    pip install -U git+https://github.com/AnyTA-org/pandas-ta-classic
+    pip install -U git+https://github.com/AnyTA-org/AnyTA
 
 Development Installation
 ~~~~~~~~~~~~~~~~~~~~~~~~
@@ -79,8 +79,8 @@ Using ``uv``:
 .. code-block:: bash
 
     # Clone the repository
-    git clone https://github.com/AnyTA-org/pandas-ta-classic.git
-    cd pandas-ta-classic
+    git clone https://github.com/AnyTA-org/AnyTA.git
+    cd AnyTA
     
     # Install in editable mode with all dependencies
     # (excludes backtest — install it explicitly, see below)
@@ -98,8 +98,8 @@ Using ``pip``:
 .. code-block:: bash
 
     # Clone the repository
-    git clone https://github.com/AnyTA-org/pandas-ta-classic.git
-    cd pandas-ta-classic
+    git clone https://github.com/AnyTA-org/AnyTA.git
+    cd AnyTA
     
     # Install in editable mode with all dependencies
     # (excludes backtest — install it explicitly, see below)
@@ -118,9 +118,9 @@ Using ``pip``:
    - Full git repository with history and tags (not a shallow clone)
    - setuptools-scm is automatically installed as a build dependency
    - Git tags determine the package version (``X.Y.Z`` on a tagged commit, ``X.Y.(Z+1).devN`` on the N-th commit after it)
-   - A GitHub source archive (``pip install https://github.com/AnyTA-org/pandas-ta-classic/archive/main.zip`` or *Download ZIP*) carries its version in ``.git_archival.txt``, which ``git archive`` fills in
+   - A GitHub source archive (``pip install https://github.com/AnyTA-org/AnyTA/archive/main.zip`` or *Download ZIP*) carries its version in ``.git_archival.txt``, which ``git archive`` fills in
    - A source copy with neither ``.git`` nor that file (for example a Docker ``COPY`` without ``.git``) fails to build with setuptools-scm's ``LookupError`` instead of installing as ``0.0.0``; include ``.git`` or set ``SETUPTOOLS_SCM_PRETEND_VERSION``
-   - See the `Version Management section in CONTRIBUTING.md <https://github.com/AnyTA-org/pandas-ta-classic/blob/main/CONTRIBUTING.md#version-management>`_ for details
+   - See the `Version Management section in CONTRIBUTING.md <https://github.com/AnyTA-org/AnyTA/blob/main/CONTRIBUTING.md#version-management>`_ for details
 
 Oracle Libraries (TA-Lib and tulipy)
 -------------------------------------

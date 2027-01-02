@@ -143,10 +143,10 @@ all = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/AnyTA-org/pandas-ta-classic"
-Repository = "https://github.com/AnyTA-org/pandas-ta-classic.git"
-Documentation = "https://anyta-org.github.io/pandas-ta-classic/"
-"Bug Tracker" = "https://github.com/AnyTA-org/pandas-ta-classic/issues"
+Homepage = "https://github.com/AnyTA-org/AnyTA"
+Repository = "https://github.com/AnyTA-org/AnyTA.git"
+Documentation = "https://anyta-org.github.io/AnyTA/"
+"Bug Tracker" = "https://github.com/AnyTA-org/AnyTA/issues"
 
 [tool.pytest.ini_options]
 markers = [

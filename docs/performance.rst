@@ -64,7 +64,7 @@ backtesting.py
 For **backtesting.py**, use a bridge function to feed pandas-ta-classic
 indicator output into the backtester. See the :doc:`integration tutorial
 <tutorials/backtesting_py>` for a full walkthrough and the runnable
-`examples/backtesting_py_strategy.py <https://github.com/AnyTA-org/pandas-ta-classic/blob/main/examples/backtesting_py_strategy.py>`_
+`examples/backtesting_py_strategy.py <https://github.com/AnyTA-org/AnyTA/blob/main/examples/backtesting_py_strategy.py>`_
 script.
 
 .. code-block:: python
@@ -122,7 +122,7 @@ For **backtrader**, precompute indicators with pandas-ta-classic before
 passing data to cerebro. Use a dynamic ``PandasData`` subclass to expose
 extra columns as lines. See the :doc:`integration tutorial
 <tutorials/backtrader>` and the runnable
-`examples/backtrader_strategy.py <https://github.com/AnyTA-org/pandas-ta-classic/blob/main/examples/backtrader_strategy.py>`_
+`examples/backtrader_strategy.py <https://github.com/AnyTA-org/AnyTA/blob/main/examples/backtrader_strategy.py>`_
 script.
 
 .. code-block:: python
@@ -157,7 +157,7 @@ Use ``ta.tsignals`` to generate entry/exit signals for **vectorbt**'s
 ``Portfolio.from_signals`` method.
 
 For a comprehensive example, see the Jupyter Notebook `VectorBT Backtest
-with Pandas TA <https://github.com/AnyTA-org/pandas-ta-classic/blob/main/examples/VectorBT_Backtest_with_Pandas_TA.ipynb>`_
+with Pandas TA <https://github.com/AnyTA-org/AnyTA/blob/main/examples/VectorBT_Backtest_with_Pandas_TA.ipynb>`_
 in the examples directory.
 
 .. code-block:: python

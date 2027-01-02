@@ -14,7 +14,7 @@ jobs:
     # CODEBERG_TOKEN and `git push` fails with exit code 128 (#325). Its branch
     # reaches Codeberg with the next push by anyone else or the nightly run.
     # Forks have no token either.
-    if: github.repository == 'AnyTA-org/pandas-ta-classic' && github.actor != 'dependabot[bot]'
+    if: github.repository == 'AnyTA-org/AnyTA' && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # One at a time: a slower run with an older fetch would force-push the mirror

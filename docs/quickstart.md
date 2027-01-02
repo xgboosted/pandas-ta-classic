@@ -467,11 +467,11 @@ Binary wheels (v0.6.5+) bundle the C library — no separate TA-Lib C installati
 
 Now that you've got the basics, explore more:
 
-1. **[Full Documentation](https://anyta-org.github.io/pandas-ta-classic/)** - Complete API reference
-2. **[Tutorials](https://anyta-org.github.io/pandas-ta-classic/tutorials.html)** - Step-by-step guides for common tasks
-3. **[Indicator Reference](https://anyta-org.github.io/pandas-ta-classic/indicators.html)** - 245 indicators plus 62 CDL patterns (305 unique total)
-4. **[Strategy Guide](https://anyta-org.github.io/pandas-ta-classic/strategies.html)** - Advanced strategy system
-5. **[Examples](https://github.com/AnyTA-org/pandas-ta-classic/tree/main/examples)** - Jupyter notebooks with real examples
+1. **[Full Documentation](https://anyta-org.github.io/AnyTA/)** - Complete API reference
+2. **[Tutorials](https://anyta-org.github.io/AnyTA/tutorials.html)** - Step-by-step guides for common tasks
+3. **[Indicator Reference](https://anyta-org.github.io/AnyTA/indicators.html)** - 245 indicators plus 62 CDL patterns (305 unique total)
+4. **[Strategy Guide](https://anyta-org.github.io/AnyTA/strategies.html)** - Advanced strategy system
+5. **[Examples](https://github.com/AnyTA-org/AnyTA/tree/main/examples)** - Jupyter notebooks with real examples
 
 ## Quick Reference Card
 
@@ -488,7 +488,7 @@ Now that you've got the basics, explore more:
 
 ## Need Help?
 
-- **Issues**: [GitHub Issues](https://github.com/AnyTA-org/pandas-ta-classic/issues)
-- **Examples**: Check the [examples directory](https://github.com/AnyTA-org/pandas-ta-classic/tree/main/examples)
+- **Issues**: [GitHub Issues](https://github.com/AnyTA-org/AnyTA/issues)
+- **Examples**: Check the [examples directory](https://github.com/AnyTA-org/AnyTA/tree/main/examples)
 
 Happy Trading! 
