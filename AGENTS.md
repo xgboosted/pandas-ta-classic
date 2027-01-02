@@ -263,7 +263,7 @@ Additional workflows: `mirror.yml` syncs repository to Codeberg on every push ex
    ```
 
    This makes a lightweight tag, the convention (maintainer decision); setuptools-scm reads it as it reads an annotated one. Never use GitHub's generated notes (`--generate-notes`): they list PRs and leave out the upgrade summary and the **BREAKING** entries.
-5. **Check the upload.** Publishing the release runs the `pypi-publish` job; confirm that it is green and that PyPI shows the version.
+5. **Check the upload.** Publishing the release runs the `pypi-publish` job, which waits until the maintainer approves the `pypi-production` deployment; confirm that it is green and that PyPI shows the version.
 
 ## Indicator Development
 
