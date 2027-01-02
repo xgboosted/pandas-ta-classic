@@ -104,7 +104,8 @@ def jma(
 ) -> Series:
     """Indicator: Jurik Moving Average (JMA)"""
     # Validate Arguments
-    _length = int(_pos_float(length, 7, "length"))  # float lengths are truncated, as before
+    # length < 2 truncates to 0 (sqrt(-0.5) RuntimeWarning) or takes log(0) (RuntimeWarning)
+    _length = int(_pos_float(length, 7, "length", gt=None, ge=2))  # float lengths are truncated, as before
     if phase == 0:
         phase = 0  # keep the JMA_7_0 column name for an explicit 0.0
     close = verify_series(close, _length)
@@ -154,7 +155,7 @@ Calculation:
 
 Args:
     close (pd.Series): Series of 'close's
-    length (int): Period of calculation. Default: 7
+    length (int): Period of calculation, at least 2. Default: 7
     phase (float): How heavy/light the average is [-100, 100]. Default: 0
     offset (int): How many lengths to offset the result. Default: 0
 

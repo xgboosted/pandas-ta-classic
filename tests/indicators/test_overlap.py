@@ -1,5 +1,6 @@
 import inspect
 import math
+import warnings
 
 import numpy as np
 import pandas as pd
@@ -514,3 +515,21 @@ class TestSwakLowPasses:
         close = pd.Series(np.arange(100.0))
         assert pandas_ta.swak_gauss(close, 10).name == "SWAKGAUSS_10"
         assert pandas_ta.swak_butter(close, 10).name == "SWAKBUTTER_10"
+
+
+def test_jma_rejects_length_below_two():
+    """length < 2 truncated to 0 (sqrt(-0.5) RuntimeWarning) or took log(0) (RuntimeWarning)."""
+    close = get_sample_data()["close"].iloc[:60].astype(float)
+    for bad in (0, 0.5, 0.9, 1, 1.5, 1.99, -1):
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            with pytest.raises(ValueError, match=rf"^jma\(\) length must be a number >= 2, got {bad}$"):
+                pandas_ta.jma(close, length=bad)
+        assert not caught, f"length={bad}: unexpected warnings {[str(w.message) for w in caught]}"
+
+    for ok in (2, 2.5, 7, 7.0):
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", RuntimeWarning)
+            res = pandas_ta.jma(close, length=ok)
+        assert res.notna().sum() == len(close) - int(ok) + 1
+
