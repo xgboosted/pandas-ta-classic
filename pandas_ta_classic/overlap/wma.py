@@ -5,8 +5,120 @@ import numpy as np
 from pandas import Series
 
 from pandas_ta_classic import Imports
-from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series, weights
+from pandas_ta_classic.utils import apply_fill, apply_offset, get_offset, verify_series
 from pandas_ta_classic.utils._core import Bound, Flag, _name_tokens, nan_on_short_input
+from pandas_ta_classic.utils._njit import njit
+
+
+@njit(cache=True)
+def _wma_exact_window(arr: np.ndarray, start: int, length: int, asc: bool) -> tuple[float, float]:
+    s = 0.0
+    w = 0.0
+    if asc:
+        for j in range(length):
+            x = arr[start + j]
+            s += x
+            w += (j + 1) * x
+    else:
+        for j in range(length):
+            x = arr[start + j]
+            s += x
+            w += (length - j) * x
+    return s, w
+
+
+@njit(cache=True)
+def _wma_nonfinite_window(arr: np.ndarray, start: int, length: int, asc: bool, total_weight: float) -> float:
+    acc = 0.0
+    for j in range(length):
+        x = arr[start + j]
+        if np.isnan(x):
+            return np.nan
+        acc += ((j + 1) if asc else (length - j)) * x
+    return acc / total_weight
+
+
+@njit(cache=True)
+def _wma_step_exact(arr: np.ndarray, start: int, length: int, asc: bool) -> tuple[float, float, bool]:
+    """Exact window sum and weighted sum plus whether every element in the window is finite."""
+    s = 0.0
+    w = 0.0
+    all_fin = True
+    if asc:
+        for j in range(length):
+            x = arr[start + j]
+            if not np.isfinite(x):
+                all_fin = False
+            s += x
+            w += (j + 1) * x
+    else:
+        for j in range(length):
+            x = arr[start + j]
+            if not np.isfinite(x):
+                all_fin = False
+            s += x
+            w += (length - j) * x
+    return s, w, all_fin
+
+
+@njit(cache=True)
+def _wma_needs_refresh(x_old: float, s: float, s_rem: float, length: int, inv_l_minus_1: float) -> bool:
+    """True when dropping ``x_old`` cancels more than ~3 digits against the remaining sum."""
+    if length < 4:
+        return False
+    ax = abs(x_old)
+    return ax > 0.5 * abs(s) and ax * inv_l_minus_1 > 1e3 * abs(s_rem)
+
+
+@njit(cache=True)
+def _wma_nb(arr: np.ndarray, length: int, asc: bool, start: int = 0) -> np.ndarray:
+    """O(N) sliding recurrence for WMA with periodic and spike-triggered exact refresh.
+
+    Handles NaN and +-inf inline on the affected bars without branching on later
+    values, so every bar ``i`` depends strictly on ``arr[:i + 1]``.
+    """
+    n = arr.size
+    out = np.full(n, np.nan)
+    if start + length > n:
+        return out
+    if length == 1:
+        for i in range(start, n):
+            out[i] = arr[i]
+        return out
+
+    total_weight = 0.5 * length * (length + 1)
+    Lf = float(length)
+    inv_l_minus_1 = 1.0 / (Lf - 1.0)
+    s, w, finite = _wma_step_exact(arr, start, length, asc)
+    out[start + length - 1] = (w / total_weight) if finite else _wma_nonfinite_window(arr, start, length, asc, total_weight)
+
+    refresh = 256
+    steps = 0
+    for i in range(start + length, n):
+        x_new = arr[i]
+        x_old = arr[i - length]
+        if finite and np.isfinite(x_new) and np.isfinite(x_old):
+            steps += 1
+            s_rem = s - x_old
+            if steps == refresh or _wma_needs_refresh(x_old, s, s_rem, length, inv_l_minus_1):
+                s, w, finite = _wma_step_exact(arr, i - length + 1, length, asc)
+                steps = 0
+            elif asc:
+                w = w + Lf * x_new - s
+                s = s_rem + x_new
+            else:
+                s_next = s_rem + x_new
+                w = w + s_next - Lf * x_old
+                s = s_next
+            out[i] = w / total_weight
+        else:
+            out[i] = _wma_nonfinite_window(arr, i - length + 1, length, asc, total_weight)
+            if np.isfinite(x_new):
+                s, w, finite = _wma_step_exact(arr, i - length + 1, length, asc)
+                steps = 0
+            else:
+                finite = False
+    return out
 
 
 @nan_on_short_input
@@ -29,13 +141,7 @@ def wma(
 
         wma = WMA(close, length)
     else:
-        total_weight = 0.5 * length * (length + 1)
-        w = np.arange(1, length + 1)
-        if not asc:
-            w = w[::-1]
-
-        close_ = close.rolling(length, min_periods=length)
-        wma = close_.apply(weights(w), raw=True) / total_weight
+        wma = Series(_wma_nb(close.to_numpy(dtype=np.float64), length, asc), index=close.index)
 
     # Offset
     wma = apply_offset(wma, offset)
