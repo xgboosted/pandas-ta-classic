@@ -41,7 +41,11 @@ def kvo(
     offset = get_offset(offset)
 
     # Calculate Result
-    signed_volume = volume * signed_series(hlc3(high, low, close))
+    typical_price = hlc3(high, low, close)
+    # Equal typical prices can round apart; a difference below this share of the price
+    # is no direction.
+    tie = typical_price.diff().abs() < 2e-14 * typical_price.abs()
+    signed_volume = volume * signed_series(typical_price).mask(tie, 0.0)
     _kvo_fast = _on_valid_rows(signed_volume, lambda s: ma(mamode, s, length=fast))
     _kvo_slow = _on_valid_rows(signed_volume, lambda s: ma(mamode, s, length=slow))
     kvo = _kvo_fast - _kvo_slow
@@ -82,6 +86,8 @@ Calculation:
     EMA = Exponential Moving Average
 
     SV = volume * signed_series(HLC3)  # NaN on the first bar: no direction yet
+    Equal typical prices have no direction (SV = 0); a difference below 2e-14
+    of the price is rounding and reads as equal.
     KVO = EMA(SV, fast) - EMA(SV, slow)
     Signal = EMA(KVO, signal)
 

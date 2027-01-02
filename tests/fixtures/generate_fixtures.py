@@ -276,7 +276,8 @@ def _indicators(df: pd.DataFrame) -> list[tuple[str, object]]:
 
     # oracle: TA-Lib EMA
     # KVO: signed_volume = v * sign(diff(HLC3)); KVO = EMA(sv,34) - EMA(sv,55)
-    _kvo_sv = vv * np.sign(np.concatenate([[np.nan], np.diff((hv + lv + cv) / 3.0)]))
+    # Rounding the prices' sum to 8 decimals makes equal sums compare equal.
+    _kvo_sv = vv * np.sign(np.concatenate([[np.nan], np.diff(np.round(hv + lv + cv, 8))]))
     _kvo_fast = talib.EMA(_kvo_sv, 34)
     _kvo_slow = talib.EMA(_kvo_sv, 55)
     _kvo_line = _kvo_fast - _kvo_slow
